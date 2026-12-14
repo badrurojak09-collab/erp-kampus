@@ -85,3 +85,5 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik'])
         Route::put('mata-kuliah/{mata_kuliah}', [MataKuliahController::class, 'update'])->name('mata-kuliah.update');
         Route::delete('mata-kuliah/{mata_kuliah}', [MataKuliahController::class, 'destroy'])->name('mata-kuliah.destroy');
     });
+
+require __DIR__.'/siakad.php';

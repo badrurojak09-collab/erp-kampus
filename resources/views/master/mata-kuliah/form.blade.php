@@ -68,6 +68,35 @@
                 </div>
 
                 <div>
+                    <label for="kurikulum_id" class="mb-1 block text-sm font-medium text-slate-700">Kurikulum</label>
+                    <select id="kurikulum_id" name="kurikulum_id"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="">Belum ditentukan</option>
+                        @foreach ($daftarKurikulum as $kurikulum)
+                            <option value="{{ $kurikulum->id }}" @selected((int) old('kurikulum_id', $mataKuliah->kurikulum_id) === $kurikulum->id)>
+                                {{ $kurikulum->nama }} - {{ $kurikulum->prodi?->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('kurikulum_id') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="prasyarat" class="mb-1 block text-sm font-medium text-slate-700">Mata Kuliah Prasyarat</label>
+                    <select id="prasyarat" name="prasyarat[]" multiple size="6"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        @foreach ($daftarPrasyarat as $prasyarat)
+                            <option value="{{ $prasyarat->id }}" @selected(in_array($prasyarat->id, old('prasyarat', $mataKuliah->prasyarat->pluck('id')->all()), false))>
+                                {{ $prasyarat->kode }} - {{ $prasyarat->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-slate-500">Tekan Ctrl (atau Command) untuk memilih lebih dari satu. Mahasiswa harus lulus semua prasyarat sebelum mengambil mata kuliah ini.</p>
+                    @error('prasyarat') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    @error('prasyarat.*') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
                     <label for="jenis" class="mb-1 block text-sm font-medium text-slate-700">Jenis <span class="text-rose-600">*</span></label>
                     <select id="jenis" name="jenis" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">

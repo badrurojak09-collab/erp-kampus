@@ -30,6 +30,24 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 6. Data contoh: 2 fakultas, 4 prodi, 2 tahun akademik, 8 dosen, 20 mahasiswa,
    20 mata kuliah, dan 1 pengguna per peran.
 
+## Modul SIAKAD (potongan 2)
+
+- Kurikulum per prodi, mata kuliah prasyarat lebih dari satu, dan bobot SKS.
+- Kelas kuliah per tahun akademik dengan dosen, ruang, jadwal, dan kapasitas.
+  Jadwal dosen dan ruang yang bentrok ditolak saat validasi.
+- KRS mahasiswa dengan aturan batas SKS (berdasarkan IPK), prasyarat lulus,
+  kelas penuh, bentrok jadwal, dan satu mata kuliah satu kali.
+  Status: draf, diajukan, disetujui, ditolak.
+- Persetujuan KRS oleh dosen wali, dengan alasan penolakan.
+- Absensi 16 pertemuan (hadir, sakit, izin, alfa) dan rekap persentase kehadiran.
+- Nilai per komponen (Tugas, UTS, UAS, Praktik) dengan bobot total 100%,
+  nilai akhir dan huruf mutu otomatis, IPS/IPK otomatis, batas nilai dapat diatur.
+- KHS dan transkrip dalam tampilan siap cetak (print browser, tanpa pustaka PDF).
+- Otorisasi: operator prodi hanya prodi sendiri, dosen hanya kelas yang diampu,
+  mahasiswa hanya KRS dan nilai miliknya.
+
+Batas SKS dan predikat kelulusan diatur di `config/siakad.php`.
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
@@ -136,7 +154,7 @@ Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting
 ## Belum termasuk di potongan ini
 
 - Manajemen pengguna dan reset kata sandi lewat email
-- KRS, jadwal kuliah, nilai, dan keuangan
+- Keuangan, pembayaran, dan beasiswa
 - Import/export Excel
 - Audit log
-- Modul lain di luar master data
+- Penjadwalan otomatis dan pengelolaan ruang terpusat

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Dosen extends Model
@@ -42,6 +43,16 @@ class Dosen extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function kelas(): HasMany
+    {
+        return $this->hasMany(Kelas::class);
+    }
+
+    public function mahasiswaWali(): HasMany
+    {
+        return $this->hasMany(Mahasiswa::class, 'dosen_wali_id');
     }
 
     public function scopeAktif(Builder $query): Builder

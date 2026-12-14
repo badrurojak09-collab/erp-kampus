@@ -6,11 +6,13 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'prodi_id'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,6 +34,16 @@ class User extends Authenticatable
         return self::LABEL_PERAN[$peran] ?? ($peran ?? '-');
     }
 
+    public function getMahasiswaIdAttribute(): ?int
+    {
+        return $this->mahasiswa?->id;
+    }
+
+    public function getDosenIdAttribute(): ?int
+    {
+        return $this->dosen?->id;
+    }
+
     public function bisaMelihatMasterData(): bool
     {
         return $this->hasAnyRole(['super_admin', 'admin_akademik', 'operator_prodi']);
@@ -39,7 +51,56 @@ class User extends Authenticatable
 
     public function bisaMengubahMasterData(): bool
     {
+        return $this->isAdminAkademik();
+    }
+
+    public function isAdminAkademik(): bool
+    {
         return $this->hasAnyRole(['super_admin', 'admin_akademik']);
+    }
+
+    public function isOperatorProdi(): bool
+    {
+        return $this->hasRole('operator_prodi');
+    }
+
+    public function isDosen(): bool
+    {
+        return $this->hasRole('dosen');
+    }
+
+    public function isMahasiswa(): bool
+    {
+        return $this->hasRole('mahasiswa');
+    }
+
+    public function prodi(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class);
+    }
+
+    public function dosen(): HasOne
+    {
+        return $this->hasOne(Dosen::class);
+    }
+
+    public function mahasiswa(): HasOne
+    {
+        return $this->hasOne(Mahasiswa::class);
+    }
+
+    /**
+     * Operator prodi hanya boleh menyentuh data prodi miliknya.
+     */
+    public function bolehAksesProdi(?int $prodiId): bool
+    {
+        if ($this->isAdminAkademik()) {
+            return true;
+        }
+
+        return $this->isOperatorProdi()
+            && $this->prodi_id !== null
+            && $this->prodi_id === $prodiId;
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Dosen;
 use App\Models\Mahasiswa;
+use App\Models\Prodi;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -26,6 +27,13 @@ class AkunTerkaitSeeder extends Seeder
 
         if ($akunMahasiswa && $dataMahasiswa) {
             $dataMahasiswa->update(['user_id' => $akunMahasiswa->id]);
+        }
+
+        $akunOperator = User::where('email', 'operator.prodi@kampus.test')->first();
+        $prodiTeknikInformatika = Prodi::where('kode_prodi', 'TI')->first();
+
+        if ($akunOperator && $prodiTeknikInformatika) {
+            $akunOperator->update(['prodi_id' => $prodiTeknikInformatika->id]);
         }
     }
 }

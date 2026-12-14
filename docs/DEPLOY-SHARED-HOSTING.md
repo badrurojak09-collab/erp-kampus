@@ -243,6 +243,34 @@ Pantau `storage/logs/queue.log` dan tabel `failed_jobs`. Antrean gagal dapat diu
 php artisan queue:retry all
 ```
 
+## 11b. Catatan modul SIAKAD
+
+Modul SIAKAD tidak menambah layanan baru. Tidak ada Redis, worker permanen, atau cron tambahan.
+Semua data akademik (kurikulum, kelas, KRS, absensi, nilai) disimpan di MySQL.
+
+Setelah update aplikasi, jalankan migrasi dan seed data contoh bila diperlukan:
+
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+```
+
+Catatan operasional:
+
+- Kurikulum dan mata kuliah prasyarat diatur di menu **Master Data > Mata Kuliah**.
+- Kelas kuliah memakai tahun akademik aktif. Pastikan satu tahun akademik ditandai aktif.
+- Batas nilai dan bobot IP diatur di menu **SIAKAD > Pengaturan Nilai** oleh admin akademik.
+- Batas SKS per semester diatur di `config/siakad.php`. Ubah berkas itu, lalu jalankan
+  `php artisan optimize:clear` dan `php artisan optimize`.
+- KHS dan transkrip dicetak lewat browser (`window.print()`), tanpa pustaka PDF.
+  Tidak ada paket tambahan yang perlu dipasang.
+- Absensi memakai 16 pertemuan per kelas. Ubah `pertemuan_maksimal` di `config/siakad.php` bila perlu.
+- Tidak ada unggahan berkas baru di modul ini.
+
+Data contoh menambahkan kelas semester lalu dan semester aktif, KRS dengan status draf,
+diajukan, dan disetujui, absensi 3 pertemuan, serta nilai satu semester penuh.
+Jangan jalankan `db:seed` berulang di data produksi tanpa memeriksa seeder.
+
 ## 12. Optimasi produksi
 
 ```bash

@@ -8,6 +8,31 @@
         ['label' => 'Dosen', 'rute' => 'dosen.index', 'aktif' => 'dosen.*'],
         ['label' => 'Mata Kuliah', 'rute' => 'mata-kuliah.index', 'aktif' => 'mata-kuliah.*'],
     ];
+
+    $menuSiakad = [];
+
+    if ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi()) {
+        $menuSiakad[] = ['label' => 'Kurikulum', 'rute' => 'kurikulum.index', 'aktif' => ['kurikulum.*']];
+        $menuSiakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*']];
+        $menuSiakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+        $menuSiakad[] = ['label' => 'Pemantauan KRS', 'rute' => 'pemantauan-krs.index', 'aktif' => ['pemantauan-krs.*']];
+    }
+
+    if ($pengguna->isDosen()) {
+        $menuSiakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*']];
+        $menuSiakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+    }
+
+    if ($pengguna->isMahasiswa()) {
+        $menuSiakad[] = ['label' => 'Kartu Rencana Studi', 'rute' => 'krs.index', 'aktif' => ['krs.*']];
+        $menuSiakad[] = ['label' => 'Kartu Hasil Studi', 'rute' => 'khs.index', 'aktif' => ['khs.*']];
+        $menuSiakad[] = ['label' => 'Transkrip Akademik', 'rute' => 'transkrip.index', 'aktif' => ['transkrip.*']];
+    }
+
+    if ($pengguna->isAdminAkademik()) {
+        $menuSiakad[] = ['label' => 'Pengaturan Nilai', 'rute' => 'pengaturan-nilai.index', 'aktif' => ['pengaturan-nilai.*']];
+
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -38,6 +63,17 @@
                 <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Master Data</p>
 
                 @foreach ($menuMaster as $menu)
+                    <a href="{{ route($menu['rute']) }}"
+                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        {{ $menu['label'] }}
+                    </a>
+                @endforeach
+            @endif
+
+            @if ($menuSiakad !== [])
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">SIAKAD</p>
+
+                @foreach ($menuSiakad as $menu)
                     <a href="{{ route($menu['rute']) }}"
                        class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         {{ $menu['label'] }}
@@ -81,10 +117,10 @@
                 </div>
             </div>
 
-            @if ($pengguna->bisaMelihatMasterData())
+            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [])
                 <nav class="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
                     <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">Dasbor</a>
-                    @foreach ($menuMaster as $menu)
+                    @foreach (array_merge($menuSiakad, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
                         <a href="{{ route($menu['rute']) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">
                             {{ $menu['label'] }}
                         </a>

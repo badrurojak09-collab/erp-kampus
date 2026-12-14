@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MataKuliahRequest;
+use App\Models\Kurikulum;
 use App\Models\MataKuliah;
 use App\Models\Prodi;
 use Illuminate\Database\Eloquent\Collection;
@@ -33,15 +34,13 @@ class MataKuliahController extends Controller
 
     public function create(): View
     {
-        return view('master.mata-kuliah.form', [
-            'mataKuliah' => new MataKuliah,
-            'daftarProdi' => $this->daftarProdi(),
-        ]);
+        return view('master.mata-kuliah.form', $this->dataForm(new MataKuliah));
     }
 
     public function store(MataKuliahRequest $request): RedirectResponse
     {
-        MataKuliah::create($request->validated());
+        $mataKuliah = MataKuliah::create($request->safe()->except('prasyarat'));
+        $mataKuliah->prasyarat()->sync($request->input('prasyarat', []));
 
         return redirect()
             ->route('mata-kuliah.index')
@@ -55,15 +54,13 @@ class MataKuliahController extends Controller
 
     public function edit(MataKuliah $mataKuliah): View
     {
-        return view('master.mata-kuliah.form', [
-            'mataKuliah' => $mataKuliah,
-            'daftarProdi' => $this->daftarProdi(),
-        ]);
+        return view('master.mata-kuliah.form', $this->dataForm($mataKuliah));
     }
 
     public function update(MataKuliahRequest $request, MataKuliah $mataKuliah): RedirectResponse
     {
-        $mataKuliah->update($request->validated());
+        $mataKuliah->update($request->safe()->except('prasyarat'));
+        $mataKuliah->prasyarat()->sync($request->input('prasyarat', []));
 
         return redirect()
             ->route('mata-kuliah.index')
@@ -85,5 +82,19 @@ class MataKuliahController extends Controller
     private function daftarProdi(): Collection
     {
         return Prodi::with('fakultas')->orderBy('nama')->get();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dataForm(MataKuliah $mataKuliah): array
+    {
+        return [
+            'mataKuliah' => $mataKuliah,
+            'daftarProdi' => $this->daftarProdi(),
+            'daftarKurikulum' => Kurikulum::with('prodi')->orderBy('nama')->get(),
+            'daftarPrasyarat' => MataKuliah::orderBy('kode')->get()
+                ->where('id', '!=', $mataKuliah->id),
+        ];
     }
 }

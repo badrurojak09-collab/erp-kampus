@@ -23,6 +23,13 @@ class DatabaseSeeder extends Seeder
             MahasiswaSeeder::class,
             MataKuliahSeeder::class,
             AkunTerkaitSeeder::class,
+            BatasNilaiSeeder::class,
+            KurikulumSeeder::class,
+            DosenWaliSeeder::class,
+            KelasSeeder::class,
+            KrsSeeder::class,
+            AbsensiSeeder::class,
+            NilaiSeeder::class,
         ]);
     }
 }
