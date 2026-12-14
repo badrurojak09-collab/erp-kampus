@@ -1,0 +1,23 @@
+# .htaccess pengaman di root proyek.
+# Aktif bila document root menunjuk ke root proyek, bukan ke folder public.
+# Bila document root sudah menunjuk ke public, berkas ini tidak dipakai.
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Tolak akses langsung ke berkas dan folder sensitif.
+    RewriteRule ^(\.env(\..*)?|\.git(/.*)?|composer\.(json|lock)|composer\.phar|package(-lock)?\.json|artisan|phpunit\.xml(\.dist)?|vite\.config\.js|AGENTS\.md|CLAUDE\.md|boost\.json|\.mcp\.json)$ - [F,L,NC]
+    RewriteRule ^(app|bootstrap|config|database|docs|lang|resources|routes|storage|tests|vendor)/ - [F,L,NC]
+
+    # Arahkan semua permintaan lain ke folder public.
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Matikan daftar isi folder.
+Options -Indexes
+
+# Sembunyikan berkas titik dari publik.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

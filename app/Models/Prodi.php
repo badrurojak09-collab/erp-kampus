@@ -1,0 +1,48 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\PunyaPencarian;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Prodi extends Model
+{
+    use HasFactory;
+    use PunyaPencarian;
+    use SoftDeletes;
+
+    public const JENJANG = ['D3', 'S1', 'S2'];
+
+    protected $table = 'prodi';
+
+    protected $fillable = ['fakultas_id', 'kode_prodi', 'nama', 'jenjang'];
+
+    public function fakultas(): BelongsTo
+    {
+        return $this->belongsTo(Fakultas::class);
+    }
+
+    public function mahasiswa(): HasMany
+    {
+        return $this->hasMany(Mahasiswa::class);
+    }
+
+    public function dosen(): HasMany
+    {
+        return $this->hasMany(Dosen::class);
+    }
+
+    public function mataKuliah(): HasMany
+    {
+        return $this->hasMany(MataKuliah::class);
+    }
+
+    public function getNamaLengkapAttribute(): string
+    {
+        return $this->jenjang.' - '.$this->nama;
+    }
+}

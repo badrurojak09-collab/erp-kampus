@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\PunyaPencarian;
+use App\Support\Tanggal;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Mahasiswa extends Model
+{
+    use HasFactory;
+    use PunyaPencarian;
+    use SoftDeletes;
+
+    public const STATUS = [
+        'aktif' => 'Aktif',
+        'cuti' => 'Cuti',
+        'lulus' => 'Lulus',
+        'doa' => 'Drop Out (DO)',
+    ];
+
+    public const JENIS_KELAMIN = [
+        'L' => 'Laki-laki',
+        'P' => 'Perempuan',
+    ];
+
+    protected $table = 'mahasiswa';
+
+    protected $fillable = [
+        'nim',
+        'nama',
+        'prodi_id',
+        'angkatan',
+        'jenis_kelamin',
+        'tanggal_lahir',
+        'no_hp',
+        'email',
+        'status',
+        'user_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_lahir' => 'date',
+            'angkatan' => 'integer',
+        ];
+    }
+
+    public function prodi(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function scopeAktif(Builder $query): Builder
+    {
+        return $query->where('status', 'aktif');
+    }
+
+    public function getTanggalLahirIndonesiaAttribute(): string
+    {
+        return Tanggal::format($this->tanggal_lahir);
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        return self::STATUS[$this->status] ?? $this->status;
+    }
+}

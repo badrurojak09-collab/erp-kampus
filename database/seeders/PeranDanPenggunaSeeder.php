@@ -1,0 +1,43 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
+
+class PeranDanPenggunaSeeder extends Seeder
+{
+    /**
+     * Buat peran dan satu pengguna demo untuk setiap peran.
+     * Kata sandi semua akun demo: Kampus123!
+     */
+    public function run(): void
+    {
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $peran = ['super_admin', 'admin_akademik', 'operator_prodi', 'dosen', 'mahasiswa'];
+
+        foreach ($peran as $namaPeran) {
+            Role::findOrCreate($namaPeran, 'web');
+        }
+
+        $pengguna = [
+            ['peran' => 'super_admin', 'name' => 'Super Admin Kampus', 'email' => 'superadmin@kampus.test'],
+            ['peran' => 'admin_akademik', 'name' => 'Admin Akademik', 'email' => 'admin.akademik@kampus.test'],
+            ['peran' => 'operator_prodi', 'name' => 'Operator Prodi', 'email' => 'operator.prodi@kampus.test'],
+            ['peran' => 'dosen', 'name' => 'Dosen Contoh', 'email' => 'dosen@kampus.test'],
+            ['peran' => 'mahasiswa', 'name' => 'Mahasiswa Contoh', 'email' => 'mahasiswa@kampus.test'],
+        ];
+
+        foreach ($pengguna as $data) {
+            $user = User::firstOrCreate(
+                ['email' => $data['email']],
+                ['name' => $data['name'], 'password' => 'Kampus123!', 'email_verified_at' => now()],
+            );
+
+            $user->syncRoles([$data['peran']]);
+        }
+    }
+}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('judul', 'Masuk') &middot; {{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 text-slate-800 antialiased">
+    <div class="w-full max-w-md">
+        <div class="mb-6 text-center">
+            <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-600 text-lg font-bold text-white">EK</span>
+            <h1 class="text-xl font-semibold text-slate-900">{{ config('app.name') }}</h1>
+            <p class="text-sm text-slate-500">Sistem Informasi Akademik Kampus</p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            @yield('konten')
+        </div>
+
+        <p class="mt-6 text-center text-xs text-slate-500">&copy; {{ date('Y') }} ERP Kampus. Semua hak dilindungi.</p>
+    </div>
+</body>
+</html>

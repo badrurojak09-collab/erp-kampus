@@ -1,0 +1,118 @@
+@php
+    $pengguna = auth()->user();
+    $menuMaster = [
+        ['label' => 'Fakultas', 'rute' => 'fakultas.index', 'aktif' => 'fakultas.*'],
+        ['label' => 'Program Studi', 'rute' => 'prodi.index', 'aktif' => 'prodi.*'],
+        ['label' => 'Tahun Akademik', 'rute' => 'tahun-akademik.index', 'aktif' => 'tahun-akademik.*'],
+        ['label' => 'Mahasiswa', 'rute' => 'mahasiswa.index', 'aktif' => 'mahasiswa.*'],
+        ['label' => 'Dosen', 'rute' => 'dosen.index', 'aktif' => 'dosen.*'],
+        ['label' => 'Mata Kuliah', 'rute' => 'mata-kuliah.index', 'aktif' => 'mata-kuliah.*'],
+    ];
+@endphp
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('judul', 'Dasbor') &middot; {{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+<div class="flex min-h-screen">
+    <aside class="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-100 lg:flex">
+        <div class="flex items-center gap-3 border-b border-slate-800 px-5 py-5">
+            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500 font-bold text-white">EK</span>
+            <div>
+                <p class="text-sm font-semibold leading-tight">ERP Kampus</p>
+                <p class="text-xs text-slate-400">Sistem Informasi Akademik</p>
+            </div>
+        </div>
+
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm">
+            <a href="{{ route('dashboard') }}"
+               class="block rounded-lg px-3 py-2 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                Dasbor
+            </a>
+
+            @if ($pengguna->bisaMelihatMasterData())
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Master Data</p>
+
+                @foreach ($menuMaster as $menu)
+                    <a href="{{ route($menu['rute']) }}"
+                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        {{ $menu['label'] }}
+                    </a>
+                @endforeach
+            @endif
+
+            <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Akun</p>
+            <a href="{{ route('password.edit') }}"
+               class="block rounded-lg px-3 py-2 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                Ubah Kata Sandi
+            </a>
+        </nav>
+
+        <div class="border-t border-slate-800 px-5 py-4 text-xs text-slate-400">
+            <p class="font-semibold text-slate-200">{{ $pengguna->name }}</p>
+            <p>{{ $pengguna->label_peran }}</p>
+        </div>
+    </aside>
+
+    <div class="flex min-w-0 flex-1 flex-col">
+        <header class="border-b border-slate-200 bg-white">
+            <div class="flex items-center justify-between gap-4 px-4 py-4 lg:px-8">
+                <div class="min-w-0">
+                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">ERP Kampus</p>
+                    <h1 class="truncate text-lg font-semibold text-slate-900">@yield('judul', 'Dasbor')</h1>
+                </div>
+
+                <div class="flex items-center gap-3 text-sm">
+                    <div class="hidden text-right sm:block">
+                        <p class="font-semibold text-slate-800">{{ $pengguna->name }}</p>
+                        <p class="text-xs text-slate-500">{{ $pengguna->label_peran }}</p>
+                    </div>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                                class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+                            Keluar
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            @if ($pengguna->bisaMelihatMasterData())
+                <nav class="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
+                    <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">Dasbor</a>
+                    @foreach ($menuMaster as $menu)
+                        <a href="{{ route($menu['rute']) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">
+                            {{ $menu['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+            @endif
+        </header>
+
+        <main class="flex-1 px-4 py-6 lg:px-8">
+            @if (session('sukses'))
+                <div class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                    {{ session('sukses') }}
+                </div>
+            @endif
+
+            @if (session('gagal'))
+                <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    {{ session('gagal') }}
+                </div>
+            @endif
+
+            @yield('konten')
+        </main>
+
+        <footer class="border-t border-slate-200 px-4 py-4 text-xs text-slate-500 lg:px-8">
+            {{ config('app.name') }} &middot; Zona waktu Asia/Jakarta
+        </footer>
+    </div>
+</div>
+</body>
+</html>

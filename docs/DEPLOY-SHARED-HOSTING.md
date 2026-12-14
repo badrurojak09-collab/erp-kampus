@@ -1,0 +1,318 @@
+# Deploy ERP Kampus ke Shared Hosting cPanel
+
+Panduan ini menjelaskan cara memasang aplikasi di shared hosting cPanel tanpa Docker,
+tanpa Redis, tanpa Horizon, tanpa Octane, tanpa websocket, dan tanpa worker permanen.
+
+Semua antrean memakai database (`QUEUE_CONNECTION=database`).
+Cache dan session juga memakai database.
+Penjadwalan memakai cron `php artisan schedule:run`.
+Antrean diproses memakai cron `php artisan queue:work --stop-when-empty`.
+
+## 1. Prasyarat hosting
+
+Pastikan hosting menyediakan:
+
+- PHP 8.3 atau lebih baru (Laravel 13 membutuhkan PHP 8.3+).
+- MySQL 8 (atau MariaDB 10.6+).
+- Composer, atau akses Terminal cPanel. Bila tidak ada, lihat langkah 7b.
+- Ekstensi PHP: `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`,
+  `bcmath`, `fileinfo`, `curl`, `dom`, `session`, `filter`, `hash`.
+  Semua ekstensi ini umum tersedia di cPanel. Tidak ada ekstensi eksotis.
+- Akses cron (Cron Jobs di cPanel).
+
+Aplikasi tidak membutuhkan Node.js di server. Aset frontend sudah dibangun dan
+disimpan di `public/build`, sehingga folder itu wajib ikut ter-upload.
+
+## 2. Siapkan berkas di komputer lokal
+
+```bash
+composer install --no-dev --optimize-autoloader
+npm install
+npm run build
+php artisan test
+```
+
+Pastikan folder `public/build` ada dan berisi `manifest.json`.
+
+Buat arsip ZIP dari seluruh isi proyek. Jangan sertakan folder berikut:
+
+- `.git`
+- `node_modules`
+- `.env` (buat baru di server)
+- `storage/logs/*.log`
+
+Folder `vendor` boleh ikut di ZIP bila server tidak punya Composer.
+Folder `public/build` wajib ikut.
+
+## 3. Unggah dan ekstrak
+
+1. Masuk cPanel, buka **File Manager**.
+2. Buka folder home, misalnya `/home/namaUser/`.
+3. Unggah ZIP, lalu klik **Extract**.
+4. Hasil akhir sebaiknya: `/home/namaUser/erp-kampus/` berisi `app`, `public`, `vendor`, dan seterusnya.
+5. Hapus ZIP setelah ekstrak.
+
+Nama folder `erp-kampus` dipakai di contoh ini. Ganti dengan nama folder Anda.
+
+## 4. Arahkan document root ke folder public
+
+Ada dua cara. Pilih satu. Cara A lebih aman dan lebih mudah diperbarui.
+
+### Cara A: symlink public_html ke public (disarankan)
+
+Buka **Terminal** cPanel, lalu jalankan:
+
+```bash
+cd /home/namaUser
+mv public_html public_html_lama
+ln -s /home/namaUser/erp-kampus/public public_html
+```
+
+Buka domain di browser. Bila muncul halaman login, langkah ini berhasil.
+
+Bila hosting menolak `ln -s`, gunakan Cara B.
+
+### Cara B: pindahkan isi public ke public_html
+
+Cara ini dipakai bila symlink tidak diizinkan atau document root tidak bisa diubah.
+
+1. Pindahkan isi folder `erp-kampus/public` ke `public_html`:
+   - `.htaccess`
+   - `index.php`
+   - `favicon.ico`
+   - `robots.txt`
+   - folder `build` (hasil Vite)
+   - folder `uploads` (buat bila belum ada, beserta `.gitkeep`)
+2. Edit `public_html/index.php`, sesuaikan dua baris path:
+
+```php
+require __DIR__.'/../erp-kampus/vendor/autoload.php';
+
+$app = require_once __DIR__.'/../erp-kampus/bootstrap/app.php';
+```
+
+3. Pastikan `public_html/.htaccess` masih ada. Isinya memblokir akses ke berkas di luar `index.php`.
+4. Folder `erp-kampus` boleh tetap di home. Jangan taruh `.env` di dalam `public_html`.
+
+Dengan Cara B, setiap pembaruan aset frontend, salin ulang isi `public/` ke `public_html/`.
+
+## 5. Buat database MySQL
+
+1. Buka **MySQL Databases** di cPanel.
+2. Buat database, misalnya `namaUser_erp`.
+3. Buat user database dan kata sandi yang kuat.
+4. Tambahkan user ke database dengan hak **ALL PRIVILEGES**.
+5. Catat: nama database, nama user, kata sandi, dan host. Host biasanya `localhost`.
+
+## 6. Buat berkas .env
+
+1. Salin `.env.example` menjadi `.env` lewat File Manager, atau:
+
+```bash
+cd /home/namaUser/erp-kampus
+cp .env.example .env
+```
+
+2. Isi nilai berikut:
+
+```dotenv
+APP_NAME="ERP Kampus"
+APP_ENV=production
+APP_KEY=
+APP_DEBUG=false
+APP_URL=https://domain-anda.ac.id
+APP_TIMEZONE=Asia/Jakarta
+
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
+
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=namaUser_erp
+DB_USERNAME=namaUser_erp
+DB_PASSWORD=kata-sandi-database
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
+```
+
+3. Buat `APP_KEY`:
+
+```bash
+php artisan key:generate --force
+```
+
+Jangan memakai `APP_KEY` dari komputer lokal. Setiap server harus punya kunci sendiri.
+
+4. Pastikan `APP_DEBUG=false` di server.
+
+Bila Terminal tidak menyediakan `php`, pakai path PHP cPanel, contoh:
+
+```bash
+/usr/local/bin/php artisan key:generate --force
+```
+
+Bisa juga gunakan **MultiPHP Manager** untuk memilih PHP 8.3, lalu cek dengan `php -v`.
+
+## 7. Pasang dependensi PHP
+
+### 7a. Composer tersedia
+
+```bash
+cd /home/namaUser/erp-kampus
+composer install --no-dev --optimize-autoloader
+```
+
+### 7b. Composer tidak tersedia
+
+1. Jalankan `composer install --no-dev --optimize-autoloader` di komputer lokal.
+2. Unggah ulang folder `vendor` ke server lewat File Manager.
+3. Pastikan folder `vendor/autoload.php` ada.
+
+Aplikasi tidak membutuhkan paket dev (PHPUnit, Boost) di server. Paket dev tidak dipakai saat produksi.
+
+## 8. Migrasi dan data awal
+
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+```
+
+Bila database sudah berisi data nyata dan Anda hanya ingin peran dasar:
+
+```bash
+php artisan db:seed --class=PeranDanPenggunaSeeder --force
+```
+
+Perintah `migrate:fresh` akan menghapus semua tabel. Jangan pakai di server produksi.
+
+Setelah seed, ganti kata sandi akun demo lewat menu **Ubah Kata Sandi**.
+Daftar akun demo ada di `README.md`.
+
+## 9. Izin folder
+
+Folder `storage` dan `bootstrap/cache` harus dapat ditulis oleh PHP.
+
+Lewat File Manager cPanel:
+
+1. Klik kanan folder `storage`, pilih **Change Permissions**, isi `775`.
+2. Ulangi untuk `bootstrap/cache`.
+3. Terapkan `775` ke semua subfolder di dalamnya, dan `664` untuk berkas.
+
+Lewat Terminal:
+
+```bash
+cd /home/namaUser/erp-kampus
+find storage bootstrap/cache -type d -exec chmod 775 {} \;
+find storage bootstrap/cache -type f -exec chmod 664 {} \;
+```
+
+Bila hosting memakai PHP-FPM dengan user berbeda, gunakan `777` hanya untuk
+`storage/framework/{cache,sessions,views}` dan `storage/logs`, lalu hubungi hosting.
+
+## 10. Cron penjadwal (scheduler)
+
+Buka **Cron Jobs** di cPanel, tambahkan satu cron setiap menit:
+
+```bash
+* * * * * cd /home/namaUser/erp-kampus && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1
+```
+
+Ganti `/usr/local/bin/php` dengan path PHP yang benar. Cek dengan `which php` di Terminal.
+
+## 11. Cron antrean (queue)
+
+Tambahkan cron kedua setiap menit. Cron ini memproses antrean lalu berhenti sendiri
+(`--stop-when-empty`), jadi tidak ada worker permanen.
+
+```bash
+* * * * * cd /home/namaUser/erp-kampus && /usr/local/bin/php artisan queue:work --stop-when-empty --tries=3 --max-time=50 >> storage/logs/queue.log 2>&1
+```
+
+Bila hosting hanya mengizinkan satu cron per menit, gabungkan di satu baris:
+
+```bash
+* * * * * cd /home/namaUser/erp-kampus && /usr/local/bin/php artisan schedule:run >> /dev/null 2>&1 && /usr/local/bin/php artisan queue:work --stop-when-empty --tries=3 --max-time=50 >> storage/logs/queue.log 2>&1
+```
+
+Pantau `storage/logs/queue.log` dan tabel `failed_jobs`. Antrean gagal dapat diulang dengan:
+
+```bash
+php artisan queue:retry all
+```
+
+## 12. Optimasi produksi
+
+```bash
+php artisan optimize
+```
+
+Perintah ini menyimpan cache konfigurasi, route, dan view. Setelah mengubah `.env`,
+jalankan:
+
+```bash
+php artisan optimize:clear
+php artisan optimize
+```
+
+Jangan mengubah `.env` tanpa membersihkan cache konfigurasi.
+
+## 13. Upload berkas tanpa symlink
+
+Aplikasi menyediakan disk `unggahan` di `config/filesystems.php`.
+Berkas disimpan langsung ke `public/uploads`, sehingga URL `/uploads/...` tetap bekerja
+walau hosting tidak mengizinkan `php artisan storage:link`.
+
+Kode contoh menyimpan berkas:
+
+```php
+Storage::disk('unggahan')->putFile('berkas', $request->file('berkas'));
+```
+
+Folder `public/uploads` harus ada dan dapat ditulis (permission `775`).
+Disk `public` dan `php artisan storage:link` hanya opsi tambahan, bukan keharusan.
+
+## 14. Perbarui ke versi baru
+
+1. Cadangkan database lewat **phpMyAdmin > Export**.
+2. Cadangkan `.env` dan folder `public/uploads`.
+3. Unggah kode baru ke folder sementara, lalu timpa folder aplikasi.
+   Jangan menimpa `.env` dan `public/uploads`.
+4. Jalankan:
+
+```bash
+cd /home/namaUser/erp-kampus
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+php artisan optimize:clear
+php artisan optimize
+```
+
+5. Bila memakai Cara B, salin ulang isi `public/` (terutama `build`) ke `public_html/`.
+6. Buka aplikasi, uji login, dan cek `storage/logs/laravel.log`.
+
+Bila ada masalah setelah update, kembalikan folder aplikasi dari cadangan dan
+jalankan `php artisan optimize:clear`.
+
+## 15. Masalah umum
+
+| Gejala | Penyebab umum | Solusi |
+| --- | --- | --- |
+| Halaman putih atau error 500 | `APP_KEY` kosong, izin folder, atau `vendor` tidak lengkap | Isi `.env`, cek `storage/logs/laravel.log`, unggah `vendor` |
+| Error "No application encryption key" | `APP_KEY` kosong | `php artisan key:generate --force` |
+| Aset CSS/JS 404 | `public/build` tidak ter-upload | Unggah folder `public/build` |
+| Error 419 saat login | Session tidak dapat ditulis | Cek izin `storage/framework/sessions`, jalankan `optimize:clear` |
+| Error koneksi database | Kredensial `.env` salah | Cocokkan nama database dan user cPanel |
+| Perubahan `.env` tidak berlaku | Cache konfigurasi lama | `php artisan optimize:clear` |
+| Antrean tidak jalan | Cron queue belum ada | Tambahkan cron langkah 11 |
+| Gambar upload tidak tampil | Folder `public/uploads` tidak ada atau tidak bisa ditulis | Buat folder, atur permission `775` |
+
+## 16. Pengamanan tambahan
+
+- `.htaccess` di root proyek memblokir akses ke `.env`, `vendor`, `storage`, dan folder lain
+  bila document root salah diarahkan ke root proyek.
+- Letakkan aplikasi di luar `public_html`.
+- Gunakan HTTPS dari AutoSSL cPanel.
+- Ganti semua kata sandi akun demo setelah instalasi.
