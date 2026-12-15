@@ -43,6 +43,13 @@ class DatabaseSeeder extends Seeder
             SaldoCutiSeeder::class,
             CutiSeeder::class,
             TarifHonorSeeder::class,
+            PengaturanPerpustakaanSeeder::class,
+            BukuSeeder::class,
+            AnggotaPerpustakaanSeeder::class,
+            PeminjamanSeeder::class,
+            AsetSeeder::class,
+            SuratSeeder::class,
+            PengumumanSeeder::class,
         ]);
     }
 }

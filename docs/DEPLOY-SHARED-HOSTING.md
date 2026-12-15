@@ -390,6 +390,39 @@ Seeder SDM membuat 12 pegawai (8 dosen dan 4 tenaga kependidikan), presensi satu
 bulan berjalan, empat pengajuan cuti dengan status berbeda, saldo cuti, dan tarif
 honor. Jangan jalankan `db:seed` berulang di data produksi.
 
+## 11e. Catatan modul penunjang
+
+Modul penunjang (perpustakaan, inventaris aset, surat menyurat, pengumuman) tidak
+menambah layanan baru. Tidak ada Redis, worker permanen, atau cron tambahan.
+
+- Peran baru `pustakawan` dan `admin_umum` dibuat oleh `PeranDanPenggunaSeeder`.
+  Akun demo: `pustakawan@kampus.test` dan `umum@kampus.test`. Ganti kata sandinya
+  setelah instalasi. `super_admin` tetap dapat membuka semua menu.
+- Perpustakaan:
+  - Denda per hari, batas pinjam, dan lama pinjam disimpan di tabel
+    `pengaturan_perpustakaan` dan diatur lewat menu **Perpustakaan > Pengaturan**.
+    Nilai awalnya ada di `config/perpustakaan.php`.
+  - Peminjaman dan pengembalian memakai transaksi database dan kunci baris pada
+    stok buku, jadi stok tidak bisa minus bila dua petugas memproses bersamaan.
+  - Dosen dan mahasiswa melihat katalog dan pinjaman sendiri tanpa hak ubah.
+- Inventaris aset: mutasi lokasi dan penanggung jawab disimpan di `mutasi_aset`.
+  Laporan nilai aset per kategori menghitung seluruh aset; nilai aset aktif
+  tidak memasukkan aset berstatus dihapuskan.
+- Surat menyurat:
+  - Nomor surat keluar dibuat otomatis dengan format `001/KODE/TAHUN`, berurutan
+    per kode surat per tahun. Nomor surat masuk diisi manual.
+  - Berkas scan opsional disimpan di disk `unggahan` folder `public/uploads/surat`.
+    Pastikan folder `public/uploads` dapat ditulis (permission `775`).
+  - Template surat keterangan aktif kuliah dan lulus dicetak lewat browser
+    (`window.print()`), tanpa pustaka PDF.
+- Pengumuman: hanya berstatus terbit dan dalam periode tanggal yang tampil.
+  Pengumuman aktif yang cocok dengan target muncul di dasbor tiap pengguna.
+- Tidak ada antrean atau penjadwalan baru.
+
+Seeder penunjang membuat 12 buku, 9 anggota, 6 peminjaman (termasuk yang
+terlambat), 12 aset beserta mutasi, 10 surat, dan 6 pengumuman. Jangan jalankan
+`db:seed` berulang di data produksi.
+
 ## 12. Optimasi produksi
 
 ```bash

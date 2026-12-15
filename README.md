@@ -15,7 +15,7 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 ## Fitur potongan ini
 
 1. Login, logout, dan ubah kata sandi.
-2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `operator_prodi`, `dosen`, `mahasiswa`.
+2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `pustakawan`, `admin_umum`, `operator_prodi`, `dosen`, `mahasiswa`.
 3. CRUD master data dengan pencarian, pagination, dan konfirmasi hapus:
    - Fakultas
    - Program Studi
@@ -99,6 +99,37 @@ Jatuh tempo bawaan dan prefix kuitansi diatur di `config/keuangan.php`.
 
 Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
 
+## Modul Penunjang (potongan 5)
+
+- Perpustakaan:
+  - Data buku (judul, pengarang, penerbit, tahun, ISBN, kategori, jumlah salinan,
+    stok tersedia) dengan pencarian judul, pengarang, dan ISBN.
+  - Anggota perpustakaan dari mahasiswa, dosen, atau pegawai.
+  - Peminjaman dan pengembalian oleh pustakawan. Stok salinan berkurang saat
+    dipinjam dan bertambah saat dikembalikan. Satu anggota tidak dapat meminjam
+    melebihi batas pinjam. Denda keterlambatan dihitung otomatis per hari.
+  - Denda per hari, batas pinjam, dan lama pinjam diatur pustakawan di menu
+    **Perpustakaan > Pengaturan**. Nilai awalnya ada di `config/perpustakaan.php`.
+  - Katalog buku dapat dilihat semua pengguna. Dosen dan mahasiswa dapat melihat
+    pinjaman miliknya sendiri. Hanya pustakawan dan super admin yang memproses
+    peminjaman.
+- Inventaris aset: CRUD aset kampus (kode, nama, kategori, lokasi, penanggung
+  jawab, tanggal dan harga perolehan, kondisi baik/rusak ringan/rusak berat,
+  status tersedia/dipakai/dihapuskan), mutasi lokasi dan penanggung jawab dengan
+  riwayat, serta laporan jumlah dan nilai aset per kategori.
+- Surat menyurat: surat masuk dan surat keluar dengan pencarian dan filter jenis,
+  sifat, serta status. Surat keluar mendapat nomor otomatis berurutan per kode
+  surat per tahun (contoh `001/UND/2026`). Berkas scan PDF/JPG/PNG dapat diunggah
+  (opsional, disimpan di `public/uploads/surat`). Template surat keterangan aktif
+  kuliah dan surat keterangan lulus mengambil data dari SIAKAD dan siap dicetak
+  lewat browser.
+- Pengumuman internal dengan target semua pengguna, peran tertentu, atau program
+  studi tertentu. Hanya pengumuman berstatus terbit yang berada dalam periode
+  tanggal yang tampil. Pengumuman aktif yang cocok dengan target muncul di
+  dasbor dan halaman Pengumuman tiap pengguna.
+- Dasbor menambah ringkasan penunjang: jumlah buku, pinjaman aktif, pinjaman
+  terlambat, jumlah aset aktif per kondisi, surat bulan ini, dan pengumuman aktif.
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
@@ -107,6 +138,8 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
 | `admin_akademik` | Ya | Ya | Ya |
 | `admin_keuangan` | Ya | Tidak | Tidak (modul keuangan penuh) |
 | `admin_sdm` | Ya | Ya | Ya (modul SDM penuh) |
+| `pustakawan` | Ya | Tidak | Tidak (modul perpustakaan penuh) |
+| `admin_umum` | Ya | Tidak | Tidak (inventaris, surat, pengumuman) |
 | `operator_prodi` | Ya | Ya | Tidak |
 | `dosen` | Ya | Tidak | Tidak |
 | `mahasiswa` | Ya | Tidak | Tidak |
@@ -121,6 +154,8 @@ Kata sandi semua akun: `Kampus123!`
 | Admin Akademik | `admin.akademik@kampus.test` |
 | Admin Keuangan | `keuangan@kampus.test` |
 | Admin SDM | `sdm@kampus.test` |
+| Pustakawan | `pustakawan@kampus.test` |
+| Admin Umum | `umum@kampus.test` |
 | Operator Prodi | `operator.prodi@kampus.test` |
 | Dosen | `dosen@kampus.test` |
 | Mahasiswa | `mahasiswa@kampus.test` |
@@ -132,7 +167,7 @@ Ganti kata sandi akun demo setelah aplikasi dipasang di server.
 
 ## Menjalankan secara lokal
 
-Prasyarat: PHP 8.3+, Composer, MySQL 8, Node.js 20+ (hanya untuk membangun aset).
+Prasyarat: PHP 8.4+, Composer, MySQL 8, Node.js 20+ (hanya untuk membangun aset).
 
 ```bash
 # 1. Dependensi PHP

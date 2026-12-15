@@ -24,6 +24,8 @@ class User extends Authenticatable
         'admin_akademik' => 'Admin Akademik',
         'admin_keuangan' => 'Admin Keuangan',
         'admin_sdm' => 'Admin SDM',
+        'pustakawan' => 'Pustakawan',
+        'admin_umum' => 'Admin Umum',
         'operator_prodi' => 'Operator Prodi',
         'dosen' => 'Dosen',
         'mahasiswa' => 'Mahasiswa',
@@ -69,6 +71,27 @@ class User extends Authenticatable
     public function isAdminSdm(): bool
     {
         return $this->hasAnyRole(['super_admin', 'admin_sdm']);
+    }
+
+    public function isPustakawan(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'pustakawan']);
+    }
+
+    public function isAdminUmum(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin_umum']);
+    }
+
+    /**
+     * Prodi pengguna dari data induk yang terhubung.
+     */
+    public function prodiEfektifId(): ?int
+    {
+        return $this->prodi_id
+            ?? $this->mahasiswa?->prodi_id
+            ?? $this->dosen?->prodi_id
+            ?? $this->pegawai?->prodi_id;
     }
 
     public function isOperatorProdi(): bool

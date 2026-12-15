@@ -2,7 +2,10 @@
 
 namespace App\Providers;
 
+use App\Models\AnggotaPerpustakaan;
+use App\Models\Aset;
 use App\Models\Beasiswa;
+use App\Models\Buku;
 use App\Models\Cuti;
 use App\Models\Jabatan;
 use App\Models\JenisTagihan;
@@ -11,13 +14,21 @@ use App\Models\Krs;
 use App\Models\Kuitansi;
 use App\Models\Kurikulum;
 use App\Models\Mahasiswa;
+use App\Models\MutasiAset;
 use App\Models\Pegawai;
 use App\Models\Pembayaran;
+use App\Models\Peminjaman;
+use App\Models\PengaturanPerpustakaan;
+use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
+use App\Models\Surat;
 use App\Models\Tagihan;
 use App\Models\TarifTagihan;
 use App\Models\UnitKerja;
+use App\Policies\AnggotaPerpustakaanPolicy;
+use App\Policies\AsetPolicy;
 use App\Policies\BeasiswaPolicy;
+use App\Policies\BukuPolicy;
 use App\Policies\CutiPolicy;
 use App\Policies\JabatanPolicy;
 use App\Policies\JenisTagihanPolicy;
@@ -26,9 +37,14 @@ use App\Policies\KrsPolicy;
 use App\Policies\KuitansiPolicy;
 use App\Policies\KurikulumPolicy;
 use App\Policies\MahasiswaPolicy;
+use App\Policies\MutasiAsetPolicy;
 use App\Policies\PegawaiPolicy;
 use App\Policies\PembayaranPolicy;
+use App\Policies\PeminjamanPolicy;
+use App\Policies\PengaturanPerpustakaanPolicy;
+use App\Policies\PengumumanPolicy;
 use App\Policies\PresensiPolicy;
+use App\Policies\SuratPolicy;
 use App\Policies\TagihanPolicy;
 use App\Policies\TarifTagihanPolicy;
 use App\Policies\UnitKerjaPolicy;
@@ -71,5 +87,13 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Pegawai::class, PegawaiPolicy::class);
         Gate::policy(PresensiPegawai::class, PresensiPolicy::class);
         Gate::policy(Cuti::class, CutiPolicy::class);
+        Gate::policy(Buku::class, BukuPolicy::class);
+        Gate::policy(AnggotaPerpustakaan::class, AnggotaPerpustakaanPolicy::class);
+        Gate::policy(Peminjaman::class, PeminjamanPolicy::class);
+        Gate::policy(PengaturanPerpustakaan::class, PengaturanPerpustakaanPolicy::class);
+        Gate::policy(Aset::class, AsetPolicy::class);
+        Gate::policy(MutasiAset::class, MutasiAsetPolicy::class);
+        Gate::policy(Surat::class, SuratPolicy::class);
+        Gate::policy(Pengumuman::class, PengumumanPolicy::class);
     }
 }

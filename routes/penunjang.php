@@ -1,0 +1,96 @@
+<?php
+
+use App\Http\Controllers\AnggotaPerpustakaanController;
+use App\Http\Controllers\AsetController;
+use App\Http\Controllers\BukuController;
+use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\LaporanAsetController;
+use App\Http\Controllers\MutasiAsetController;
+use App\Http\Controllers\PeminjamanController;
+use App\Http\Controllers\PengaturanPerpustakaanController;
+use App\Http\Controllers\PengumumanController;
+use App\Http\Controllers\PengumumanKelolaController;
+use App\Http\Controllers\SuratController;
+use App\Http\Controllers\SuratTemplateController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth')->prefix('perpustakaan')->group(function () {
+    /*
+    |--------------------------------------------------------------------------
+    | Katalog untuk semua pengguna, pinjaman sendiri untuk dosen dan mahasiswa
+    |--------------------------------------------------------------------------
+    */
+    Route::get('katalog', [KatalogController::class, 'index'])->name('perpustakaan.katalog.index');
+
+    Route::middleware('role:mahasiswa|dosen')->group(function () {
+        Route::get('pinjaman-saya', [KatalogController::class, 'pinjamanSaya'])->name('perpustakaan.pinjaman-saya.index');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Pengelolaan perpustakaan: super admin dan pustakawan
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware('role:super_admin|pustakawan')->group(function () {
+        Route::get('buku', [BukuController::class, 'index'])->name('perpustakaan.buku.index');
+        Route::get('buku/create', [BukuController::class, 'create'])->name('perpustakaan.buku.create');
+        Route::post('buku', [BukuController::class, 'store'])->name('perpustakaan.buku.store');
+        Route::get('buku/{buku}/edit', [BukuController::class, 'edit'])->name('perpustakaan.buku.edit');
+        Route::put('buku/{buku}', [BukuController::class, 'update'])->name('perpustakaan.buku.update');
+        Route::delete('buku/{buku}', [BukuController::class, 'destroy'])->name('perpustakaan.buku.destroy');
+
+        Route::get('anggota', [AnggotaPerpustakaanController::class, 'index'])->name('perpustakaan.anggota.index');
+        Route::get('anggota/create', [AnggotaPerpustakaanController::class, 'create'])->name('perpustakaan.anggota.create');
+        Route::post('anggota', [AnggotaPerpustakaanController::class, 'store'])->name('perpustakaan.anggota.store');
+        Route::delete('anggota/{anggota}', [AnggotaPerpustakaanController::class, 'destroy'])->name('perpustakaan.anggota.destroy');
+
+        Route::get('peminjaman', [PeminjamanController::class, 'index'])->name('perpustakaan.peminjaman.index');
+        Route::get('peminjaman/create', [PeminjamanController::class, 'create'])->name('perpustakaan.peminjaman.create');
+        Route::post('peminjaman', [PeminjamanController::class, 'store'])->name('perpustakaan.peminjaman.store');
+        Route::post('peminjaman/{peminjaman}/kembalikan', [PeminjamanController::class, 'kembalikan'])
+            ->whereNumber('peminjaman')->name('perpustakaan.peminjaman.kembalikan');
+
+        Route::get('pengaturan', [PengaturanPerpustakaanController::class, 'edit'])->name('perpustakaan.pengaturan.edit');
+        Route::put('pengaturan', [PengaturanPerpustakaanController::class, 'update'])->name('perpustakaan.pengaturan.update');
+    });
+});
+
+Route::middleware(['auth', 'role:super_admin|admin_umum'])->prefix('inventaris')->group(function () {
+    Route::get('aset', [AsetController::class, 'index'])->name('inventaris.aset.index');
+    Route::get('aset/create', [AsetController::class, 'create'])->name('inventaris.aset.create');
+    Route::post('aset', [AsetController::class, 'store'])->name('inventaris.aset.store');
+    Route::get('aset/{aset}', [AsetController::class, 'show'])->whereNumber('aset')->name('inventaris.aset.show');
+    Route::get('aset/{aset}/edit', [AsetController::class, 'edit'])->whereNumber('aset')->name('inventaris.aset.edit');
+    Route::put('aset/{aset}', [AsetController::class, 'update'])->whereNumber('aset')->name('inventaris.aset.update');
+    Route::delete('aset/{aset}', [AsetController::class, 'destroy'])->whereNumber('aset')->name('inventaris.aset.destroy');
+    Route::post('aset/{aset}/mutasi', [MutasiAsetController::class, 'store'])->whereNumber('aset')->name('inventaris.mutasi.store');
+
+    Route::get('laporan', [LaporanAsetController::class, 'index'])->name('inventaris.laporan.index');
+});
+
+Route::middleware(['auth', 'role:super_admin|admin_umum'])->prefix('surat')->group(function () {
+    Route::get('template', [SuratTemplateController::class, 'form'])->name('surat.template.form');
+    Route::get('template/cetak', [SuratTemplateController::class, 'cetak'])->name('surat.template.cetak');
+
+    Route::get('/', [SuratController::class, 'index'])->name('surat.index');
+    Route::get('create', [SuratController::class, 'create'])->name('surat.create');
+    Route::post('/', [SuratController::class, 'store'])->name('surat.store');
+    Route::get('{surat}', [SuratController::class, 'show'])->whereNumber('surat')->name('surat.show');
+    Route::get('{surat}/edit', [SuratController::class, 'edit'])->whereNumber('surat')->name('surat.edit');
+    Route::put('{surat}', [SuratController::class, 'update'])->whereNumber('surat')->name('surat.update');
+    Route::delete('{surat}', [SuratController::class, 'destroy'])->whereNumber('surat')->name('surat.destroy');
+});
+
+Route::middleware('auth')->prefix('pengumuman')->group(function () {
+    Route::middleware('role:super_admin|admin_umum')->group(function () {
+        Route::get('kelola', [PengumumanKelolaController::class, 'index'])->name('pengumuman.kelola.index');
+        Route::get('kelola/create', [PengumumanKelolaController::class, 'create'])->name('pengumuman.kelola.create');
+        Route::post('kelola', [PengumumanKelolaController::class, 'store'])->name('pengumuman.kelola.store');
+        Route::get('kelola/{pengumuman}/edit', [PengumumanKelolaController::class, 'edit'])->whereNumber('pengumuman')->name('pengumuman.kelola.edit');
+        Route::put('kelola/{pengumuman}', [PengumumanKelolaController::class, 'update'])->whereNumber('pengumuman')->name('pengumuman.kelola.update');
+        Route::delete('kelola/{pengumuman}', [PengumumanKelolaController::class, 'destroy'])->whereNumber('pengumuman')->name('pengumuman.kelola.destroy');
+    });
+
+    Route::get('/', [PengumumanController::class, 'index'])->name('pengumuman.index');
+    Route::get('{pengumuman}', [PengumumanController::class, 'show'])->whereNumber('pengumuman')->name('pengumuman.show');
+});

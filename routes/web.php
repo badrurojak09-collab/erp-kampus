@@ -89,3 +89,4 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik'])
 require __DIR__.'/siakad.php';
 require __DIR__.'/keuangan.php';
 require __DIR__.'/sdm.php';
+require __DIR__.'/penunjang.php';
