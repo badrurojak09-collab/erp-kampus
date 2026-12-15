@@ -35,6 +35,14 @@ class DatabaseSeeder extends Seeder
             BeasiswaSeeder::class,
             TagihanSeeder::class,
             PembayaranKeuanganSeeder::class,
+            UnitKerjaSeeder::class,
+            JabatanSeeder::class,
+            PegawaiSeeder::class,
+            PresensiPegawaiSeeder::class,
+            JenisCutiSeeder::class,
+            SaldoCutiSeeder::class,
+            CutiSeeder::class,
+            TarifHonorSeeder::class,
         ]);
     }
 }

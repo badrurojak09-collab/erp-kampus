@@ -356,6 +356,40 @@ dan beasiswa disimpan di MySQL. Kuitansi dicetak lewat browser.
 Jangan menjalankan `db:seed` berulang di data produksi. Seeder keuangan membuat
 tagihan dan pembayaran contoh.
 
+## 11d. Catatan modul SDM dan presensi
+
+Modul SDM tidak menambah layanan baru. Unit kerja, jabatan, pegawai, presensi,
+cuti, dan tarif honor disimpan di MySQL. Tidak ada Redis, worker permanen, atau
+cron tambahan.
+
+- Peran baru `admin_sdm` dibuat oleh `PeranDanPenggunaSeeder`.
+  Akun demo: `sdm@kampus.test`. Ganti kata sandinya setelah instalasi.
+- Tabel `pegawai` menampung dosen dan tenaga kependidikan. Tabel `dosen` tetap
+  menjadi sumber data akademik dan ditautkan lewat `dosen.pegawai_id`.
+  Jalankan `php artisan migrate --force`; kolom baru boleh kosong sehingga data
+  dosen lama tidak rusak.
+- Isi unit kerja dan jabatan lebih dulu, lalu data pegawai. Satu pegawai memakai
+  satu jabatan utama (`pegawai.jabatan_id`). Riwayat jabatan disimpan terpisah.
+- Presensi diisi massal per tanggal di menu **SDM > Presensi**. Rekap bulanan
+  menghitung hadir, telat, izin, sakit, cuti, dinas luar, dan alfa.
+- Saldo cuti diatur per pegawai per tahun di menu **SDM > Cuti**. Saldo hanya
+  dipotong saat pengajuan disetujui. Persetujuan memakai transaksi dan kunci
+  baris saldo, jadi aman bila dua admin memproses bersamaan.
+- Hanya `super_admin` dan `admin_sdm` yang dapat menyetujui cuti. Dosen tidak
+  dapat menyetujui cutinya sendiri; aturan ini ditegakkan di route dan policy.
+- Honor mengajar dihitung dari kelas pada tahun akademik yang dipilih, bukan
+  dari data yang disimpan. Tarif aktif diatur di menu **SDM > Honor Mengajar >
+  Atur Tarif**. Tarif lama tetap tersimpan sebagai riwayat.
+- Jumlah pertemuan per semester dan bulan per semester diatur di
+  `config/sdm.php`. Setelah mengubahnya, jalankan `php artisan optimize:clear`
+  lalu `php artisan optimize`.
+- Modul ini tidak menghitung pajak, BPJS, atau slip gaji. Hanya rekap honor.
+- Tidak ada unggahan berkas baru (surat dokter atau bukti cuti belum diunggah).
+
+Seeder SDM membuat 12 pegawai (8 dosen dan 4 tenaga kependidikan), presensi satu
+bulan berjalan, empat pengajuan cuti dengan status berbeda, saldo cuti, dan tarif
+honor. Jangan jalankan `db:seed` berulang di data produksi.
+
 ## 12. Optimasi produksi
 
 ```bash

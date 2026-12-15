@@ -23,6 +23,7 @@ class User extends Authenticatable
         'super_admin' => 'Super Admin',
         'admin_akademik' => 'Admin Akademik',
         'admin_keuangan' => 'Admin Keuangan',
+        'admin_sdm' => 'Admin SDM',
         'operator_prodi' => 'Operator Prodi',
         'dosen' => 'Dosen',
         'mahasiswa' => 'Mahasiswa',
@@ -65,6 +66,11 @@ class User extends Authenticatable
         return $this->hasAnyRole(['super_admin', 'admin_keuangan']);
     }
 
+    public function isAdminSdm(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin_sdm']);
+    }
+
     public function isOperatorProdi(): bool
     {
         return $this->hasRole('operator_prodi');
@@ -93,6 +99,16 @@ class User extends Authenticatable
     public function mahasiswa(): HasOne
     {
         return $this->hasOne(Mahasiswa::class);
+    }
+
+    public function pegawai(): HasOne
+    {
+        return $this->hasOne(Pegawai::class);
+    }
+
+    public function getPegawaiIdAttribute(): ?int
+    {
+        return $this->pegawai?->id;
     }
 
     /**

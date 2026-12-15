@@ -57,6 +57,26 @@
         $menuKeuangan[] = ['label' => 'Tagihan Saya', 'rute' => 'keuangan.tagihan-saya.index', 'aktif' => ['keuangan.tagihan-saya.*']];
         $menuKeuangan[] = ['label' => 'Kuitansi Saya', 'rute' => 'keuangan.kuitansi-saya.index', 'aktif' => ['keuangan.kuitansi-saya.*']];
     }
+
+    $menuSdm = [];
+
+    if ($pengguna->isAdminSdm()) {
+        $menuSdm[] = ['label' => 'Unit Kerja', 'rute' => 'sdm.unit-kerja.index', 'aktif' => ['sdm.unit-kerja.*']];
+        $menuSdm[] = ['label' => 'Jabatan', 'rute' => 'sdm.jabatan.index', 'aktif' => ['sdm.jabatan.*']];
+        $menuSdm[] = ['label' => 'Data Pegawai', 'rute' => 'sdm.pegawai.index', 'aktif' => ['sdm.pegawai.*', 'sdm.riwayat-*']];
+        $menuSdm[] = ['label' => 'Presensi', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
+        $menuSdm[] = ['label' => 'Cuti', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*', 'sdm.jenis-cuti.*', 'sdm.saldo-cuti.*']];
+        $menuSdm[] = ['label' => 'Honor Mengajar', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
+    } elseif ($pengguna->isOperatorProdi()) {
+        $menuSdm[] = ['label' => 'Data Pegawai', 'rute' => 'sdm.pegawai.index', 'aktif' => ['sdm.pegawai.*']];
+        $menuSdm[] = ['label' => 'Presensi', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
+        $menuSdm[] = ['label' => 'Cuti', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*']];
+        $menuSdm[] = ['label' => 'Honor Mengajar', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
+    } elseif ($pengguna->isDosen()) {
+        $menuSdm[] = ['label' => 'Presensi Saya', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
+        $menuSdm[] = ['label' => 'Cuti Saya', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*']];
+        $menuSdm[] = ['label' => 'Honor Saya', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -98,6 +118,17 @@
                 <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">SIAKAD</p>
 
                 @foreach ($menuSiakad as $menu)
+                    <a href="{{ route($menu['rute']) }}"
+                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        {{ $menu['label'] }}
+                    </a>
+                @endforeach
+            @endif
+
+            @if ($menuSdm !== [])
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">SDM</p>
+
+                @foreach ($menuSdm as $menu)
                     <a href="{{ route($menu['rute']) }}"
                        class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                         {{ $menu['label'] }}
@@ -152,10 +183,10 @@
                 </div>
             </div>
 
-            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [] || $menuKeuangan !== [])
+            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [] || $menuKeuangan !== [] || $menuSdm !== [])
                 <nav class="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
                     <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">Dasbor</a>
-                    @foreach (array_merge($menuSiakad, $menuKeuangan, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
+                    @foreach (array_merge($menuSiakad, $menuKeuangan, $menuSdm, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
                         <a href="{{ route($menu['rute']) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">
                             {{ $menu['label'] }}
                         </a>

@@ -33,6 +33,7 @@ class Dosen extends Model
         'pendidikan_terakhir',
         'status',
         'user_id',
+        'pegawai_id',
     ];
 
     public function prodi(): BelongsTo
@@ -43,6 +44,11 @@ class Dosen extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function pegawai(): BelongsTo
+    {
+        return $this->belongsTo(Pegawai::class);
     }
 
     public function kelas(): HasMany

@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\CutiRequest;
+use App\Http\Requests\TolakCutiRequest;
+use App\Models\Cuti;
+use App\Models\JenisCuti;
+use App\Models\Pegawai;
+use App\Models\SaldoCuti;
+use App\Services\CutiService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\View\View;
+
+class CutiController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Cuti::class);
+
+        $pengguna = $request->user();
+
+        $cuti = Cuti::query()
+            ->with(['pegawai.prodi', 'jenisCuti', 'penyetuju'])
+            ->when($pengguna->isDosen(), fn ($query) => $query->where('pegawai_id', $pengguna->pegawai_id ?? 0))
+            ->when($pengguna->isOperatorProdi(), fn ($query) => $query->whereHas(
+                'pegawai',
+                fn ($sub) => $sub->where('prodi_id', $pengguna->prodi_id),
+            ))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->input('status')))
+            ->orderByDesc('tanggal_mulai')
+            ->paginate(15)
+            ->withQueryString();
+
+        $saldo = null;
+
+        if ($pengguna->isDosen() && $pengguna->pegawai !== null) {
+            $saldo = SaldoCuti::firstOrCreate(
+                ['pegawai_id' => $pengguna->pegawai_id, 'tahun' => now()->year],
+                ['saldo_awal' => 12, 'terpakai' => 0],
+            );
+        }
+
+        return view('sdm.cuti.index', compact('cuti', 'saldo'));
+    }
+
+    public function create(Request $request): View
+    {
+        $this->authorize('create', Cuti::class);
+
+        $pengguna = $request->user();
+
+        $pegawai = $pengguna->isDosen()
+            ? Pegawai::query()->whereKey($pengguna->pegawai_id ?? 0)->get()
+            : Pegawai::orderBy('nama')->get();
+
+        return view('sdm.cuti.form', [
+            'jenisCuti' => JenisCuti::orderBy('nama')->get(),
+            'pegawai' => $pegawai,
+            'dosen' => $pengguna->isDosen(),
+        ]);
+    }
+
+    public function store(CutiRequest $request, CutiService $service): RedirectResponse
+    {
+        $pengguna = $request->user();
+        $pegawaiId = $pengguna->isDosen()
+            ? $pengguna->pegawai_id
+            : $request->integer('pegawai_id');
+
+        $pegawai = Pegawai::find($pegawaiId);
+        abort_if($pegawai === null, 422, 'Pegawai belum dipilih atau akun belum terhubung ke pegawai.');
+
+        $mulai = Carbon::parse($request->validated('tanggal_mulai'));
+        $selesai = Carbon::parse($request->validated('tanggal_selesai'));
+
+        Cuti::create([
+            'pegawai_id' => $pegawai->id,
+            'jenis_cuti_id' => $request->validated('jenis_cuti_id'),
+            'tahun' => $mulai->year,
+            'tanggal_mulai' => $mulai->toDateString(),
+            'tanggal_selesai' => $selesai->toDateString(),
+            'jumlah_hari' => $service->hitungHari($mulai, $selesai),
+            'alasan' => $request->validated('alasan'),
+            'status' => 'diajukan',
+        ]);
+
+        return redirect()->route('sdm.cuti.index')->with('sukses', 'Pengajuan cuti dikirim dan menunggu persetujuan.');
+    }
+
+    public function show(Cuti $cuti): View
+    {
+        $this->authorize('view', $cuti);
+
+        $cuti->load(['pegawai.prodi', 'pegawai.jabatan', 'jenisCuti', 'penyetuju']);
+
+        $saldo = SaldoCuti::where('pegawai_id', $cuti->pegawai_id)->where('tahun', $cuti->tahun)->first();
+
+        return view('sdm.cuti.show', compact('cuti', 'saldo'));
+    }
+
+    public function setujui(Request $request, Cuti $cuti, CutiService $service): RedirectResponse
+    {
+        $this->authorize('setujui', $cuti);
+
+        $service->setujui($cuti, $request->user());
+
+        return back()->with('sukses', 'Cuti disetujui. Saldo cuti otomatis terpotong.');
+    }
+
+    public function tolak(TolakCutiRequest $request, Cuti $cuti, CutiService $service): RedirectResponse
+    {
+        $this->authorize('tolak', $cuti);
+
+        $service->tolak($cuti, $request->user(), $request->validated('alasan_penolakan'));
+
+        return back()->with('sukses', 'Pengajuan cuti ditolak.');
+    }
+}

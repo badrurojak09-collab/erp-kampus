@@ -15,7 +15,7 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 ## Fitur potongan ini
 
 1. Login, logout, dan ubah kata sandi.
-2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `operator_prodi`, `dosen`, `mahasiswa`.
+2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `operator_prodi`, `dosen`, `mahasiswa`.
 3. CRUD master data dengan pencarian, pagination, dan konfirmasi hapus:
    - Fakultas
    - Program Studi
@@ -71,6 +71,34 @@ Batas SKS dan predikat kelulusan diatur di `config/siakad.php`.
 
 Jatuh tempo bawaan dan prefix kuitansi diatur di `config/keuangan.php`.
 
+## Modul SDM dan Presensi (potongan 4)
+
+- Satu tabel `pegawai` untuk dosen dan tenaga kependidikan: NIP/NIDN, jenis
+  kelamin, tanggal lahir, alamat, telepon, email, status kepegawaian
+  (tetap/kontrak/honorer), tanggal masuk, unit kerja, dan satu jabatan utama.
+- Tabel `dosen` dari potongan 1 tetap menjadi sumber data akademik. Relasi ke
+  kelas, KRS, dan honor tidak berubah. Tabel `pegawai` ditautkan lewat kolom
+  `dosen.pegawai_id` yang boleh kosong, jadi data dosen lama tetap sah tanpa
+  migrasi data paksa.
+- CRUD unit kerja (fakultas, prodi, bagian) dan jabatan.
+- Riwayat jabatan (jabatan, unit, tanggal mulai/selesai) dan riwayat pendidikan
+  (jenjang, jurusan, institusi, tahun lulus) per pegawai.
+- Presensi harian: jam masuk, jam pulang, status hadir/telat/izin/sakit/cuti/
+  dinas luar/alfa. Pengisian massal per tanggal oleh admin SDM, rekap bulanan
+  dengan jumlah telat dan alfa.
+- Cuti: jenis cuti (tahunan, sakit, melahirkan, besar, izin), saldo per tahun,
+  pengajuan dengan tanggal dan alasan, persetujuan atau penolakan dengan alasan.
+  Saldo terpotong otomatis saat disetujui, dalam satu transaksi dengan kunci baris.
+  Jenis cuti tanpa saldo (izin) tidak memotong saldo.
+- Honor mengajar: jam mengajar per semester dihitung dari kelas pada modul
+  SIAKAD (jam per minggu x 16 pertemuan). Tarif per jam atau per SKS diatur
+  admin, lengkap dengan riwayat tarif. Rekap honor per dosen per semester dan
+  per bulan (honor semester dibagi 6 bulan).
+- Modul ini hanya rekap honor mengajar, bukan slip gaji lengkap. Potongan pajak,
+  BPJS, tunjangan, dan komponen penggajian lain tidak dihitung.
+
+Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
@@ -78,6 +106,7 @@ Jatuh tempo bawaan dan prefix kuitansi diatur di `config/keuangan.php`.
 | `super_admin` | Ya | Ya | Ya |
 | `admin_akademik` | Ya | Ya | Ya |
 | `admin_keuangan` | Ya | Tidak | Tidak (modul keuangan penuh) |
+| `admin_sdm` | Ya | Ya | Ya (modul SDM penuh) |
 | `operator_prodi` | Ya | Ya | Tidak |
 | `dosen` | Ya | Tidak | Tidak |
 | `mahasiswa` | Ya | Tidak | Tidak |
@@ -91,11 +120,12 @@ Kata sandi semua akun: `Kampus123!`
 | Super Admin | `superadmin@kampus.test` |
 | Admin Akademik | `admin.akademik@kampus.test` |
 | Admin Keuangan | `keuangan@kampus.test` |
+| Admin SDM | `sdm@kampus.test` |
 | Operator Prodi | `operator.prodi@kampus.test` |
 | Dosen | `dosen@kampus.test` |
 | Mahasiswa | `mahasiswa@kampus.test` |
 
-Akun dosen terhubung ke data dosen NIDN `0512038501`.
+Akun dosen terhubung ke data dosen NIDN `0512038501` dan ke data pegawai dengan NIP yang sama.
 Akun mahasiswa terhubung ke data mahasiswa NIM `2023TI001`.
 
 Ganti kata sandi akun demo setelah aplikasi dipasang di server.
@@ -179,6 +209,8 @@ Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting
 ## Belum termasuk di potongan ini
 
 - Manajemen pengguna dan reset kata sandi lewat email
+- Slip gaji, potongan pajak, BPJS, dan komponen penggajian lain (modul SDM
+  hanya merekap honor mengajar)
 - Import/export Excel
 - Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
 - Audit log
