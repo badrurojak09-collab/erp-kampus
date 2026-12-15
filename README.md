@@ -15,7 +15,7 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 ## Fitur potongan ini
 
 1. Login, logout, dan ubah kata sandi.
-2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `pustakawan`, `admin_umum`, `operator_prodi`, `dosen`, `mahasiswa`.
+2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `pustakawan`, `admin_umum`, `admin_pmb`, `operator_prodi`, `dosen`, `mahasiswa`.
 3. CRUD master data dengan pencarian, pagination, dan konfirmasi hapus:
    - Fakultas
    - Program Studi
@@ -130,6 +130,47 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
 - Dasbor menambah ringkasan penunjang: jumlah buku, pinjaman aktif, pinjaman
   terlambat, jumlah aset aktif per kondisi, surat bulan ini, dan pengumuman aktif.
 
+## Modul PMB dan Akreditasi (potongan 6)
+
+- Pendaftaran online publik di `/pmb` (tanpa login): data calon, NIK, NISN,
+  jenis kelamin, tanggal lahir, asal dan jurusan sekolah, kota, orang tua,
+  alamat, email, telepon, pilihan prodi 1 dan 2, serta lampiran opsional ijazah,
+  rapor, dan foto (PDF/JPG/PNG, maksimal 2 MB per berkas sesuai
+  `config/pmb.php`).
+- Gelombang pendaftaran (tanggal buka, tanggal tutup, kuota pendaftar, daya
+  tampung lulus per prodi) dan jalur masuk (reguler, prestasi, beasiswa,
+  transfer) dengan biaya pendaftaran masing-masing. Pendaftaran otomatis ditolak
+  bila gelombang belum buka, sudah tutup, nonaktif, atau kuota penuh.
+- Nomor pendaftaran otomatis berurutan per tahun dan gelombang, contoh
+  `PMB-2026-01-0001`. Calon mengecek status di `/pmb/status` dengan nomor
+  pendaftaran dan tanggal lahir, tanpa login.
+- Seleksi: admin PMB memverifikasi pendaftar, mengisi skor rapor dan skor tes,
+  sistem menghitung skor akhir dengan bobot yang diatur di menu **Pengaturan
+  PMB**, membuat peringkat per prodi pilihan pertama, lalu menetapkan lulus,
+  cadangan, atau tidak lulus. Kuota lulus memakai daya tampung per prodi;
+  cadangan otomatis 20% dari daya tampung (minimal 1). Status juga bisa diubah
+  manual di halaman detail pendaftar. Hasil tampil di halaman cek status.
+- Daftar ulang: calon lulus konfirmasi lewat halaman cek status dalam periode
+  daftar ulang, lalu admin PMB memverifikasi pembayaran biaya daftar ulang.
+  Sistem otomatis membuat NIM (format `{tahun}{kode_prodi}{urut}` contoh
+  `2026TI001`, diatur di `config/pmb.php`), akun mahasiswa (email pendaftar,
+  kata sandi awal tanggal lahir format `DDMMYYYY`, peran `mahasiswa`), dan data
+  di tabel `mahasiswa` lengkap dengan prodi, angkatan, dan tanggal masuk. Calon
+  lulus yang tidak konfirmasi sampai tanggal selesai daftar ulang ditandai
+  gugur.
+- Akreditasi: data akreditasi prodi (peringkat, lembaga, nomor SK, tanggal SK,
+  masa berlaku) dan akreditasi institusi. Sistem menandai **Segera Berakhir**
+  bila masa berlaku habis dalam 6 bulan, dan **Kedaluwarsa** bila sudah lewat.
+  Semua peran internal dapat melihat halaman Akreditasi (read-only); hanya
+  `super_admin` dan `admin_pmb` yang dapat mengubah.
+- Laporan PDDikti: halaman ringkasan dan unduhan CSV data mahasiswa (NIM, nama,
+  prodi, angkatan, status, tanggal masuk), dosen (NIDN, nama, prodi, status),
+  dan prodi (nama, jenjang, akreditasi).
+- Data contoh PMB: 3 gelombang, 4 jalur, 14 calon dengan semua status (baru,
+  terverifikasi, lulus, cadangan, tidak lulus, daftar ulang, gugur), akreditasi
+  4 prodi (satu mendekati kedaluwarsa), dan akreditasi institusi. Seeder juga
+  menambah 1 mahasiswa hasil daftar ulang.
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
@@ -140,9 +181,14 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
 | `admin_sdm` | Ya | Ya | Ya (modul SDM penuh) |
 | `pustakawan` | Ya | Tidak | Tidak (modul perpustakaan penuh) |
 | `admin_umum` | Ya | Tidak | Tidak (inventaris, surat, pengumuman) |
+| `admin_pmb` | Ya | Tidak | Tidak (modul PMB dan akreditasi penuh) |
 | `operator_prodi` | Ya | Ya | Tidak |
 | `dosen` | Ya | Tidak | Tidak |
 | `mahasiswa` | Ya | Tidak | Tidak |
+
+Semua peran internal dapat melihat menu Akreditasi (read-only). Pengelolaan PMB,
+ubah akreditasi, dan laporan PDDikti hanya untuk `super_admin` dan `admin_pmb`.
+Halaman publik `/pmb` dan `/pmb/status` dapat diakses tanpa login.
 
 ## Akun demo
 
@@ -156,6 +202,7 @@ Kata sandi semua akun: `Kampus123!`
 | Admin SDM | `sdm@kampus.test` |
 | Pustakawan | `pustakawan@kampus.test` |
 | Admin Umum | `umum@kampus.test` |
+| Admin PMB | `pmb@kampus.test` |
 | Operator Prodi | `operator.prodi@kampus.test` |
 | Dosen | `dosen@kampus.test` |
 | Mahasiswa | `mahasiswa@kampus.test` |
@@ -240,6 +287,8 @@ folder `public/build`.
 
 Disk `unggahan` di `config/filesystems.php` menyimpan berkas ke `public/uploads`.
 Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting.
+Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
+`public/uploads/surat`. Pastikan folder `public/uploads` dapat ditulis.
 
 ## Belum termasuk di potongan ini
 
@@ -250,3 +299,7 @@ Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting
 - Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
 - Audit log
 - Penjadwalan otomatis dan pengelolaan ruang terpusat
+- Payment gateway PMB (biaya daftar ulang masih diverifikasi manual oleh admin PMB)
+- Riwayat lebih dari satu akreditasi per prodi (tabel menyimpan satu data aktif
+  per prodi; data lama diganti saat diperbarui)
+- Integrasi langsung ke API PDDikti (laporan hanya berupa unduhan CSV)

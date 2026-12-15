@@ -24,7 +24,8 @@ class SeederTest extends TestCase
         $this->assertSame(4, Prodi::count());
         $this->assertSame(2, TahunAkademik::count());
         $this->assertSame(8, Dosen::count());
-        $this->assertSame(20, Mahasiswa::count());
+        // 20 mahasiswa contoh SIAKAD + 1 mahasiswa hasil daftar ulang PMB.
+        $this->assertSame(21, Mahasiswa::count());
         $this->assertSame(20, MataKuliah::count());
         $this->assertSame(1, TahunAkademik::aktif()->count());
     }
@@ -33,9 +34,13 @@ class SeederTest extends TestCase
     {
         $this->seed();
 
-        foreach (['super_admin', 'admin_akademik', 'operator_prodi', 'dosen', 'mahasiswa'] as $peran) {
+        foreach (['super_admin', 'admin_akademik', 'operator_prodi', 'dosen'] as $peran) {
             $this->assertSame(1, User::role($peran)->count(), "Jumlah pengguna peran {$peran} salah.");
         }
+
+        // Mahasiswa contoh SIAKAD + akun mahasiswa baru dari daftar ulang PMB.
+        $this->assertSame(2, User::role('mahasiswa')->count());
+        $this->assertSame(1, User::role('admin_pmb')->count());
     }
 
     public function test_akun_dosen_dan_mahasiswa_terhubung_ke_data_induk(): void

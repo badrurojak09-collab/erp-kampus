@@ -113,6 +113,19 @@
 
         $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
     }
+    $menuPmb = [];
+
+    if ($pengguna->isAdminPmb()) {
+        $menuPmb[] = ['label' => 'Gelombang PMB', 'rute' => 'pmb.gelombang.index', 'aktif' => ['pmb.gelombang.*']];
+        $menuPmb[] = ['label' => 'Jalur Masuk', 'rute' => 'pmb.jalur.index', 'aktif' => ['pmb.jalur.*']];
+        $menuPmb[] = ['label' => 'Data Pendaftar', 'rute' => 'pmb.pendaftaran.index', 'aktif' => ['pmb.pendaftaran.*']];
+        $menuPmb[] = ['label' => 'Seleksi', 'rute' => 'pmb.seleksi.index', 'aktif' => ['pmb.seleksi.*']];
+        $menuPmb[] = ['label' => 'Pengaturan PMB', 'rute' => 'pmb.pengaturan.edit', 'aktif' => ['pmb.pengaturan.*']];
+        $menuPmb[] = ['label' => 'Laporan PDDikti', 'rute' => 'pmb.laporan.index', 'aktif' => ['pmb.laporan.*']];
+        $menuPmb[] = ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']];
+    } else {
+        $menuPmb[] = ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.index']];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -194,6 +207,17 @@
                 @endforeach
             @endif
 
+            @if ($menuPmb !== [])
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">PMB &amp; AKREDITASI</p>
+
+                @foreach ($menuPmb as $menu)
+                    <a href="{{ route($menu['rute']) }}"
+                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        {{ $menu['label'] }}
+                    </a>
+                @endforeach
+            @endif
+
             <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Akun</p>
             <a href="{{ route('password.edit') }}"
                class="block rounded-lg px-3 py-2 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
@@ -230,10 +254,10 @@
                 </div>
             </div>
 
-            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [] || $menuKeuangan !== [] || $menuSdm !== [] || $menuPenunjang !== [])
+            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [] || $menuKeuangan !== [] || $menuSdm !== [] || $menuPenunjang !== [] || $menuPmb !== [])
                 <nav class="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
                     <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">Dasbor</a>
-                    @foreach (array_merge($menuSiakad, $menuKeuangan, $menuSdm, $menuPenunjang, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
+                    @foreach (array_merge($menuSiakad, $menuKeuangan, $menuSdm, $menuPenunjang, $menuPmb, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
                         <a href="{{ route($menu['rute']) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">
                             {{ $menu['label'] }}
                         </a>

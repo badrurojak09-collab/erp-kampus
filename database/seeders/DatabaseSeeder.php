@@ -50,6 +50,11 @@ class DatabaseSeeder extends Seeder
             AsetSeeder::class,
             SuratSeeder::class,
             PengumumanSeeder::class,
+            PengaturanPmbSeeder::class,
+            GelombangPmbSeeder::class,
+            JalurPmbSeeder::class,
+            AkreditasiSeeder::class,
+            PendaftaranPmbSeeder::class,
         ]);
     }
 }

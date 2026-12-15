@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('judul', 'PMB') &middot; {{ config('app.name') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <header class="border-b border-slate-200 bg-white">
+        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+            <a href="{{ route('pmb.publik.create') }}" class="flex items-center gap-3">
+                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">EK</span>
+                <div>
+                    <p class="text-sm font-semibold leading-tight text-slate-900">{{ config('app.name') }}</p>
+                    <p class="text-xs text-slate-500">Penerimaan Mahasiswa Baru</p>
+                </div>
+            </a>
+            <nav class="flex items-center gap-2 text-sm">
+                <a href="{{ route('pmb.publik.create') }}"
+                   class="rounded-lg px-3 py-1.5 {{ request()->routeIs('pmb.publik.create') ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                    Pendaftaran
+                </a>
+                <a href="{{ route('pmb.publik.status') }}"
+                   class="rounded-lg px-3 py-1.5 {{ request()->routeIs('pmb.publik.status') ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
+                    Cek Status
+                </a>
+                <a href="{{ route('login') }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100">
+                    Masuk
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-4xl px-4 py-8">
+        @yield('konten')
+    </main>
+
+    <footer class="mx-auto max-w-4xl px-4 pb-8 text-xs text-slate-500">
+        &copy; {{ date('Y') }} {{ config('app.name') }} &middot; Zona waktu Asia/Jakarta
+    </footer>
+</body>
+</html>

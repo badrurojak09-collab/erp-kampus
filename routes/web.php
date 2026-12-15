@@ -90,3 +90,4 @@ require __DIR__.'/siakad.php';
 require __DIR__.'/keuangan.php';
 require __DIR__.'/sdm.php';
 require __DIR__.'/penunjang.php';
+require __DIR__.'/pmb.php';

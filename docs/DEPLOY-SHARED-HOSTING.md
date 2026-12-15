@@ -423,6 +423,37 @@ Seeder penunjang membuat 12 buku, 9 anggota, 6 peminjaman (termasuk yang
 terlambat), 12 aset beserta mutasi, 10 surat, dan 6 pengumuman. Jangan jalankan
 `db:seed` berulang di data produksi.
 
+## 11f. Catatan modul PMB dan akreditasi
+
+Modul PMB, daftar ulang, akreditasi, dan laporan PDDikti tidak menambah layanan
+baru. Tidak ada Redis, worker permanen, atau cron tambahan.
+
+- Peran baru `admin_pmb` dibuat oleh `PeranDanPenggunaSeeder`. Akun demo:
+  `pmb@kampus.test` (kata sandi `Kampus123!`). Ganti kata sandinya setelah
+  instalasi. `super_admin` tetap dapat membuka semua menu.
+- Halaman publik `/pmb` (formulir pendaftaran) dan `/pmb/status` (cek status dan
+  konfirmasi daftar ulang) dapat diakses tanpa login. Pastikan proteksi password
+  directory cPanel tidak menutup kedua alamat tersebut.
+- Lampiran pendaftar (ijazah, rapor, foto; PDF/JPG/PNG maksimal 2 MB) disimpan
+  di disk `unggahan` folder `public/uploads/pmb/{tahun}`. Pastikan folder
+  `public/uploads` dapat ditulis (permission `775`). Batas ukuran dan tipe berkas
+  diatur di `config/pmb.php`; sesuaikan juga `upload_max_filesize` dan
+  `post_max_size` PHP bila perlu.
+- Bobot skor, periode daftar ulang, dan biaya daftar ulang disimpan di tabel
+  `pengaturan_pmb` dan diatur lewat menu **PMB > Pengaturan PMB**. Nilai awal ada
+  di `config/pmb.php` dan `PengaturanPmbSeeder`.
+- Saat daftar ulang diverifikasi admin PMB, sistem membuat akun mahasiswa dengan
+  email pendaftar dan kata sandi awal tanggal lahir format `DDMMYYYY`, lalu
+  membuat NIM otomatis format `{tahun}{kode_prodi}{urut}` (contoh `2026TI001`)
+  dan data mahasiswa. Minta mahasiswa segera mengubah kata sandi.
+- Calon lulus yang tidak konfirmasi daftar ulang sampai tanggal selesai ditandai
+  gugur otomatis saat halaman PMB atau halaman cek status dibuka.
+- Laporan PDDikti diunduh sebagai CSV lewat browser di menu **PMB > Laporan
+  PDDikti**. Tidak ada berkas laporan yang disimpan di server.
+- Seeder PMB membuat 3 gelombang, 4 jalur, 14 calon dengan semua status, data
+  akreditasi 4 prodi, akreditasi institusi, dan 1 mahasiswa hasil daftar ulang.
+  Jangan jalankan `db:seed` berulang di data produksi.
+
 ## 12. Optimasi produksi
 
 ```bash
@@ -452,6 +483,8 @@ Storage::disk('unggahan')->putFile('berkas', $request->file('berkas'));
 ```
 
 Folder `public/uploads` harus ada dan dapat ditulis (permission `775`).
+Subfolder `pmb` dan `surat` dibuat otomatis saat unggahan pertama, tetapi
+sebaiknya siapkan sekalian agar izinnya benar.
 Disk `public` dan `php artisan storage:link` hanya opsi tambahan, bukan keharusan.
 
 ## 14. Perbarui ke versi baru

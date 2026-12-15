@@ -40,6 +40,7 @@ class Mahasiswa extends Model
         'prodi_id',
         'dosen_wali_id',
         'angkatan',
+        'tanggal_masuk',
         'jenis_kelamin',
         'tanggal_lahir',
         'no_hp',
@@ -52,6 +53,7 @@ class Mahasiswa extends Model
     {
         return [
             'tanggal_lahir' => 'date',
+            'tanggal_masuk' => 'date',
             'angkatan' => 'integer',
         ];
     }

@@ -26,6 +26,7 @@ class User extends Authenticatable
         'admin_sdm' => 'Admin SDM',
         'pustakawan' => 'Pustakawan',
         'admin_umum' => 'Admin Umum',
+        'admin_pmb' => 'Admin PMB',
         'operator_prodi' => 'Operator Prodi',
         'dosen' => 'Dosen',
         'mahasiswa' => 'Mahasiswa',
@@ -81,6 +82,11 @@ class User extends Authenticatable
     public function isAdminUmum(): bool
     {
         return $this->hasAnyRole(['super_admin', 'admin_umum']);
+    }
+
+    public function isAdminPmb(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin_pmb']);
     }
 
     /**
