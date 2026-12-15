@@ -33,6 +33,30 @@
         $menuSiakad[] = ['label' => 'Pengaturan Nilai', 'rute' => 'pengaturan-nilai.index', 'aktif' => ['pengaturan-nilai.*']];
 
     }
+
+    $menuKeuangan = [];
+
+    if ($pengguna->isAdminKeuangan()) {
+        $menuKeuangan[] = ['label' => 'Jenis Tagihan', 'rute' => 'keuangan.jenis-tagihan.index', 'aktif' => ['keuangan.jenis-tagihan.*']];
+        $menuKeuangan[] = ['label' => 'Tarif Tagihan', 'rute' => 'keuangan.tarif.index', 'aktif' => ['keuangan.tarif.*']];
+        $menuKeuangan[] = ['label' => 'Beasiswa', 'rute' => 'keuangan.beasiswa.index', 'aktif' => ['keuangan.beasiswa.*']];
+        $menuKeuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
+        $menuKeuangan[] = ['label' => 'Verifikasi Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
+        $menuKeuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
+        $menuKeuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
+        $menuKeuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];
+    } elseif ($pengguna->isOperatorProdi()) {
+        $menuKeuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
+        $menuKeuangan[] = ['label' => 'Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
+        $menuKeuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
+        $menuKeuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
+        $menuKeuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];
+    }
+
+    if ($pengguna->isMahasiswa()) {
+        $menuKeuangan[] = ['label' => 'Tagihan Saya', 'rute' => 'keuangan.tagihan-saya.index', 'aktif' => ['keuangan.tagihan-saya.*']];
+        $menuKeuangan[] = ['label' => 'Kuitansi Saya', 'rute' => 'keuangan.kuitansi-saya.index', 'aktif' => ['keuangan.kuitansi-saya.*']];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -81,6 +105,17 @@
                 @endforeach
             @endif
 
+            @if ($menuKeuangan !== [])
+                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">KEUANGAN</p>
+
+                @foreach ($menuKeuangan as $menu)
+                    <a href="{{ route($menu['rute']) }}"
+                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        {{ $menu['label'] }}
+                    </a>
+                @endforeach
+            @endif
+
             <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Akun</p>
             <a href="{{ route('password.edit') }}"
                class="block rounded-lg px-3 py-2 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
@@ -117,10 +152,10 @@
                 </div>
             </div>
 
-            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [])
+            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [] || $menuKeuangan !== [])
                 <nav class="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
                     <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">Dasbor</a>
-                    @foreach (array_merge($menuSiakad, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
+                    @foreach (array_merge($menuSiakad, $menuKeuangan, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
                         <a href="{{ route($menu['rute']) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">
                             {{ $menu['label'] }}
                         </a>

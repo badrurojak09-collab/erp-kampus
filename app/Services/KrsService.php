@@ -12,7 +12,10 @@ use Illuminate\Validation\ValidationException;
 
 class KrsService
 {
-    public function __construct(private readonly PenilaianService $penilaian) {}
+    public function __construct(
+        private readonly PenilaianService $penilaian,
+        private readonly KeuanganService $keuangan,
+    ) {}
 
     public function tahunAkademikAktif(): TahunAkademik
     {
@@ -102,6 +105,16 @@ class KrsService
 
         if ($items->isEmpty()) {
             throw ValidationException::withMessages(['krs' => 'Pilih minimal satu kelas sebelum mengajukan KRS.']);
+        }
+
+        if ($this->keuangan->blokirKrs($krs->mahasiswa)) {
+            $tunggakan = $this->keuangan->totalTunggakan($krs->mahasiswa);
+
+            throw ValidationException::withMessages([
+                'krs' => 'Pengajuan KRS diblokir karena tunggakan keuangan sebesar Rp '
+                    .number_format($tunggakan, 0, ',', '.')
+                    .'. Hubungi admin keuangan.',
+            ]);
         }
 
         foreach ($items as $item) {

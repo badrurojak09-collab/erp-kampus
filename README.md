@@ -15,7 +15,7 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 ## Fitur potongan ini
 
 1. Login, logout, dan ubah kata sandi.
-2. Peran: `super_admin`, `admin_akademik`, `operator_prodi`, `dosen`, `mahasiswa`.
+2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `operator_prodi`, `dosen`, `mahasiswa`.
 3. CRUD master data dengan pencarian, pagination, dan konfirmasi hapus:
    - Fakultas
    - Program Studi
@@ -48,12 +48,36 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 
 Batas SKS dan predikat kelulusan diatur di `config/siakad.php`.
 
+## Modul Keuangan (potongan 3)
+
+- Jenis tagihan (SPP/UKT, uang gedung, praktikum, SKS, wisuda, denda, lainnya)
+  dengan aturan denda persen atau nominal.
+- Tarif per prodi dan angkatan, ditambah tarif khusus per mahasiswa.
+- Generate tagihan massal per tahun akademik, jenis, prodi, dan angkatan.
+  Tagihan dobel dicegah dengan kunci unik periode. Proses memakai chunk dan
+  satu transaksi database.
+- Tagihan mahasiswa: rincian, potongan, denda otomatis setelah jatuh tempo,
+  status belum bayar/sebagian/lunas.
+- Pembayaran transfer, tunai, virtual account, atau e-wallet. Bisa dicicil
+  beberapa kali, diverifikasi admin keuangan, dan otomatis memperbarui status.
+- Kuitansi bernomor urut per tahun, siap cetak lewat browser. Mahasiswa dapat
+  membuka kuitansi miliknya.
+- Beasiswa dan keringanan dalam bentuk persen atau nominal, terikat tahun
+  akademik, otomatis memotong tagihan.
+- Daftar tunggakan per mahasiswa dan per prodi. Tunggakan memblokir pengajuan
+  KRS. Admin keuangan dapat memberi override dengan alasan tercatat.
+- Laporan penerimaan per bulan, prodi, dan jenis tagihan, total tunggakan,
+  tagihan jatuh tempo, dengan filter periode dan ekspor CSV.
+
+Jatuh tempo bawaan dan prefix kuitansi diatur di `config/keuangan.php`.
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
 | --- | --- | --- | --- |
 | `super_admin` | Ya | Ya | Ya |
 | `admin_akademik` | Ya | Ya | Ya |
+| `admin_keuangan` | Ya | Tidak | Tidak (modul keuangan penuh) |
 | `operator_prodi` | Ya | Ya | Tidak |
 | `dosen` | Ya | Tidak | Tidak |
 | `mahasiswa` | Ya | Tidak | Tidak |
@@ -66,6 +90,7 @@ Kata sandi semua akun: `Kampus123!`
 | --- | --- |
 | Super Admin | `superadmin@kampus.test` |
 | Admin Akademik | `admin.akademik@kampus.test` |
+| Admin Keuangan | `keuangan@kampus.test` |
 | Operator Prodi | `operator.prodi@kampus.test` |
 | Dosen | `dosen@kampus.test` |
 | Mahasiswa | `mahasiswa@kampus.test` |
@@ -154,7 +179,7 @@ Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting
 ## Belum termasuk di potongan ini
 
 - Manajemen pengguna dan reset kata sandi lewat email
-- Keuangan, pembayaran, dan beasiswa
 - Import/export Excel
+- Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
 - Audit log
 - Penjadwalan otomatis dan pengelolaan ruang terpusat

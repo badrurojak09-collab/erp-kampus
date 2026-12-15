@@ -96,6 +96,70 @@ $app = require_once __DIR__.'/../erp-kampus/bootstrap/app.php';
 
 Dengan Cara B, setiap pembaruan aset frontend, salin ulang isi `public/` ke `public_html/`.
 
+## 4b. Deploy di domain utama (document root = public_html)
+
+Bila hosting tidak mengizinkan document root diubah dan symlink ditolak, domain utama
+memakai `public_html` sebagai document root. Jangan taruh seluruh proyek di dalam
+`public_html`. Letakkan kode di luar folder itu.
+
+Struktur yang aman:
+
+```text
+/home/namaUser/erp-kampus/        <- seluruh proyek, .env, vendor, app
+/home/namaUser/public_html/       <- hanya isi folder public
+    index.php
+    .htaccess
+    build/
+    uploads/
+```
+
+Langkah:
+
+1. Ekstrak proyek ke `/home/namaUser/erp-kampus` (di luar `public_html`).
+2. Salin **isi** folder `erp-kampus/public` ke `public_html`. Jangan salin foldernya,
+   salin isinya: `.htaccess`, `index.php`, `favicon.ico`, `robots.txt`, `build/`, dan
+   `uploads/` bila ada.
+3. Edit `public_html/index.php`. Arahkan autoload dan bootstrap ke folder proyek:
+
+```php
+require __DIR__.'/../erp-kampus/vendor/autoload.php';
+
+$app = require_once __DIR__.'/../erp-kampus/bootstrap/app.php';
+```
+
+4. Pastikan `public_html/.htaccess` tetap ada. Berkas ini mengarahkan semua permintaan
+   ke `index.php` dan memblokir berkas lain.
+5. Buka domain. Halaman login harus muncul.
+6. Setiap kali aset frontend berubah, jalankan `npm run build`, lalu salin ulang isi
+   `public/build` ke `public_html/build`.
+
+Dengan struktur ini, `.env`, `app`, `config`, `database`, `storage`, dan `vendor` berada
+di luar document root. Browser tidak dapat membukanya lewat URL, termasuk
+`https://domain.com/.env` atau `https://domain.com/../erp-kampus/.env`.
+
+Jangan mengarahkan document root ke folder proyek. Bila itu terjadi, `.env` dapat
+dibaca browser. `.htaccess` di root proyek membantu, tetapi bukan pengaman utama.
+
+### Catatan subdomain di dalam public_html
+
+Folder subdomain yang diletakkan di dalam `public_html` ikut dapat diakses lewat
+`domain.com/sub`. Ini termasuk berkas sensitif bila foldernya berisi proyek utuh,
+misalnya `domain.com/sub/.env`.
+
+Jadi:
+
+- Taruh folder subdomain di luar `public_html`, misalnya
+  `/home/namaUser/subdomain-anda`, lalu arahkan document root subdomain ke
+  folder `public` di dalamnya. Di cPanel, ini diatur di **Domains > Manage**.
+- Bila folder subdomain tetap harus di dalam `public_html`, tutup aksesnya dengan
+  `.htaccess` di folder tersebut:
+
+```apache
+Require all denied
+```
+
+- Jangan pernah menaruh `.env`, `vendor`, atau folder proyek di dalam `public_html`.
+
 ## 5. Buat database MySQL
 
 1. Buka **MySQL Databases** di cPanel.
@@ -270,6 +334,27 @@ Catatan operasional:
 Data contoh menambahkan kelas semester lalu dan semester aktif, KRS dengan status draf,
 diajukan, dan disetujui, absensi 3 pertemuan, serta nilai satu semester penuh.
 Jangan jalankan `db:seed` berulang di data produksi tanpa memeriksa seeder.
+
+## 11c. Catatan modul keuangan
+
+Modul keuangan juga tidak menambah layanan baru. Tagihan, pembayaran, kuitansi,
+dan beasiswa disimpan di MySQL. Kuitansi dicetak lewat browser.
+
+- Peran baru `admin_keuangan` dibuat oleh `PeranDanPenggunaSeeder`.
+  Akun demo: `keuangan@kampus.test`. Ganti kata sandinya setelah instalasi.
+- Atur jenis tagihan, tarif, dan beasiswa di menu **Keuangan**.
+- Jatuh tempo bawaan dan prefix nomor kuitansi diatur di `config/keuangan.php`.
+- Generate tagihan massal berjalan di request web dan memakai chunk. Untuk
+  ribuan mahasiswa, jalankan di luar jam sibuk.
+- Denda dihitung saat halaman dibuka, bukan disimpan. Karena itu tidak perlu cron
+  tambahan untuk denda.
+- Blokir KRS berasal dari tagihan yang belum lunas. Override dicatat beserta
+  alasan dan admin yang memberi override.
+- Tidak ada unggahan berkas bukti bayar. Pembayaran dicatat manual oleh admin
+  keuangan.
+
+Jangan menjalankan `db:seed` berulang di data produksi. Seeder keuangan membuat
+tagihan dan pembayaran contoh.
 
 ## 12. Optimasi produksi
 

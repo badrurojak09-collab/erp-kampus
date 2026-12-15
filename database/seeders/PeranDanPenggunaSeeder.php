@@ -17,7 +17,7 @@ class PeranDanPenggunaSeeder extends Seeder
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $peran = ['super_admin', 'admin_akademik', 'operator_prodi', 'dosen', 'mahasiswa'];
+        $peran = ['super_admin', 'admin_akademik', 'admin_keuangan', 'operator_prodi', 'dosen', 'mahasiswa'];
 
         foreach ($peran as $namaPeran) {
             Role::findOrCreate($namaPeran, 'web');
@@ -26,6 +26,7 @@ class PeranDanPenggunaSeeder extends Seeder
         $pengguna = [
             ['peran' => 'super_admin', 'name' => 'Super Admin Kampus', 'email' => 'superadmin@kampus.test'],
             ['peran' => 'admin_akademik', 'name' => 'Admin Akademik', 'email' => 'admin.akademik@kampus.test'],
+            ['peran' => 'admin_keuangan', 'name' => 'Admin Keuangan', 'email' => 'keuangan@kampus.test'],
             ['peran' => 'operator_prodi', 'name' => 'Operator Prodi', 'email' => 'operator.prodi@kampus.test'],
             ['peran' => 'dosen', 'name' => 'Dosen Contoh', 'email' => 'dosen@kampus.test'],
             ['peran' => 'mahasiswa', 'name' => 'Mahasiswa Contoh', 'email' => 'mahasiswa@kampus.test'],

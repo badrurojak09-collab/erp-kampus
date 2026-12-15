@@ -42,6 +42,14 @@
                     KRS disetujui {{ $krs->disetujui_at?->locale('id')->translatedFormat('d F Y H:i') }}.
                 </div>
             @endif
+
+            @if ($diblokir && $krs->bisaDiubah())
+                <div class="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <strong>Pengajuan KRS diblokir.</strong> Anda memiliki tunggakan keuangan sebesar
+                    Rp {{ number_format($tunggakan, 0, ',', '.') }}. Lunasi tagihan atau hubungi admin keuangan
+                    untuk override blokir.
+                </div>
+            @endif
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -102,7 +110,7 @@
                           onsubmit="return confirm('Ajukan KRS ini ke dosen wali? Setelah diajukan, KRS tidak dapat diubah.');">
                         @csrf
                         <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-                                @disabled($krs->items->isEmpty())>
+                                @disabled($krs->items->isEmpty() || $diblokir)>
                             Ajukan KRS
                         </button>
                     </form>

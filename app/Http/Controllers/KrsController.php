@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kelas;
 use App\Models\KrsItem;
+use App\Services\KeuanganService;
 use App\Services\KrsService;
 use App\Services\PenilaianService;
 use Illuminate\Http\RedirectResponse;
@@ -12,7 +13,7 @@ use Illuminate\View\View;
 
 class KrsController extends Controller
 {
-    public function index(Request $request, KrsService $krsService, PenilaianService $penilaian): View
+    public function index(Request $request, KrsService $krsService, PenilaianService $penilaian, KeuanganService $keuangan): View
     {
         $mahasiswa = $request->user()->mahasiswa;
         abort_if($mahasiswa === null, 403, 'Akun Anda belum terhubung ke data mahasiswa.');
@@ -40,6 +41,8 @@ class KrsController extends Controller
             'kelasTersedia' => $kelasTersedia,
             'batasSks' => $krsService->batasSks($mahasiswa),
             'ipk' => $penilaian->ipk($mahasiswa),
+            'tunggakan' => $keuangan->totalTunggakan($mahasiswa),
+            'diblokir' => $keuangan->blokirKrs($mahasiswa),
         ]);
     }
 

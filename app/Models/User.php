@@ -22,6 +22,7 @@ class User extends Authenticatable
     public const LABEL_PERAN = [
         'super_admin' => 'Super Admin',
         'admin_akademik' => 'Admin Akademik',
+        'admin_keuangan' => 'Admin Keuangan',
         'operator_prodi' => 'Operator Prodi',
         'dosen' => 'Dosen',
         'mahasiswa' => 'Mahasiswa',
@@ -57,6 +58,11 @@ class User extends Authenticatable
     public function isAdminAkademik(): bool
     {
         return $this->hasAnyRole(['super_admin', 'admin_akademik']);
+    }
+
+    public function isAdminKeuangan(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin_keuangan']);
     }
 
     public function isOperatorProdi(): bool

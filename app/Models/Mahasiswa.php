@@ -8,7 +8,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Mahasiswa extends Model
@@ -71,6 +74,26 @@ class Mahasiswa extends Model
     public function krs(): HasMany
     {
         return $this->hasMany(Krs::class);
+    }
+
+    public function tagihan(): HasMany
+    {
+        return $this->hasMany(Tagihan::class);
+    }
+
+    public function beasiswa(): BelongsToMany
+    {
+        return $this->belongsToMany(Beasiswa::class, 'beasiswa_mahasiswa')->withTimestamps();
+    }
+
+    public function blokirOverride(): HasOne
+    {
+        return $this->hasOne(BlokirKrsOverride::class);
+    }
+
+    public function pembayaran(): HasManyThrough
+    {
+        return $this->hasManyThrough(Pembayaran::class, Tagihan::class);
     }
 
     public function scopeAktif(Builder $query): Builder

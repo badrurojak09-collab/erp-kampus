@@ -30,6 +30,11 @@ class DatabaseSeeder extends Seeder
             KrsSeeder::class,
             AbsensiSeeder::class,
             NilaiSeeder::class,
+            JenisTagihanSeeder::class,
+            TarifTagihanSeeder::class,
+            BeasiswaSeeder::class,
+            TagihanSeeder::class,
+            PembayaranKeuanganSeeder::class,
         ]);
     }
 }

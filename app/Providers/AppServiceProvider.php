@@ -2,14 +2,26 @@
 
 namespace App\Providers;
 
+use App\Models\Beasiswa;
+use App\Models\JenisTagihan;
 use App\Models\Kelas;
 use App\Models\Krs;
+use App\Models\Kuitansi;
 use App\Models\Kurikulum;
 use App\Models\Mahasiswa;
+use App\Models\Pembayaran;
+use App\Models\Tagihan;
+use App\Models\TarifTagihan;
+use App\Policies\BeasiswaPolicy;
+use App\Policies\JenisTagihanPolicy;
 use App\Policies\KelasPolicy;
 use App\Policies\KrsPolicy;
+use App\Policies\KuitansiPolicy;
 use App\Policies\KurikulumPolicy;
 use App\Policies\MahasiswaPolicy;
+use App\Policies\PembayaranPolicy;
+use App\Policies\TagihanPolicy;
+use App\Policies\TarifTagihanPolicy;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -38,5 +50,11 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Kelas::class, KelasPolicy::class);
         Gate::policy(Krs::class, KrsPolicy::class);
         Gate::policy(Mahasiswa::class, MahasiswaPolicy::class);
+        Gate::policy(JenisTagihan::class, JenisTagihanPolicy::class);
+        Gate::policy(TarifTagihan::class, TarifTagihanPolicy::class);
+        Gate::policy(Beasiswa::class, BeasiswaPolicy::class);
+        Gate::policy(Tagihan::class, TagihanPolicy::class);
+        Gate::policy(Pembayaran::class, PembayaranPolicy::class);
+        Gate::policy(Kuitansi::class, KuitansiPolicy::class);
     }
 }
