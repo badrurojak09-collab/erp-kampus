@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+@php $sistem = \App\Models\PengaturanSistem::aktif(); @endphp
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('judul', 'PMB') &middot; {{ config('app.name') }}</title>
+    <title>@yield('judul', 'PMB') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
@@ -12,8 +13,8 @@
             <a href="{{ route('pmb.publik.create') }}" class="flex items-center gap-3">
                 <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">EK</span>
                 <div>
-                    <p class="text-sm font-semibold leading-tight text-slate-900">{{ config('app.name') }}</p>
-                    <p class="text-xs text-slate-500">Penerimaan Mahasiswa Baru</p>
+                    <p class="text-sm font-semibold leading-tight text-slate-900">{{ $sistem->nama_institusi }}</p>
+                    <p class="text-xs text-slate-500">{{ $sistem->label_jenis }} &middot; Penerimaan Mahasiswa Baru</p>
                 </div>
             </a>
             <nav class="flex items-center gap-2 text-sm">
@@ -37,7 +38,7 @@
     </main>
 
     <footer class="mx-auto max-w-4xl px-4 pb-8 text-xs text-slate-500">
-        &copy; {{ date('Y') }} {{ config('app.name') }} &middot; Zona waktu Asia/Jakarta
+        &copy; {{ date('Y') }} {{ $sistem->nama_institusi }} &middot; Zona waktu Asia/Jakarta
     </footer>
 </body>
 </html>

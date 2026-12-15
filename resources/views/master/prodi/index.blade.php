@@ -30,7 +30,9 @@
                             <th class="px-5 py-3">Kode Prodi</th>
                             <th class="px-5 py-3">Nama Program Studi</th>
                             <th class="px-5 py-3">Jenjang</th>
-                            <th class="px-5 py-3">Fakultas</th>
+                            @if (\App\Models\Fakultas::ada())
+                                <th class="px-5 py-3">Fakultas</th>
+                            @endif
                             <th class="px-5 py-3">Mahasiswa</th>
                             @if (auth()->user()->bisaMengubahMasterData())
                                 <th class="px-5 py-3 text-right">Aksi</th>
@@ -45,7 +47,9 @@
                                 <td class="px-5 py-3">
                                     <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{{ $prodi->jenjang }}</span>
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $prodi->fakultas?->nama ?? '-' }}</td>
+                                @if (\App\Models\Fakultas::ada())
+                                    <td class="px-5 py-3 text-slate-600">{{ $prodi->fakultas?->nama ?? '-' }}</td>
+                                @endif
                                 <td class="px-5 py-3 text-slate-600">{{ $prodi->mahasiswa_count }}</td>
                                 @if (auth()->user()->bisaMengubahMasterData())
                                     <td class="px-5 py-3">

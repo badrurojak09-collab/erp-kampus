@@ -28,7 +28,7 @@ class PengaturanPerpustakaan extends Model
     public static function aktif(): self
     {
         return static::query()->firstOrCreate(['id' => 1], [
-            'denda_per_hari' => config('perpustakaan.denda_per_hari'),
+            'denda_per_hari' => PengaturanSistem::aktif()->denda_perpustakaan ?? config('perpustakaan.denda_per_hari'),
             'maks_pinjam' => config('perpustakaan.maks_pinjam'),
             'lama_pinjam_hari' => config('perpustakaan.lama_pinjam_hari'),
         ]);

@@ -42,9 +42,14 @@
                 <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Tampilkan</button>
             </form>
 
-            @if (auth()->user()->isAdminSdm())
-                <a href="{{ route('sdm.pegawai.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Pegawai</a>
-            @endif
+            <div class="flex flex-wrap gap-2">
+                @if (auth()->user()->isAdminSdm() || auth()->user()->isOperatorProdi())
+                    <a href="{{ route('sdm.pegawai.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
+                @endif
+                @if (auth()->user()->isAdminSdm())
+                    <a href="{{ route('sdm.pegawai.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Pegawai</a>
+                @endif
+            </div>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

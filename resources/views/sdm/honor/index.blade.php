@@ -32,6 +32,8 @@
 
             <div class="flex gap-2">
                 <a href="{{ route('sdm.honor.bulanan', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Rekap Bulanan</a>
+                <a href="{{ route('sdm.honor.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
+                <a href="{{ route('sdm.honor.cetak', request()->query()) }}" target="_blank" rel="noopener" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak / PDF</a>
                 @if ($admin)
                     <a href="{{ route('sdm.honor.tarif') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Atur Tarif</a>
                 @endif

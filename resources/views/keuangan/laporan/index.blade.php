@@ -39,8 +39,12 @@
                 <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Tampilkan</button>
                 <a href="{{ route('keuangan.laporan.csv', $filter) }}"
                    class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">Ekspor Penerimaan CSV</a>
+                <a href="{{ route('keuangan.laporan.pembayaran-csv', $filter) }}"
+                   class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor Pembayaran CSV</a>
                 <a href="{{ route('keuangan.laporan.tunggakan-csv', $filter) }}"
                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor Tunggakan CSV</a>
+                <a href="{{ route('keuangan.laporan.cetak', $filter) }}" target="_blank" rel="noopener"
+                   class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak / PDF</a>
             </form>
         </div>
 

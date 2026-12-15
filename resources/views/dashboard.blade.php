@@ -34,6 +34,177 @@
         @endforeach
     </div>
 
+    @if ($widgetMahasiswa)
+        <div class="mt-6">
+            <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan Saya</h2>
+            <div class="grid gap-4 lg:grid-cols-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-500">Jadwal Hari Ini ({{ $widgetMahasiswa['hari_ini'] ?? '-' }})</p>
+                    </div>
+                    <ul class="mt-3 space-y-2 text-sm">
+                        @forelse ($widgetMahasiswa['jadwal'] as $kelas)
+                            <li class="rounded-lg bg-slate-50 px-3 py-2">
+                                <p class="font-medium text-slate-800">{{ $kelas->mataKuliah?->nama }}</p>
+                                <p class="text-xs text-slate-500">{{ substr($kelas->jam_mulai, 0, 5) }}–{{ substr($kelas->jam_selesai, 0, 5) }} &middot; {{ $kelas->ruang ?? '-' }} &middot; {{ $kelas->dosen?->nama ?? '-' }}</p>
+                            </li>
+                        @empty
+                            <li class="text-slate-500">Tidak ada jadwal kuliah hari ini.</li>
+                        @endforelse
+                    </ul>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Status KRS</p>
+                    @if ($widgetMahasiswa['krs'])
+                        <p class="mt-2 text-xl font-bold text-slate-900">{{ $widgetMahasiswa['krs']->label_status }}</p>
+                        <p class="mt-1 text-xs text-slate-500">{{ $widgetMahasiswa['krs']->tahunAkademik?->label }} &middot; {{ $widgetMahasiswa['krs']->total_sks }} SKS</p>
+                    @else
+                        <p class="mt-2 text-xl font-bold text-slate-900">Belum ada KRS</p>
+                        <p class="mt-1 text-xs text-slate-500">KRS semester aktif belum dibuat.</p>
+                    @endif
+                    <a href="{{ route('krs.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Buka KRS</a>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Tagihan Belum Lunas</p>
+                    <p class="mt-2 text-3xl font-bold text-rose-600">{{ $widgetMahasiswa['tagihan']['jumlah'] }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Total sisa Rp {{ number_format($widgetMahasiswa['tagihan']['total'], 0, ',', '.') }}</p>
+                    <a href="{{ route('keuangan.tagihan-saya.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat tagihan</a>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($widgetDosen)
+        <div class="mt-6">
+            <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan Mengajar</h2>
+            <div class="grid gap-4 lg:grid-cols-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Kelas Diampu</p>
+                    <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $widgetDosen['kelas']->count() }}</p>
+                    <ul class="mt-3 space-y-1 text-xs text-slate-600">
+                        @foreach ($widgetDosen['kelas']->take(5) as $kelas)
+                            <li>{{ $kelas->mataKuliah?->kode }} {{ $kelas->mataKuliah?->nama }} &middot; {{ $kelas->jadwal }}</li>
+                        @endforeach
+                        @if ($widgetDosen['kelas']->count() > 5)
+                            <li class="text-slate-500">dan {{ $widgetDosen['kelas']->count() - 5 }} kelas lain.</li>
+                        @endif
+                    </ul>
+                    <a href="{{ route('kelas.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat kelas</a>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Jadwal Hari Ini ({{ $widgetDosen['hari_ini'] ?? '-' }})</p>
+                    <ul class="mt-3 space-y-2 text-sm">
+                        @forelse ($widgetDosen['jadwal'] as $kelas)
+                            <li class="rounded-lg bg-slate-50 px-3 py-2">
+                                <p class="font-medium text-slate-800">{{ $kelas->mataKuliah?->nama }}</p>
+                                <p class="text-xs text-slate-500">{{ substr($kelas->jam_mulai, 0, 5) }}–{{ substr($kelas->jam_selesai, 0, 5) }} &middot; {{ $kelas->ruang ?? '-' }}</p>
+                            </li>
+                        @empty
+                            <li class="text-slate-500">Tidak ada jadwal mengajar hari ini.</li>
+                        @endforelse
+                    </ul>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Honor Mengajar</p>
+                    @if ($widgetDosen['honor'])
+                        <p class="mt-2 text-xl font-bold text-emerald-700">Rp {{ number_format($widgetDosen['honor']['honor_bulanan'], 0, ',', '.') }} / bulan</p>
+                        <p class="mt-1 text-xs text-slate-500">Rp {{ number_format($widgetDosen['honor']['honor_semester'], 0, ',', '.') }} per semester &middot; {{ $widgetDosen['honor']['total_sks'] }} SKS</p>
+                    @else
+                        <p class="mt-2 text-sm text-slate-500">Belum ada data honor.</p>
+                    @endif
+                    <a href="{{ route('sdm.honor.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat honor</a>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($widgetKeuangan)
+        <div class="mt-6">
+            <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan Keuangan</h2>
+            <div class="grid gap-4 lg:grid-cols-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Tunggakan</p>
+                    <p class="mt-2 text-3xl font-bold text-rose-600">{{ $widgetKeuangan['tunggakan_jumlah'] }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Total sisa Rp {{ number_format($widgetKeuangan['tunggakan_total'], 0, ',', '.') }} &middot; {{ number_format($widgetKeuangan['tunggakan_jumlah'], 0, ',', '.') }} tagihan belum lunas</p>
+                    <a href="{{ route('keuangan.tunggakan.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat tunggakan</a>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-500">Pembayaran Terbaru</p>
+                        <a href="{{ route('keuangan.pembayaran.index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Semua</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-slate-100 text-sm">
+                        @forelse ($widgetKeuangan['pembayaran_terbaru'] as $bayar)
+                            <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                                <span>
+                                    <span class="font-medium text-slate-800">{{ $bayar->tagihan?->mahasiswa?->nama ?? '-' }}</span>
+                                    <span class="text-xs text-slate-500"> &middot; {{ $bayar->tagihan?->jenisTagihan?->nama ?? '-' }} &middot; {{ $bayar->tanggal_bayar?->format('d/m/Y') }}</span>
+                                </span>
+                                <span class="font-semibold text-slate-800">Rp {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</span>
+                            </li>
+                        @empty
+                            <li class="py-2 text-slate-500">Belum ada pembayaran.</li>
+                        @endforelse
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($widgetSdm)
+        <div class="mt-6">
+            <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan SDM</h2>
+            <div class="grid gap-4 lg:grid-cols-3">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Presensi Hari Ini</p>
+                    <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $widgetSdm['presensi']['tercatat'] }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Hadir {{ $widgetSdm['presensi']['hadir'] }} &middot; Telat {{ $widgetSdm['presensi']['telat'] }} &middot; Alfa {{ $widgetSdm['presensi']['alfa'] }}</p>
+                    <a href="{{ route('sdm.presensi.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat presensi</a>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+                    <div class="flex items-center justify-between">
+                        <p class="text-sm text-slate-500">Cuti Menunggu Persetujuan ({{ $widgetSdm['cuti_menunggu_jumlah'] }})</p>
+                        <a href="{{ route('sdm.cuti.index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Semua</a>
+                    </div>
+                    <ul class="mt-3 divide-y divide-slate-100 text-sm">
+                        @forelse ($widgetSdm['cuti_menunggu'] as $cuti)
+                            <li class="flex flex-wrap items-center justify-between gap-2 py-2">
+                                <span>
+                                    <span class="font-medium text-slate-800">{{ $cuti->pegawai?->nama ?? '-' }}</span>
+                                    <span class="text-xs text-slate-500"> &middot; {{ $cuti->jenisCuti?->nama ?? '-' }}</span>
+                                </span>
+                                <span class="text-xs text-slate-600">{{ $cuti->tanggal_mulai?->format('d/m/Y') }}–{{ $cuti->tanggal_selesai?->format('d/m/Y') }} ({{ $cuti->jumlah_hari }} hari)</span>
+                            </li>
+                        @empty
+                            <li class="py-2 text-slate-500">Tidak ada cuti yang menunggu persetujuan.</li>
+                        @endforelse
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($widgetPmb)
+        <div class="mt-6">
+            <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan PMB</h2>
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @forelse ($widgetPmb['gelombang'] as $gelombang)
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-medium text-slate-800">{{ $gelombang->nama }}</p>
+                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{{ $gelombang->label_status }}</span>
+                        </div>
+                        <p class="mt-2 text-3xl font-bold text-indigo-600">{{ number_format($gelombang->pendaftaran_count, 0, ',', '.') }}</p>
+                        <p class="text-xs text-slate-500">pendaftar dari kuota {{ $gelombang->kuota }}</p>
+                        <a href="{{ route('pmb.pendaftaran.index', ['gelombang_id' => $gelombang->id]) }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat pendaftar</a>
+                    </div>
+                @empty
+                    <div class="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm">Belum ada gelombang PMB.</div>
+                @endforelse
+            </div>
+        </div>
+    @endif
+
     <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <h3 class="text-sm font-semibold text-slate-900">5 Mahasiswa Terbaru</h3>

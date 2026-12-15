@@ -18,7 +18,7 @@ class ProdiRequest extends FormRequest
         $prodi = $this->route('prodi');
 
         return [
-            'fakultas_id' => ['required', 'integer', 'exists:fakultas,id'],
+            'fakultas_id' => ['nullable', 'integer', 'exists:fakultas,id'],
             'kode_prodi' => [
                 'required',
                 'string',

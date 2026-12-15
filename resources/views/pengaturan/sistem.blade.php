@@ -1,0 +1,94 @@
+@extends('layouts.app')
+
+@section('judul', 'Pengaturan Sistem')
+
+@section('konten')
+    <div class="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <p class="mb-5 text-sm text-slate-500">
+            Identitas institusi dipakai di kop surat, judul halaman, dan halaman cetak.
+        </p>
+
+        <form method="POST" action="{{ route('pengaturan-sistem.update') }}" enctype="multipart/form-data" class="space-y-5">
+            @csrf
+            @method('PUT')
+
+            @include('master.partials.kesalahan-validasi')
+
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="nama_institusi" class="mb-1 block text-sm font-medium text-slate-700">Nama Institusi</label>
+                    <input id="nama_institusi" name="nama_institusi" type="text" maxlength="150" required value="{{ old('nama_institusi', $pengaturan->nama_institusi) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="jenis_perguruan_tinggi" class="mb-1 block text-sm font-medium text-slate-700">Jenis Perguruan Tinggi</label>
+                    <select id="jenis_perguruan_tinggi" name="jenis_perguruan_tinggi" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        @foreach ($jenis as $nilai => $label)
+                            <option value="{{ $nilai }}" @selected(old('jenis_perguruan_tinggi', $pengaturan->jenis_perguruan_tinggi) === $nilai)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="telepon" class="mb-1 block text-sm font-medium text-slate-700">Telepon</label>
+                    <input id="telepon" name="telepon" type="text" maxlength="50" value="{{ old('telepon', $pengaturan->telepon) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="email" class="mb-1 block text-sm font-medium text-slate-700">Email</label>
+                    <input id="email" name="email" type="email" maxlength="100" value="{{ old('email', $pengaturan->email) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label for="tahun_akademik_id" class="mb-1 block text-sm font-medium text-slate-700">Tahun Akademik Aktif</label>
+                    <select id="tahun_akademik_id" name="tahun_akademik_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">- Tidak mengubah -</option>
+                        @foreach ($daftarTahun as $tahun)
+                            <option value="{{ $tahun->id }}" @selected((int) old('tahun_akademik_id', $tahunAktifId) === $tahun->id)>{{ $tahun->label }}</option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-slate-500">Tahun akademik yang dipilih menjadi satu-satunya tahun akademik aktif.</p>
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="alamat" class="mb-1 block text-sm font-medium text-slate-700">Alamat</label>
+                    <textarea id="alamat" name="alamat" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('alamat', $pengaturan->alamat) }}</textarea>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+                <h2 class="mb-3 text-sm font-semibold text-slate-900">Logo (opsional)</h2>
+                <div class="flex flex-wrap items-center gap-4">
+                    @if ($pengaturan->logo_url)
+                        <img src="{{ $pengaturan->logo_url }}" alt="Logo institusi" class="h-16 w-16 rounded-lg border border-slate-200 object-contain bg-white p-1">
+                    @endif
+                    <div class="min-w-0 flex-1">
+                        <input id="logo" name="logo" type="file" accept=".jpg,.jpeg,.png" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Format JPG atau PNG, maksimal 1 MB. Disimpan di <code>public/uploads/sistem</code>.</p>
+                    </div>
+                    @if ($pengaturan->logo)
+                        <label class="flex items-center gap-2 text-sm text-slate-600">
+                            <input type="checkbox" name="hapus_logo" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600">
+                            Hapus logo
+                        </label>
+                    @endif
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
+                <h2 class="mb-3 text-sm font-semibold text-slate-900">NIM dan Perpustakaan</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="format_nim" class="mb-1 block text-sm font-medium text-slate-700">Format NIM</label>
+                        <input id="format_nim" name="format_nim" type="text" maxlength="50" required value="{{ old('format_nim', $pengaturan->format_nim) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Penanda: <code>{tahun}</code>, <code>{kode_prodi}</code>, <code>{urut}</code>. Contoh <code>{tahun}{kode_prodi}{urut}</code> menghasilkan <code>2026TI001</code>.</p>
+                    </div>
+                    <div>
+                        <label for="denda_perpustakaan" class="mb-1 block text-sm font-medium text-slate-700">Default Tarif Denda Perpustakaan (Rp/hari)</label>
+                        <input id="denda_perpustakaan" name="denda_perpustakaan" type="number" min="0" step="100" required value="{{ old('denda_perpustakaan', $pengaturan->denda_perpustakaan) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Dipakai saat pengaturan perpustakaan pertama kali dibuat. Tarif berjalan tetap diatur di menu Perpustakaan.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
+            </div>
+        </form>
+    </div>
+@endsection

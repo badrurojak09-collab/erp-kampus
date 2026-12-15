@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class PengaturanSistemRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return $this->user()?->hasRole('super_admin') ?? false;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'nama_institusi' => ['required', 'string', 'max:150'],
+            'jenis_perguruan_tinggi' => ['required', Rule::in(array_keys((array) config('sistem.jenis', [])))],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'telepon' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:100'],
+            'logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:1024'],
+            'hapus_logo' => ['nullable', 'boolean'],
+            'format_nim' => ['required', 'string', 'max:50', 'regex:/\{urut\}/'],
+            'tahun_akademik_id' => ['nullable', 'integer', 'exists:tahun_akademik,id'],
+            'denda_perpustakaan' => ['required', 'numeric', 'min:0', 'max:999999999'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'format_nim.regex' => 'Format NIM harus memuat penanda {urut}.',
+            'logo.max' => 'Ukuran logo maksimal 1 MB.',
+            'logo.mimes' => 'Logo harus berformat JPG atau PNG.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'nama_institusi' => 'nama institusi',
+            'jenis_perguruan_tinggi' => 'jenis perguruan tinggi',
+            'alamat' => 'alamat',
+            'telepon' => 'telepon',
+            'email' => 'email',
+            'logo' => 'logo',
+            'format_nim' => 'format NIM',
+            'tahun_akademik_id' => 'tahun akademik aktif',
+            'denda_perpustakaan' => 'default tarif denda perpustakaan',
+        ];
+    }
+}

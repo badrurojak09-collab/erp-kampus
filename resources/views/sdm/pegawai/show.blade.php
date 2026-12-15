@@ -69,7 +69,7 @@
                                 <p class="text-xs text-slate-500">{{ $item->tanggal_mulai?->format('d/m/Y') }} - {{ $item->tanggal_selesai?->format('d/m/Y') ?? 'sekarang' }}</p>
                             </div>
                             @if ($admin)
-                                <form method="POST" action="{{ route('sdm.riwayat-jabatan.destroy', $item) }}">
+                                <form method="POST" action="{{ route('sdm.riwayat-jabatan.destroy', $item) }}" onsubmit="return confirm('Hapus riwayat jabatan ini?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs text-rose-700 hover:underline">Hapus</button>
@@ -115,7 +115,7 @@
                                 <p class="text-xs text-slate-500">{{ $item->institusi }} &middot; Lulus {{ $item->tahun_lulus }}</p>
                             </div>
                             @if ($admin)
-                                <form method="POST" action="{{ route('sdm.riwayat-pendidikan.destroy', $item) }}">
+                                <form method="POST" action="{{ route('sdm.riwayat-pendidikan.destroy', $item) }}" onsubmit="return confirm('Hapus riwayat pendidikan ini?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-xs text-rose-700 hover:underline">Hapus</button>

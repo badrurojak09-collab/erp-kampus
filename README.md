@@ -1,7 +1,8 @@
 # ERP Kampus
 
-Aplikasi ERP kampus untuk kampus di Indonesia. Potongan ini berisi fondasi aplikasi
-dan master data akademik.
+Aplikasi ERP kampus untuk kampus di Indonesia, mencakup master data akademik,
+SIAKAD, keuangan, SDM, penunjang, PMB, dan akreditasi. Mendukung universitas,
+sekolah tinggi, politeknik, dan akademi (fakultas opsional).
 
 - Laravel 13 (PHP 8.3+)
 - Blade + Tailwind CSS 4
@@ -171,6 +172,40 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
   4 prodi (satu mendekati kedaluwarsa), dan akreditasi institusi. Seeder juga
   menambah 1 mahasiswa hasil daftar ulang.
 
+## Modul Penyelesaian (potongan 7)
+
+- Fakultas opsional: prodi boleh langsung di bawah institusi (`fakultas_id`
+  nullable). Menu dan istilah fakultas disembunyikan otomatis bila belum ada data
+  fakultas. Halaman, filter, rekap, dan cetak tetap berjalan tanpa fakultas.
+- Pengaturan sistem (super admin): nama institusi, jenis perguruan tinggi
+  (universitas/sekolah tinggi/politeknik/akademi), alamat, telepon, email, logo
+  opsional (`public/uploads/sistem`), format NIM, tahun akademik aktif, dan
+  default denda perpustakaan. Nilai dipakai di judul halaman, sidebar,
+  halaman login, kop surat/cetak, format NIM PMB, dan denda default perpustakaan.
+- Dasbor per role: mahasiswa (jadwal hari ini, status KRS, tagihan belum lunas,
+  pengumuman), dosen (kelas diampu, jadwal, honor mengajar), admin keuangan
+  (tunggakan, pembayaran terbaru), admin SDM (presensi hari ini, cuti menunggu
+  persetujuan), admin PMB (jumlah pendaftar per gelombang). Ringkasan lama tetap ada.
+- Cetak/PDF lewat tampilan cetak browser (`window.print()`): KHS, transkrip,
+  kuitansi, surat keterangan, laporan keuangan, dan laporan honor. Semua memakai
+  kop institusi dari pengaturan sistem.
+- Ekspor CSV: pembayaran dan tunggakan (laporan keuangan, filter periode/prodi/
+  jenis), honor per dosen (filter tahun/prodi), rekap presensi (filter bulan/unit/
+  prodi), daftar mahasiswa (filter prodi/status/kata kunci), dan daftar pegawai
+  (filter prodi/unit/status). Operator prodi dibatasi ke prodinya sendiri.
+- Backup database: `php artisan backup:database` membuat arsip `.sql.gz` ke
+  folder `BACKUP_PATH` (default `storage/backups`), mendukung MySQL dan SQLite.
+  Halaman **Backup Database** untuk super admin berisi daftar arsip, tombol buat,
+  dan unduh. Retensi arsip diatur `BACKUP_RETENSI_HARI` (default 30 hari, 0 = simpan semua).
+- Impor data CSV untuk mahasiswa, dosen, dan mata kuliah: unduh templat, unggah,
+  validasi per baris, dan laporan baris gagal tanpa membatalkan baris lain.
+  Hanya `super_admin` dan `admin_akademik`.
+- Keamanan dan kenyamanan: login dibatasi 5 percobaan gagal per email+IP,
+  konfirmasi sebelum hapus data penting, halaman error 403/404/500 mandiri yang rapi
+  (tidak bergantung database maupun layout).
+
+Panduan singkat pemakaian per role ada di [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md).
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
@@ -290,12 +325,12 @@ Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting
 Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
 `public/uploads/surat`. Pastikan folder `public/uploads` dapat ditulis.
 
-## Belum termasuk di potongan ini
+## Belum termasuk
 
 - Manajemen pengguna dan reset kata sandi lewat email
 - Slip gaji, potongan pajak, BPJS, dan komponen penggajian lain (modul SDM
   hanya merekap honor mengajar)
-- Import/export Excel
+- Ekspor/impor berkas Excel (yang tersedia hanya CSV)
 - Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
 - Audit log
 - Penjadwalan otomatis dan pengelolaan ruang terpusat
@@ -303,3 +338,12 @@ Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
 - Riwayat lebih dari satu akreditasi per prodi (tabel menyimpan satu data aktif
   per prodi; data lama diganti saat diperbarui)
 - Integrasi langsung ke API PDDikti (laporan hanya berupa unduhan CSV)
+- Antrean/notifikasi email otomatis untuk pengumuman atau tagihan
+
+## Keputusan yang masih terbuka
+
+Beberapa keputusan bisnis sengaja dibiarkan seperti sekarang sampai ada arahan
+pemilik kampus: kuota pendaftar vs daya tampung lulus per prodi, persentase
+cadangan PMB (20%), kata sandi awal akun mahasiswa (tanggal lahir `DDMMYYYY`),
+satu akreditasi aktif per prodi, pembayaran daftar ulang manual oleh admin PMB,
+serta format NIM dan nomor pendaftaran bawaan.

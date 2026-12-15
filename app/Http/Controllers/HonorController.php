@@ -10,6 +10,7 @@ use App\Services\HonorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HonorController extends Controller
 {
@@ -32,6 +33,45 @@ class HonorController extends Controller
             : collect();
 
         return view('sdm.honor.bulanan', $data);
+    }
+
+    public function eksporCsv(Request $request, HonorService $service): StreamedResponse
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        $data = $this->data($request, $service);
+        $suffix = $data['prodiId'] ? '-prodi-'.$data['prodiId'] : '';
+        $tahunLabel = str_replace('/', '-', (string) ($data['tahunAkademik']?->tahun ?? 'semua'));
+        $namaBerkas = 'honor-'.$tahunLabel.$suffix.'.csv';
+
+        return response()->streamDownload(function () use ($data) {
+            $keluaran = fopen('php://output', 'w');
+            fwrite($keluaran, "\xEF\xBB\xBF");
+            fputcsv($keluaran, ['NIDN', 'Nama', 'Prodi', 'Jumlah Kelas', 'SKS', 'Jam/Minggu', 'Jam/Semester', 'Honor/Semester', 'Honor/Bulan'], ';');
+
+            foreach ($data['rekap'] as $baris) {
+                fputcsv($keluaran, [
+                    $baris['dosen']->nidn,
+                    $baris['dosen']->nama,
+                    $baris['dosen']->prodi?->nama ?? '-',
+                    $baris['jumlah_kelas'],
+                    $baris['total_sks'],
+                    number_format((float) $baris['jam_minggu'], 2, ',', '.'),
+                    number_format((float) $baris['jam_semester'], 2, ',', '.'),
+                    number_format((float) $baris['honor_semester'], 2, ',', '.'),
+                    number_format((float) $baris['honor_bulanan'], 2, ',', '.'),
+                ], ';');
+            }
+
+            fclose($keluaran);
+        }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function cetak(Request $request, HonorService $service): View
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        return view('sdm.honor.cetak', $this->data($request, $service));
     }
 
     public function tarif(Request $request): View

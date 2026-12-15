@@ -6,6 +6,7 @@ use App\Models\GelombangPmb;
 use App\Models\Mahasiswa;
 use App\Models\PendaftaranPmb;
 use App\Models\PengaturanPmb;
+use App\Models\PengaturanSistem;
 use App\Models\Prodi;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -331,7 +332,7 @@ class PmbService
 
     public function nimBerikutnya(Prodi $prodi, int $angkatan): string
     {
-        $format = (string) config('pmb.format_nim', '{tahun}{kode_prodi}{urut}');
+        $format = PengaturanSistem::aktif()->format_nim ?: (string) config('pmb.format_nim', '{tahun}{kode_prodi}{urut}');
         $digit = (int) config('pmb.digit_urut_nim', 3);
 
         $jumlah = Mahasiswa::withTrashed()

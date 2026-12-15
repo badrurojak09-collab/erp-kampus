@@ -71,9 +71,11 @@ Route::middleware('auth')->prefix('sdm')->group(function () {
     */
     Route::middleware('role:super_admin|admin_sdm|operator_prodi|dosen')->group(function () {
         Route::get('pegawai', [PegawaiController::class, 'index'])->name('sdm.pegawai.index');
+        Route::get('pegawai/csv', [PegawaiController::class, 'eksporCsv'])->name('sdm.pegawai.csv');
         Route::get('pegawai/{pegawai}', [PegawaiController::class, 'show'])->whereNumber('pegawai')->name('sdm.pegawai.show');
 
         Route::get('presensi', [PresensiController::class, 'index'])->name('sdm.presensi.index');
+        Route::get('presensi/csv', [PresensiController::class, 'eksporCsv'])->name('sdm.presensi.csv');
 
         Route::get('cuti', [CutiController::class, 'index'])->name('sdm.cuti.index');
         Route::get('cuti/create', [CutiController::class, 'create'])->name('sdm.cuti.create');
@@ -82,5 +84,7 @@ Route::middleware('auth')->prefix('sdm')->group(function () {
 
         Route::get('honor', [HonorController::class, 'index'])->name('sdm.honor.index');
         Route::get('honor/bulanan', [HonorController::class, 'bulanan'])->name('sdm.honor.bulanan');
+        Route::get('honor/csv', [HonorController::class, 'eksporCsv'])->name('sdm.honor.csv');
+        Route::get('honor/cetak', [HonorController::class, 'cetak'])->name('sdm.honor.cetak');
     });
 });

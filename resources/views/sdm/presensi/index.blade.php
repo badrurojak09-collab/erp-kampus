@@ -45,9 +45,12 @@
                 <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Tampilkan</button>
             </form>
 
-            @if ($admin)
-                <a href="{{ route('sdm.presensi.harian') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Isi Presensi Harian</a>
-            @endif
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('sdm.presensi.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
+                @if ($admin)
+                    <a href="{{ route('sdm.presensi.harian') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Isi Presensi Harian</a>
+                @endif
+            </div>
         </div>
 
         @if (! $dosen)

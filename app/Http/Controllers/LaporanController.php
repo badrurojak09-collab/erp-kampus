@@ -26,6 +26,22 @@ class LaporanController extends Controller
         ]);
     }
 
+    public function cetak(Request $request, KeuanganService $keuangan): View
+    {
+        $filter = $this->filter($request);
+        $laporan = $keuangan->laporan($filter);
+
+        return view('keuangan.laporan.cetak', [
+            'laporan' => $laporan,
+            'filter' => $filter,
+        ]);
+    }
+
+    public function eksporPembayaranCsv(Request $request, KeuanganService $keuangan): StreamedResponse
+    {
+        return $this->eksporCsv($request, $keuangan);
+    }
+
     public function eksporCsv(Request $request, KeuanganService $keuangan): StreamedResponse
     {
         $filter = $this->filter($request);

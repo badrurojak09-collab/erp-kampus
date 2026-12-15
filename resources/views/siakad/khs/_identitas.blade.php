@@ -9,7 +9,10 @@
             <p class="text-sm text-slate-600">
                 {{ $mahasiswa->nim }} &middot; {{ $mahasiswa->prodi?->nama }} ({{ $mahasiswa->prodi?->jenjang }})
             </p>
-            <p class="text-xs text-slate-500">{{ $mahasiswa->prodi?->fakultas?->nama }} &middot; Angkatan {{ $mahasiswa->angkatan }}</p>
+            <p class="text-xs text-slate-500">
+                @if ($mahasiswa->prodi?->fakultas){{ $mahasiswa->prodi->fakultas->nama }} &middot; @endif
+                Angkatan {{ $mahasiswa->angkatan }}
+            </p>
         </div>
         <div class="grid grid-cols-3 gap-3 text-center">
             <div class="rounded-xl bg-indigo-50 px-4 py-2">

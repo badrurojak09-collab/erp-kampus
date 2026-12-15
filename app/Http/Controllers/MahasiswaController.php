@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MahasiswaController extends Controller
 {
@@ -30,6 +31,45 @@ class MahasiswaController extends Controller
             'statusTerpilih' => $request->query('status'),
             'prodiTerpilih' => $request->query('prodi'),
         ]);
+    }
+
+    public function eksporCsv(Request $request): StreamedResponse
+    {
+        $prodiId = $request->filled('prodi') ? $request->integer('prodi') : null;
+        $status = $request->filled('status') ? $request->query('status') : null;
+
+        $daftar = Mahasiswa::query()
+            ->cari($request->query('q'), ['nim', 'nama', 'email'])
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($prodiId, fn ($query) => $query->where('prodi_id', $prodiId))
+            ->with('prodi')
+            ->orderBy('nim')
+            ->get();
+
+        $namaBerkas = 'daftar-mahasiswa-'.($prodiId ? 'prodi-'.$prodiId.'-' : '').now()->format('Ymd').'.csv';
+
+        return response()->streamDownload(function () use ($daftar) {
+            $keluaran = fopen('php://output', 'w');
+            fwrite($keluaran, "\xEF\xBB\xBF");
+            fputcsv($keluaran, ['NIM', 'Nama', 'Program Studi', 'Angkatan', 'Jenis Kelamin', 'Tanggal Lahir', 'No HP', 'Email', 'Status', 'Tanggal Masuk'], ';');
+
+            foreach ($daftar as $mhs) {
+                fputcsv($keluaran, [
+                    $mhs->nim,
+                    $mhs->nama,
+                    $mhs->prodi?->nama_lengkap ?? '-',
+                    $mhs->angkatan,
+                    $mhs->jenis_kelamin,
+                    $mhs->tanggal_lahir?->format('Y-m-d'),
+                    $mhs->no_hp,
+                    $mhs->email,
+                    $mhs->label_status,
+                    ($mhs->tanggal_masuk ?? $mhs->created_at)?->format('Y-m-d'),
+                ], ';');
+            }
+
+            fclose($keluaran);
+        }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function create(): View

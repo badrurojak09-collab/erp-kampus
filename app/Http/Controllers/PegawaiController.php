@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PegawaiController extends Controller
 {
@@ -47,6 +48,49 @@ class PegawaiController extends Controller
                 'status' => $request->query('status'),
             ],
         ]);
+    }
+
+    public function eksporCsv(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', Pegawai::class);
+
+        $pengguna = $request->user();
+        $prodiId = $pengguna->isOperatorProdi()
+            ? $pengguna->prodi_id
+            : ($request->integer('prodi_id') ?: null);
+
+        $daftar = Pegawai::query()
+            ->cari($request->query('q'), ['nip', 'nama', 'email'])
+            ->when($prodiId, fn ($query, $prodi) => $query->where('prodi_id', $prodi))
+            ->when($request->filled('unit_kerja_id'), fn ($query) => $query->where('unit_kerja_id', $request->integer('unit_kerja_id')))
+            ->when($request->filled('status'), fn ($query) => $query->where('status_kepegawaian', $request->input('status')))
+            ->with(['unitKerja', 'jabatan', 'prodi'])
+            ->orderBy('nama')
+            ->get();
+
+        $namaBerkas = 'daftar-pegawai-'.($prodiId ? 'prodi-'.$prodiId.'-' : '').now()->format('Ymd').'.csv';
+
+        return response()->streamDownload(function () use ($daftar) {
+            $keluaran = fopen('php://output', 'w');
+            fwrite($keluaran, "\xEF\xBB\xBF");
+            fputcsv($keluaran, ['NIP', 'Nama', 'Unit Kerja', 'Jabatan', 'Prodi', 'Status Kepegawaian', 'Tanggal Masuk', 'Email', 'Telepon'], ';');
+
+            foreach ($daftar as $item) {
+                fputcsv($keluaran, [
+                    $item->nip,
+                    $item->nama,
+                    $item->unitKerja?->nama ?? '-',
+                    $item->jabatan?->nama ?? '-',
+                    $item->prodi?->nama_lengkap ?? '-',
+                    $item->label_status_kepegawaian,
+                    $item->tanggal_masuk?->format('Y-m-d'),
+                    $item->email,
+                    $item->telepon,
+                ], ';');
+            }
+
+            fclose($keluaran);
+        }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function create(): View

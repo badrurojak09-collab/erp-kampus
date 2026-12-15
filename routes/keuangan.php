@@ -54,7 +54,9 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
         Route::get('kuitansi', [KuitansiController::class, 'index'])->name('keuangan.kuitansi.index');
         Route::get('tunggakan', [TunggakanController::class, 'index'])->name('keuangan.tunggakan.index');
         Route::get('laporan', [LaporanController::class, 'index'])->name('keuangan.laporan.index');
+        Route::get('laporan/cetak', [LaporanController::class, 'cetak'])->name('keuangan.laporan.cetak');
         Route::get('laporan/csv', [LaporanController::class, 'eksporCsv'])->name('keuangan.laporan.csv');
+        Route::get('laporan/pembayaran-csv', [LaporanController::class, 'eksporPembayaranCsv'])->name('keuangan.laporan.pembayaran-csv');
         Route::get('laporan/tunggakan-csv', [LaporanController::class, 'eksporTunggakanCsv'])->name('keuangan.laporan.tunggakan-csv');
     });
 

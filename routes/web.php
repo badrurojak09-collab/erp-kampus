@@ -2,11 +2,14 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\BackupController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DosenController;
 use App\Http\Controllers\FakultasController;
+use App\Http\Controllers\ImporDataController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MataKuliahController;
+use App\Http\Controllers\PengaturanSistemController;
 use App\Http\Controllers\ProdiController;
 use App\Http\Controllers\TahunAkademikController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +26,15 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/ubah-kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/ubah-kata-sandi', [PasswordController::class, 'update'])->name('password.update');
+
+    Route::middleware('role:super_admin')->group(function () {
+        Route::get('/pengaturan-sistem', [PengaturanSistemController::class, 'edit'])->name('pengaturan-sistem.edit');
+        Route::put('/pengaturan-sistem', [PengaturanSistemController::class, 'update'])->name('pengaturan-sistem.update');
+
+        Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
+        Route::post('/backup', [BackupController::class, 'store'])->name('backup.store');
+        Route::get('/backup/{berkas}/unduh', [BackupController::class, 'download'])->name('backup.download');
+    });
 });
 
 /*
@@ -37,6 +49,7 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik|operator_prodi'])
         Route::get('program-studi', [ProdiController::class, 'index'])->name('prodi.index');
         Route::get('tahun-akademik', [TahunAkademikController::class, 'index'])->name('tahun-akademik.index');
         Route::get('mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');
+        Route::get('mahasiswa/csv', [MahasiswaController::class, 'eksporCsv'])->name('mahasiswa.csv');
         Route::get('dosen', [DosenController::class, 'index'])->name('dosen.index');
         Route::get('mata-kuliah', [MataKuliahController::class, 'index'])->name('mata-kuliah.index');
     });
@@ -84,6 +97,23 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik'])
         Route::get('mata-kuliah/{mata_kuliah}/edit', [MataKuliahController::class, 'edit'])->name('mata-kuliah.edit');
         Route::put('mata-kuliah/{mata_kuliah}', [MataKuliahController::class, 'update'])->name('mata-kuliah.update');
         Route::delete('mata-kuliah/{mata_kuliah}', [MataKuliahController::class, 'destroy'])->name('mata-kuliah.destroy');
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Impor data master dari CSV (super admin dan admin akademik)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'role:super_admin|admin_akademik'])
+    ->prefix('master/impor')
+    ->group(function () {
+        Route::get('/', [ImporDataController::class, 'index'])->name('master.impor.index');
+        Route::get('templat/{jenis}', [ImporDataController::class, 'template'])
+            ->whereIn('jenis', ['mahasiswa', 'dosen', 'mata-kuliah'])
+            ->name('master.impor.template');
+        Route::post('{jenis}', [ImporDataController::class, 'proses'])
+            ->whereIn('jenis', ['mahasiswa', 'dosen', 'mata-kuliah'])
+            ->name('master.impor.proses');
     });
 
 require __DIR__.'/siakad.php';

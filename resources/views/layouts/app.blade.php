@@ -1,13 +1,23 @@
 @php
     $pengguna = auth()->user();
-    $menuMaster = [
-        ['label' => 'Fakultas', 'rute' => 'fakultas.index', 'aktif' => 'fakultas.*'],
+    $sistem = \App\Models\PengaturanSistem::aktif();
+    $menuMaster = [];
+
+    if (\App\Models\Fakultas::ada()) {
+        $menuMaster[] = ['label' => 'Fakultas', 'rute' => 'fakultas.index', 'aktif' => 'fakultas.*'];
+    }
+
+    $menuMaster = array_merge($menuMaster, [
         ['label' => 'Program Studi', 'rute' => 'prodi.index', 'aktif' => 'prodi.*'],
         ['label' => 'Tahun Akademik', 'rute' => 'tahun-akademik.index', 'aktif' => 'tahun-akademik.*'],
         ['label' => 'Mahasiswa', 'rute' => 'mahasiswa.index', 'aktif' => 'mahasiswa.*'],
         ['label' => 'Dosen', 'rute' => 'dosen.index', 'aktif' => 'dosen.*'],
         ['label' => 'Mata Kuliah', 'rute' => 'mata-kuliah.index', 'aktif' => 'mata-kuliah.*'],
-    ];
+    ]);
+
+    if ($pengguna->hasRole('super_admin') || $pengguna->hasRole('admin_akademik')) {
+        $menuMaster[] = ['label' => 'Impor Data', 'rute' => 'master.impor.index', 'aktif' => 'master.impor.*'];
+    }
 
     $menuSiakad = [];
 
@@ -132,7 +142,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('judul', 'Dasbor') &middot; {{ config('app.name') }}</title>
+    <title>@yield('judul', 'Dasbor') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
@@ -141,7 +151,7 @@
         <div class="flex items-center gap-3 border-b border-slate-800 px-5 py-5">
             <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500 font-bold text-white">EK</span>
             <div>
-                <p class="text-sm font-semibold leading-tight">ERP Kampus</p>
+                <p class="text-sm font-semibold leading-tight">{{ $sistem->nama_institusi }}</p>
                 <p class="text-xs text-slate-400">Sistem Informasi Akademik</p>
             </div>
         </div>
@@ -223,6 +233,16 @@
                class="block rounded-lg px-3 py-2 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                 Ubah Kata Sandi
             </a>
+            @if ($pengguna->hasRole('super_admin'))
+                <a href="{{ route('pengaturan-sistem.edit') }}"
+                   class="block rounded-lg px-3 py-2 {{ request()->routeIs('pengaturan-sistem.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    Pengaturan Sistem
+                </a>
+                <a href="{{ route('backup.index') }}"
+                   class="block rounded-lg px-3 py-2 {{ request()->routeIs('backup.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    Backup Database
+                </a>
+            @endif
         </nav>
 
         <div class="border-t border-slate-800 px-5 py-4 text-xs text-slate-400">
@@ -235,7 +255,7 @@
         <header class="border-b border-slate-200 bg-white">
             <div class="flex items-center justify-between gap-4 px-4 py-4 lg:px-8">
                 <div class="min-w-0">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">ERP Kampus</p>
+                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ $sistem->label_jenis }}</p>
                     <h1 class="truncate text-lg font-semibold text-slate-900">@yield('judul', 'Dasbor')</h1>
                 </div>
 
@@ -283,7 +303,7 @@
         </main>
 
         <footer class="border-t border-slate-200 px-4 py-4 text-xs text-slate-500 lg:px-8">
-            {{ config('app.name') }} &middot; Zona waktu Asia/Jakarta
+            {{ $sistem->nama_institusi }} &middot; Zona waktu Asia/Jakarta
         </footer>
     </div>
 </div>

@@ -22,6 +22,8 @@
 /public/uploads/*
 !/public/uploads/.gitkeep
 /storage/*.key
+/storage/backups
+/storage/framework/testing
 /storage/pail
 /vendor
 _ide_helper.php

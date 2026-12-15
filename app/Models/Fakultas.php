@@ -16,6 +16,15 @@ class Fakultas extends Model
 
     protected $table = 'fakultas';
 
+    /**
+     * Apakah institusi sudah punya data fakultas. Dipakai untuk menyembunyikan
+     * menu dan istilah fakultas pada perguruan tinggi tanpa fakultas.
+     */
+    public static function ada(): bool
+    {
+        return static::query()->exists();
+    }
+
     protected $fillable = ['kode', 'nama', 'dekan'];
 
     public function prodi(): HasMany

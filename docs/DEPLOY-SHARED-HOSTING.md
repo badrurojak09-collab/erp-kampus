@@ -257,7 +257,9 @@ Daftar akun demo ada di `README.md`.
 
 ## 9. Izin folder
 
-Folder `storage` dan `bootstrap/cache` harus dapat ditulis oleh PHP.
+Folder `storage` dan `bootstrap/cache` harus dapat ditulis oleh PHP. Folder
+`storage/backups` (atau folder lain di `BACKUP_PATH`) juga harus dapat ditulis
+bila backup database dijalankan dari aplikasi.
 
 Lewat File Manager cPanel:
 
@@ -306,6 +308,26 @@ Pantau `storage/logs/queue.log` dan tabel `failed_jobs`. Antrean gagal dapat diu
 ```bash
 php artisan queue:retry all
 ```
+
+## 11a. Cron backup database (sekali sehari)
+
+Tambahkan cron lewat **Cron Jobs** di cPanel untuk membuat backup otomatis harian.
+Contoh setiap hari pukul 02.00:
+
+```bash
+0 2 * * * cd /home/namaUser/erp-kampus && /usr/local/bin/php artisan backup:database >> storage/logs/backup.log 2>&1
+```
+
+- Arsip berformat `backup-YYYYMMDD-HHMMSS.sql.gz` disimpan di `storage/backups`.
+  Atur folder lain lewat `BACKUP_PATH` di `.env` (sebaiknya di luar `public_html`).
+- Retensi arsip diatur `BACKUP_RETENSI_HARI` (default 30 hari; isi `0` untuk
+  menyimpan semua arsip). Pastikan ruang disk mencukupi.
+- Super admin dapat melihat daftar arsip, membuat backup manual, dan mengunduh
+  arsip di menu **Akun > Backup Database**.
+- Uji sekali manual sebelum mengandalkan cron:
+  `php artisan backup:database` lalu periksa `storage/logs/backup.log`.
+- Salin arsip penting ke luar server secara berkala; backup di server yang sama
+  tidak melindungi dari kerusakan server.
 
 ## 11b. Catatan modul SIAKAD
 
@@ -454,6 +476,35 @@ baru. Tidak ada Redis, worker permanen, atau cron tambahan.
   akreditasi 4 prodi, akreditasi institusi, dan 1 mahasiswa hasil daftar ulang.
   Jangan jalankan `db:seed` berulang di data produksi.
 
+## 11g. Catatan modul penyelesaian (potongan 7)
+
+- **Fakultas opsional**: tabel `prodi.fakultas_id` dibuat nullable lewat migrasi.
+  Prodi boleh langsung di bawah institusi. Menu dan istilah fakultas hilang otomatis
+  bila tabel `fakultas` kosong, jadi sekolah tinggi, politeknik, dan akademi dapat
+  langsung memakai aplikasi tanpa data fakultas. Seeder tetap membuat contoh kampus
+  dengan fakultas.
+- **Pengaturan Sistem**: menu **Akun > Pengaturan Sistem** khusus `super_admin`.
+  Logo (JPG/PNG maksimal 1 MB) disimpan di disk `unggahan` folder
+  `public/uploads/sistem`; pastikan `public/uploads` dapat ditulis. Nilai format NIM
+  di sini menggantikan `config/pmb.php` untuk NIM PMB berikutnya (data NIM lama tidak
+  berubah), dan denda perpustakaan menjadi default bila pengaturan perpustakaan
+  belum pernah disimpan.
+- **Backup database**: konfigurasi ada di `config/backup.php` (`BACKUP_PATH`,
+  `BACKUP_RETENSI_HARI`). Perintah `php artisan backup:database` membutuhkan ekstensi
+  PHP `zlib` dan `pdo` sesuai database. Untuk MySQL, gunakan user database yang
+  punya hak baca (`SELECT`, `SHOW VIEW`, `LOCK TABLES`) agar dump lengkap.
+- **Impor CSV**: menu **Master Data > Impor Data** untuk `super_admin` dan
+  `admin_akademik`. Batas unggah 2 MB mengikuti `upload_max_filesize` dan
+  `post_max_size` PHP. Tidak ada berkas impor yang disimpan di server; laporan baris
+  gagal ditampilkan sekali di halaman setelah unggah.
+- **Halaman error**: `resources/views/errors/{403,404,500}.blade.php` berdiri sendiri
+  tanpa database atau Vite, sehingga tetap tampil walau database bermasalah.
+  Pastikan `APP_DEBUG=false` di produksi agar halaman error rapi yang dipakai.
+- **Login**: percobaan gagal dibatasi 5 kali per kombinasi email+IP. Cache pembatas
+  memakai database (tabel `cache`), jadi cron `schedule:run` atau pembersihan cache
+  tetap disarankan.
+- Tidak ada layanan baru (tetap tanpa Redis, Horizon, Octane, websocket, Docker).
+
 ## 12. Optimasi produksi
 
 ```bash
@@ -489,8 +540,9 @@ Disk `public` dan `php artisan storage:link` hanya opsi tambahan, bukan keharusa
 
 ## 14. Perbarui ke versi baru
 
-1. Cadangkan database lewat **phpMyAdmin > Export**.
-2. Cadangkan `.env` dan folder `public/uploads`.
+1. Cadangkan database lewat **phpMyAdmin > Export** atau jalankan
+   `php artisan backup:database` lalu unduh arsipnya dari menu Backup Database.
+2. Cadangkan `.env` dan folder `public/uploads` (termasuk `public/uploads/sistem`).
 3. Unggah kode baru ke folder sementara, lalu timpa folder aplikasi.
    Jangan menimpa `.env` dan `public/uploads`.
 4. Jalankan:
@@ -521,6 +573,8 @@ jalankan `php artisan optimize:clear`.
 | Perubahan `.env` tidak berlaku | Cache konfigurasi lama | `php artisan optimize:clear` |
 | Antrean tidak jalan | Cron queue belum ada | Tambahkan cron langkah 11 |
 | Gambar upload tidak tampil | Folder `public/uploads` tidak ada atau tidak bisa ditulis | Buat folder, atur permission `775` |
+| Backup gagal dibuat | Folder backup tidak dapat ditulis atau ekstensi `zlib` tidak ada | Atur permission `775` pada `storage/backups`/`BACKUP_PATH`, cek `php -m` |
+| Halaman error 500 polos | `APP_DEBUG=true` atau view error tidak ter-upload | Set `APP_DEBUG=false`, pastikan `resources/views/errors` ikut ter-upload |
 
 ## 16. Pengamanan tambahan
 

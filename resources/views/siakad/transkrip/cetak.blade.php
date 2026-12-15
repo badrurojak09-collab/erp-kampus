@@ -3,8 +3,8 @@
 @section('judul', 'Transkrip '.$mahasiswa->nim)
 
 @section('konten')
-    <h1 class="text-center text-lg font-bold uppercase">Transkrip Akademik</h1>
-    <p class="text-center text-sm text-slate-600">{{ config('app.name') }}</p>
+    @include('partials.kop')
+    <h1 class="mt-6 text-center text-lg font-bold uppercase">Transkrip Akademik</h1>
 
     <div class="mt-6">
         @include('siakad.khs._identitas')

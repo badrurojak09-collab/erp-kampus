@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PresensiController extends Controller
 {
@@ -18,50 +19,37 @@ class PresensiController extends Controller
     {
         $this->authorize('viewAny', PresensiPegawai::class);
 
-        $pengguna = $request->user();
-        $bulan = $this->bulanValid($request->query('bulan'));
+        return view('sdm.presensi.index', $this->dataRekap($request));
+    }
 
-        $mulai = Carbon::createFromFormat('Y-m-d', $bulan.'-01')->startOfMonth();
-        $selesai = $mulai->copy()->endOfMonth();
+    public function eksporCsv(Request $request): StreamedResponse
+    {
+        $this->authorize('viewAny', PresensiPegawai::class);
 
-        $pegawai = Pegawai::query()
-            ->when($pengguna->isDosen(), fn ($query) => $query->whereKey($pengguna->pegawai_id ?? 0))
-            ->when($pengguna->isOperatorProdi(), fn ($query) => $query->where('prodi_id', $pengguna->prodi_id))
-            ->when($request->filled('unit_kerja_id'), fn ($query) => $query->where('unit_kerja_id', $request->integer('unit_kerja_id')))
-            ->when($request->filled('q'), fn ($query) => $query->where('nama', 'like', '%'.$request->query('q').'%'))
-            ->with([
-                'unitKerja',
-                'presensi' => fn ($query) => $query->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
-                    ->orderBy('tanggal'),
-            ])
-            ->orderBy('nama')
-            ->get();
+        $data = $this->dataRekap($request);
 
-        $rekap = $pegawai->map(fn (Pegawai $item) => [
-            'pegawai' => $item,
-            'hadir' => $item->presensi->where('status', 'hadir')->count(),
-            'telat' => $item->presensi->where('status', 'telat')->count(),
-            'izin' => $item->presensi->whereIn('status', ['izin', 'sakit', 'cuti'])->count(),
-            'dinas_luar' => $item->presensi->where('status', 'dinas_luar')->count(),
-            'alfa' => $item->presensi->where('status', 'alfa')->count(),
-            'hari_tercatat' => $item->presensi->count(),
-        ]);
+        return response()->streamDownload(function () use ($data) {
+            $keluaran = fopen('php://output', 'w');
+            fwrite($keluaran, "\xEF\xBB\xBF");
+            fputcsv($keluaran, ['NIP', 'Nama', 'Unit Kerja', 'Periode', 'Hadir', 'Telat', 'Izin/Sakit/Cuti', 'Dinas Luar', 'Alfa', 'Hari Tercatat'], ';');
 
-        return view('sdm.presensi.index', [
-            'bulan' => $bulan,
-            'rekap' => $rekap,
-            'unitKerja' => UnitKerja::orderBy('nama')->get(),
-            'filter' => [
-                'unit_kerja_id' => $request->query('unit_kerja_id'),
-                'q' => $request->query('q'),
-            ],
-            'ringkasan' => [
-                'telat' => (int) $rekap->sum('telat'),
-                'alfa' => (int) $rekap->sum('alfa'),
-                'hadir' => (int) $rekap->sum('hadir'),
-            ],
-            'dosen' => $pengguna->isDosen(),
-        ]);
+            foreach ($data['rekap'] as $baris) {
+                fputcsv($keluaran, [
+                    $baris['pegawai']->nip,
+                    $baris['pegawai']->nama,
+                    $baris['pegawai']->unitKerja?->nama ?? '-',
+                    $data['bulan'],
+                    $baris['hadir'],
+                    $baris['telat'],
+                    $baris['izin'],
+                    $baris['dinas_luar'],
+                    $baris['alfa'],
+                    $baris['hari_tercatat'],
+                ], ';');
+            }
+
+            fclose($keluaran);
+        }, 'rekap-presensi-'.$data['bulan'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function harian(Request $request): View
@@ -103,6 +91,57 @@ class PresensiController extends Controller
         return redirect()
             ->route('sdm.presensi.harian', ['tanggal' => $tanggal])
             ->with('sukses', 'Presensi tanggal '.Carbon::parse($tanggal)->format('d/m/Y').' disimpan.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function dataRekap(Request $request): array
+    {
+        $pengguna = $request->user();
+        $bulan = $this->bulanValid($request->query('bulan'));
+
+        $mulai = Carbon::createFromFormat('Y-m-d', $bulan.'-01')->startOfMonth();
+        $selesai = $mulai->copy()->endOfMonth();
+
+        $pegawai = Pegawai::query()
+            ->when($pengguna->isDosen(), fn ($query) => $query->whereKey($pengguna->pegawai_id ?? 0))
+            ->when($pengguna->isOperatorProdi(), fn ($query) => $query->where('prodi_id', $pengguna->prodi_id))
+            ->when($request->filled('unit_kerja_id'), fn ($query) => $query->where('unit_kerja_id', $request->integer('unit_kerja_id')))
+            ->when($request->filled('q'), fn ($query) => $query->where('nama', 'like', '%'.$request->query('q').'%'))
+            ->with([
+                'unitKerja',
+                'presensi' => fn ($query) => $query->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])
+                    ->orderBy('tanggal'),
+            ])
+            ->orderBy('nama')
+            ->get();
+
+        $rekap = $pegawai->map(fn (Pegawai $item) => [
+            'pegawai' => $item,
+            'hadir' => $item->presensi->where('status', 'hadir')->count(),
+            'telat' => $item->presensi->where('status', 'telat')->count(),
+            'izin' => $item->presensi->whereIn('status', ['izin', 'sakit', 'cuti'])->count(),
+            'dinas_luar' => $item->presensi->where('status', 'dinas_luar')->count(),
+            'alfa' => $item->presensi->where('status', 'alfa')->count(),
+            'hari_tercatat' => $item->presensi->count(),
+        ]);
+
+        return [
+            'bulan' => $bulan,
+            'rekap' => $rekap,
+            'unitKerja' => UnitKerja::orderBy('nama')->get(),
+            'filter' => [
+                'unit_kerja_id' => $request->query('unit_kerja_id'),
+                'q' => $request->query('q'),
+            ],
+            'ringkasan' => [
+                'telat' => (int) $rekap->sum('telat'),
+                'alfa' => (int) $rekap->sum('alfa'),
+                'hadir' => (int) $rekap->sum('hadir'),
+            ],
+            'dosen' => $pengguna->isDosen(),
+        ];
     }
 
     private function bulanValid(?string $bulan): string

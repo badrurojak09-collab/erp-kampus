@@ -1,9 +1,10 @@
 <!DOCTYPE html>
+@php $sistem = \App\Models\PengaturanSistem::aktif(); @endphp
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('judul', 'Cetak') &middot; {{ config('app.name') }}</title>
+    <title>@yield('judul', 'Cetak') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css'])
     <style>
         @media print {

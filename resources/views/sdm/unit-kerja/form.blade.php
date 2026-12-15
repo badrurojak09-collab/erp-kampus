@@ -33,15 +33,17 @@
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
-                <div>
-                    <label for="fakultas_id" class="mb-1 block text-sm font-medium text-slate-700">Fakultas (opsional)</label>
-                    <select id="fakultas_id" name="fakultas_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        <option value="">Tidak ada</option>
-                        @foreach ($fakultas as $item)
-                            <option value="{{ $item->id }}" @selected((int) old('fakultas_id', $unitKerja->fakultas_id) === $item->id)>{{ $item->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @if (\App\Models\Fakultas::ada())
+                    <div>
+                        <label for="fakultas_id" class="mb-1 block text-sm font-medium text-slate-700">Fakultas (opsional)</label>
+                        <select id="fakultas_id" name="fakultas_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                            <option value="">Tidak ada</option>
+                            @foreach ($fakultas as $item)
+                                <option value="{{ $item->id }}" @selected((int) old('fakultas_id', $unitKerja->fakultas_id) === $item->id)>{{ $item->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
                 <div>
                     <label for="prodi_id" class="mb-1 block text-sm font-medium text-slate-700">Program Studi (opsional)</label>
                     <select id="prodi_id" name="prodi_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">

@@ -9,7 +9,13 @@
                 <h2 class="text-base font-semibold text-slate-900">
                     {{ $prodi->exists ? 'Ubah Data Program Studi' : 'Tambah Data Program Studi' }}
                 </h2>
-                <p class="text-sm text-slate-500">Program studi harus terhubung ke satu fakultas.</p>
+                <p class="text-sm text-slate-500">
+                    @if (\App\Models\Fakultas::ada())
+                        Program studi boleh terhubung ke fakultas atau langsung di bawah institusi.
+                    @else
+                        Program studi terdaftar langsung di bawah institusi.
+                    @endif
+                </p>
             </div>
             <a href="{{ route('prodi.index') }}" class="text-sm text-slate-600 hover:text-slate-900">&larr; Kembali</a>
         </div>
@@ -22,19 +28,21 @@
 
             @include('master.partials.kesalahan-validasi')
 
-            <div>
-                <label for="fakultas_id" class="mb-1 block text-sm font-medium text-slate-700">Fakultas <span class="text-rose-600">*</span></label>
-                <select id="fakultas_id" name="fakultas_id" required
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
-                    <option value="">Pilih fakultas</option>
-                    @foreach ($daftarFakultas as $fakultas)
-                        <option value="{{ $fakultas->id }}" @selected((int) old('fakultas_id', $prodi->fakultas_id) === $fakultas->id)>
-                            {{ $fakultas->nama }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('fakultas_id') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
-            </div>
+            @if (\App\Models\Fakultas::ada())
+                <div>
+                    <label for="fakultas_id" class="mb-1 block text-sm font-medium text-slate-700">Fakultas (opsional)</label>
+                    <select id="fakultas_id" name="fakultas_id"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="">Tanpa fakultas (langsung di bawah institusi)</option>
+                        @foreach ($daftarFakultas as $fakultas)
+                            <option value="{{ $fakultas->id }}" @selected((int) old('fakultas_id', $prodi->fakultas_id) === $fakultas->id)>
+                                {{ $fakultas->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('fakultas_id') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
+            @endif
 
             <div>
                 <label for="kode_prodi" class="mb-1 block text-sm font-medium text-slate-700">Kode Program Studi <span class="text-rose-600">*</span></label>
