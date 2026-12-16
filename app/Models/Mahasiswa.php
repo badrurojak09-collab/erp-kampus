@@ -98,6 +98,16 @@ class Mahasiswa extends Model
         return $this->hasManyThrough(Pembayaran::class, Tagihan::class);
     }
 
+    public function anggotaPerpustakaan(): HasOne
+    {
+        return $this->hasOne(AnggotaPerpustakaan::class);
+    }
+
+    public function surat(): HasMany
+    {
+        return $this->hasMany(Surat::class);
+    }
+
     public function scopeAktif(Builder $query): Builder
     {
         return $query->where('status', 'aktif');

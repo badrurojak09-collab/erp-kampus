@@ -36,6 +36,8 @@ class PengaturanSistem extends Model
         'sosial_media',
         'keunggulan',
         'foto',
+        'google_drive_kredensial',
+        'google_drive_shared_drive_id',
     ];
 
     protected function casts(): array
@@ -46,6 +48,7 @@ class PengaturanSistem extends Model
             'cuti_melahirkan_maks_hari' => 'integer',
             'sosial_media' => 'array',
             'keunggulan' => 'array',
+            'google_drive_kredensial' => 'encrypted',
         ];
     }
 
@@ -75,6 +78,44 @@ class PengaturanSistem extends Model
     public function getLogoUrlAttribute(): ?string
     {
         return $this->logo ? asset('uploads/'.$this->logo) : null;
+    }
+
+    public function getLogoDataUriAttribute(): ?string
+    {
+        if (! $this->logo) {
+            return null;
+        }
+
+        $path = public_path('uploads/'.$this->logo);
+
+        if (! is_file($path)) {
+            return null;
+        }
+
+        $mime = mime_content_type($path) ?: 'image/png';
+
+        return 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($path));
+    }
+
+    public function googleDriveTerisi(): bool
+    {
+        return ! empty($this->google_drive_kredensial);
+    }
+
+    public function googleDriveEmail(): ?string
+    {
+        if (empty($this->google_drive_kredensial)) {
+            return null;
+        }
+
+        $data = json_decode((string) $this->google_drive_kredensial, true);
+
+        return is_array($data) && ! empty($data['client_email']) ? (string) $data['client_email'] : null;
+    }
+
+    public function googleDriveSharedDriveId(): string
+    {
+        return trim((string) ($this->google_drive_shared_drive_id ?: config('google_drive.shared_drive_id')));
     }
 
     public function getFotoUrlAttribute(): ?string

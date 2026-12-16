@@ -74,10 +74,12 @@ Route::middleware('auth')->prefix('sdm')->group(function () {
         Route::get('pegawai', [PegawaiController::class, 'index'])->name('sdm.pegawai.index');
         Route::post('dosen/sinkron-akun', [DosenController::class, 'sinkronkanAkun'])->name('sdm.dosen.sinkron-akun');
         Route::get('pegawai/csv', [PegawaiController::class, 'eksporCsv'])->name('sdm.pegawai.csv');
+        Route::get('pegawai/xlsx', [PegawaiController::class, 'eksporXlsx'])->name('sdm.pegawai.xlsx');
         Route::get('pegawai/{pegawai}', [PegawaiController::class, 'show'])->whereNumber('pegawai')->name('sdm.pegawai.show');
 
         Route::get('presensi', [PresensiController::class, 'index'])->name('sdm.presensi.index');
         Route::get('presensi/csv', [PresensiController::class, 'eksporCsv'])->name('sdm.presensi.csv');
+        Route::get('presensi/xlsx', [PresensiController::class, 'eksporXlsx'])->name('sdm.presensi.xlsx');
 
         Route::get('cuti', [CutiController::class, 'index'])->name('sdm.cuti.index');
         Route::get('cuti/create', [CutiController::class, 'create'])->name('sdm.cuti.create');
@@ -88,8 +90,11 @@ Route::middleware('auth')->prefix('sdm')->group(function () {
         Route::get('honor', [HonorController::class, 'index'])->name('sdm.honor.index');
         Route::get('honor/per-prodi', [HonorController::class, 'perProdi'])->name('sdm.honor.per-prodi');
         Route::get('honor/per-prodi/csv', [HonorController::class, 'eksporCsvPerProdi'])->name('sdm.honor.per-prodi.csv');
+        Route::get('honor/per-prodi/xlsx', [HonorController::class, 'eksporXlsxPerProdi'])->name('sdm.honor.per-prodi.xlsx');
         Route::get('honor/bulanan', [HonorController::class, 'bulanan'])->name('sdm.honor.bulanan');
         Route::get('honor/csv', [HonorController::class, 'eksporCsv'])->name('sdm.honor.csv');
+        Route::get('honor/xlsx', [HonorController::class, 'eksporXlsx'])->name('sdm.honor.xlsx');
         Route::get('honor/cetak', [HonorController::class, 'cetak'])->name('sdm.honor.cetak');
+        Route::get('honor/pdf', [HonorController::class, 'pdf'])->name('sdm.honor.pdf');
     });
 });

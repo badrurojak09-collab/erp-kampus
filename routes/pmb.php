@@ -73,6 +73,8 @@ Route::middleware(['auth', 'role:super_admin|admin_pmb'])->prefix('pmb')->name('
 Route::middleware('auth')->group(function () {
     Route::get('akreditasi', [AkreditasiProdiController::class, 'index'])->name('akreditasi.index');
     Route::get('spmi', [SpmiController::class, 'index'])->name('spmi.index');
+    Route::post('spmi/unggah', [SpmiController::class, 'unggah'])->name('spmi.unggah');
+    Route::post('spmi/sinkron-drive', [SpmiController::class, 'sinkronDrive'])->name('spmi.sinkron-drive');
     Route::get('ami', [AmiController::class, 'index'])->name('ami.index');
 
     Route::middleware('role:super_admin|admin_pmb')->group(function () {

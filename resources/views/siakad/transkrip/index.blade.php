@@ -11,6 +11,10 @@
            class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
             Cetak Transkrip
         </a>
+        <a href="{{ auth()->user()->isMahasiswa() ? route('transkrip.pdf') : route('transkrip.mahasiswa.pdf', $mahasiswa) }}"
+           class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">
+            Unduh PDF
+        </a>
     </div>
 
     <div class="mt-4 rounded-lg border border-slate-200 bg-white px-5 py-4 text-sm text-slate-600 shadow-sm">

@@ -9,11 +9,13 @@ use App\Models\PresensiPegawai;
 use App\Models\Prodi;
 use App\Models\TahunAkademik;
 use App\Models\UnitKerja;
+use App\Services\ExcelService;
 use App\Services\HonorService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PegawaiController extends Controller
@@ -91,6 +93,45 @@ class PegawaiController extends Controller
 
             fclose($keluaran);
         }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function eksporXlsx(Request $request, ExcelService $excel): BinaryFileResponse
+    {
+        $this->authorize('viewAny', Pegawai::class);
+
+        $pengguna = $request->user();
+        $prodiId = $pengguna->isOperatorProdi()
+            ? $pengguna->prodi_id
+            : ($request->integer('prodi_id') ?: null);
+
+        $daftar = Pegawai::query()
+            ->cari($request->query('q'), ['nip', 'nama', 'email'])
+            ->when($prodiId, fn ($query, $prodi) => $query->where('prodi_id', $prodi))
+            ->when($request->filled('unit_kerja_id'), fn ($query) => $query->where('unit_kerja_id', $request->integer('unit_kerja_id')))
+            ->when($request->filled('status'), fn ($query) => $query->where('status_kepegawaian', $request->input('status')))
+            ->with(['unitKerja', 'jabatan', 'prodi'])
+            ->orderBy('nama')
+            ->get();
+
+        $baris = $daftar->map(fn (Pegawai $item) => [
+            $item->nip,
+            $item->nama,
+            $item->unitKerja?->nama ?? '-',
+            $item->jabatan?->nama ?? '-',
+            $item->prodi?->nama_lengkap ?? '-',
+            $item->label_status_kepegawaian,
+            $item->tanggal_masuk?->format('Y-m-d'),
+            $item->email,
+            $item->telepon,
+        ])->all();
+
+        return $excel->ekspor(
+            'daftar-pegawai-'.($prodiId ? 'prodi-'.$prodiId.'-' : '').now()->format('Ymd').'.xlsx',
+            'Pegawai',
+            ['NIP', 'Nama', 'Unit Kerja', 'Jabatan', 'Prodi', 'Status Kepegawaian', 'Tanggal Masuk', 'Email', 'Telepon'],
+            $baris,
+            [0 => 20, 1 => 30, 2 => 24, 3 => 22, 4 => 30, 5 => 18, 6 => 14, 7 => 28, 8 => 16],
+        );
     }
 
     public function create(): View

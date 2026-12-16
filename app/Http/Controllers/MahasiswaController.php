@@ -5,10 +5,13 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MahasiswaRequest;
 use App\Models\Mahasiswa;
 use App\Models\Prodi;
+use App\Services\AnggotaPerpustakaanService;
+use App\Services\ExcelService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MahasiswaController extends Controller
@@ -72,6 +75,42 @@ class MahasiswaController extends Controller
         }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function eksporXlsx(Request $request, ExcelService $excel): BinaryFileResponse
+    {
+        $prodiId = $request->filled('prodi') ? $request->integer('prodi') : null;
+        $status = $request->filled('status') ? $request->query('status') : null;
+
+        $daftar = Mahasiswa::query()
+            ->cari($request->query('q'), ['nim', 'nama', 'email'])
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($prodiId, fn ($query) => $query->where('prodi_id', $prodiId))
+            ->with('prodi')
+            ->orderBy('nim')
+            ->get();
+
+        $baris = $daftar->map(fn (Mahasiswa $mhs) => [
+            $mhs->nim,
+            $mhs->nama,
+            $mhs->prodi?->nama_lengkap ?? '-',
+            (int) $mhs->angkatan,
+            $mhs->jenis_kelamin,
+            $mhs->tanggal_lahir?->format('Y-m-d'),
+            $mhs->no_hp,
+            $mhs->email,
+            $mhs->label_status,
+            ($mhs->tanggal_masuk ?? $mhs->created_at)?->format('Y-m-d'),
+        ])->all();
+
+        return $excel->ekspor(
+            'daftar-mahasiswa-'.($prodiId ? 'prodi-'.$prodiId.'-' : '').now()->format('Ymd').'.xlsx',
+            'Mahasiswa',
+            ['NIM', 'Nama', 'Program Studi', 'Angkatan', 'Jenis Kelamin', 'Tanggal Lahir', 'No HP', 'Email', 'Status', 'Tanggal Masuk'],
+            $baris,
+            [0 => 16, 1 => 30, 2 => 30, 3 => 10, 4 => 14, 5 => 14, 6 => 18, 7 => 30, 8 => 12, 9 => 14],
+            [3 => '0'],
+        );
+    }
+
     public function create(): View
     {
         return view('master.mahasiswa.form', [
@@ -80,9 +119,10 @@ class MahasiswaController extends Controller
         ]);
     }
 
-    public function store(MahasiswaRequest $request): RedirectResponse
+    public function store(MahasiswaRequest $request, AnggotaPerpustakaanService $anggota): RedirectResponse
     {
-        Mahasiswa::create($request->validated());
+        $mahasiswa = Mahasiswa::create($request->validated());
+        $anggota->pastikanUntukMahasiswa($mahasiswa);
 
         return redirect()
             ->route('mahasiswa.index')
@@ -102,9 +142,10 @@ class MahasiswaController extends Controller
         ]);
     }
 
-    public function update(MahasiswaRequest $request, Mahasiswa $mahasiswa): RedirectResponse
+    public function update(MahasiswaRequest $request, Mahasiswa $mahasiswa, AnggotaPerpustakaanService $anggota): RedirectResponse
     {
         $mahasiswa->update($request->validated());
+        $anggota->pastikanUntukMahasiswa($mahasiswa->fresh());
 
         return redirect()
             ->route('mahasiswa.index')

@@ -47,6 +47,7 @@
 
             <div class="flex flex-wrap gap-2">
                 <a href="{{ route('sdm.presensi.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
+                <a href="{{ route('sdm.presensi.xlsx', request()->query()) }}" class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100">Ekspor XLSX</a>
                 @if ($admin)
                     <a href="{{ route('sdm.presensi.harian') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Isi Presensi Harian</a>
                 @endif

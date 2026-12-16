@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PengaturanSistemRequest;
 use App\Models\PengaturanSistem;
 use App\Models\TahunAkademik;
+use App\Services\GoogleDriveService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -29,7 +31,14 @@ class PengaturanSistemController extends Controller
         $pengaturan = PengaturanSistem::aktif();
         $this->authorize('update', $pengaturan);
 
-        $data = $request->safe()->except(['logo', 'hapus_logo']);
+        $data = $request->safe()->except(['logo', 'hapus_logo', 'hapus_google_drive']);
+
+        if ($request->boolean('hapus_google_drive')) {
+            $data['google_drive_kredensial'] = null;
+            $data['google_drive_shared_drive_id'] = null;
+        } elseif (trim((string) ($data['google_drive_kredensial'] ?? '')) === '') {
+            unset($data['google_drive_kredensial']);
+        }
 
         foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari'] as $kolom) {
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
@@ -57,5 +66,31 @@ class PengaturanSistemController extends Controller
         }
 
         return redirect()->route('pengaturan-sistem.edit')->with('sukses', 'Pengaturan sistem disimpan.');
+    }
+
+    public function tesGoogleDrive(GoogleDriveService $drive): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', PengaturanSistem::aktif());
+
+        $hasil = $drive->tesKoneksi();
+
+        if (request()->expectsJson()) {
+            return response()->json($hasil, $hasil['ok'] ? 200 : 422);
+        }
+
+        return back()->with($hasil['ok'] ? 'sukses' : 'gagal', $hasil['pesan']);
+    }
+
+    public function sinkronGoogleDrive(GoogleDriveService $drive): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', PengaturanSistem::aktif());
+
+        $hasil = $drive->unggahDokumenLama();
+
+        if (request()->expectsJson()) {
+            return response()->json($hasil);
+        }
+
+        return back()->with($hasil['berhasil'] > 0 || $hasil['gagal'] === 0 ? 'sukses' : 'gagal', $hasil['pesan']);
     }
 }

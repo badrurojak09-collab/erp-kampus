@@ -6,6 +6,7 @@ use App\Models\Dosen;
 use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
 use App\Models\Prodi;
+use App\Services\AnggotaPerpustakaanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -189,7 +190,7 @@ class ImporDataController extends Controller
             return 'NIM '.$data['nim'].' sudah terdaftar.';
         }
 
-        Mahasiswa::create([
+        $mahasiswa = Mahasiswa::create([
             'nim' => $data['nim'],
             'nama' => $data['nama'],
             'prodi_id' => $prodiId,
@@ -201,6 +202,8 @@ class ImporDataController extends Controller
             'email' => $data['email'] !== '' ? $data['email'] : null,
             'status' => $data['status'] !== '' ? $data['status'] : 'aktif',
         ]);
+
+        app(AnggotaPerpustakaanService::class)->pastikanUntukMahasiswa($mahasiswa);
 
         return null;
     }

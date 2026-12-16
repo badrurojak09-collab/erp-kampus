@@ -97,7 +97,8 @@
         $menuPenunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
         $menuPenunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
         $menuPenunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
-        $menuPenunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy']];
+        $menuPenunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy', 'surat.pengajuan.*', 'surat.cetak', 'surat.pdf']];
+        $menuPenunjang[] = ['label' => 'Pengajuan Surat', 'rute' => 'surat.pengajuan.index', 'aktif' => ['surat.pengajuan.*']];
         $menuPenunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
         $menuPenunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
         $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
@@ -110,7 +111,8 @@
     } elseif ($pengguna->hasRole('admin_umum')) {
         $menuPenunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
         $menuPenunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
-        $menuPenunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy']];
+        $menuPenunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy', 'surat.pengajuan.*', 'surat.cetak', 'surat.pdf']];
+        $menuPenunjang[] = ['label' => 'Pengajuan Surat', 'rute' => 'surat.pengajuan.index', 'aktif' => ['surat.pengajuan.*']];
         $menuPenunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
         $menuPenunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
         $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
@@ -119,6 +121,10 @@
 
         if ($pengguna->isMahasiswa() || $pengguna->isDosen()) {
             $menuPenunjang[] = ['label' => 'Pinjaman Saya', 'rute' => 'perpustakaan.pinjaman-saya.index', 'aktif' => ['perpustakaan.pinjaman-saya.*']];
+        }
+
+        if ($pengguna->isMahasiswa()) {
+            $menuPenunjang[] = ['label' => 'Surat Keterangan', 'rute' => 'surat-saya.index', 'aktif' => ['surat-saya.*']];
         }
 
         $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];

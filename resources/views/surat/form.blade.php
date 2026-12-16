@@ -39,7 +39,7 @@
                             <option value="{{ $nilai }}" @selected(old('kode_surat', $surat->kode_surat) === $nilai)>{{ $nilai }} - {{ $label }}</option>
                         @endforeach
                     </select>
-                    <p class="mt-1 text-xs text-slate-500">Wajib untuk surat keluar. Nomor dibuat otomatis berurutan per kode per tahun.</p>
+                    <p class="mt-1 text-xs text-slate-500">Wajib untuk surat keluar. Nomor dibuat otomatis berurutan per kode per tahun. Nomor surat yang sudah terbit terkunci final.</p>
                 </div>
                 <div>
                     <label for="nomor_surat" class="mb-1 block text-sm font-medium text-slate-700">Nomor Surat Masuk</label>
@@ -92,9 +92,20 @@
                 <input id="file_scan" name="file_scan" type="file" accept=".pdf,.jpg,.jpeg,.png" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 <p class="mt-1 text-xs text-slate-500">Format PDF, JPG, atau PNG. Maksimal 4 MB.</p>
                 @if ($surat->exists && $surat->file_scan)
-                    <p class="mt-1 text-xs text-slate-600">Berkas saat ini: <a href="{{ asset('uploads/'.$surat->file_scan) }}" target="_blank" class="text-indigo-700 hover:underline">lihat scan</a></p>
+                    <p class="mt-1 text-xs text-slate-600">Berkas saat ini: <a href="{{ $surat->file_scan_drive_url ?: asset('uploads/'.$surat->file_scan) }}" target="_blank" class="text-indigo-700 hover:underline">lihat scan</a> ({{ $surat->file_scan_penyimpanan === 'drive' ? 'Google Drive' : 'Lokal' }})</p>
                 @endif
             </div>
+
+            @if ($surat->exists && $surat->sudahTerbit())
+                <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                    <p class="font-semibold">Surat sudah terbit. Nomor surat terkunci final dan tidak dapat diubah.</p>
+                    <p class="mt-1">Perubahan isi akan disimpan sebagai revisi baru dengan riwayat siapa, kapan, dan apa yang berubah.</p>
+                    <div class="mt-2">
+                        <label for="catatan_revisi" class="mb-1 block font-medium">Catatan revisi (opsional)</label>
+                        <textarea id="catatan_revisi" name="catatan_revisi" rows="2" maxlength="1000" class="w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-xs">{{ old('catatan_revisi') }}</textarea>
+                    </div>
+                </div>
+            @endif
 
             <div class="flex gap-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Simpan</button>

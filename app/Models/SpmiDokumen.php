@@ -31,6 +31,10 @@ class SpmiDokumen extends Model
         'tahun',
         'status',
         'keterangan',
+        'file',
+        'penyimpanan',
+        'drive_file_id',
+        'drive_url',
     ];
 
     protected function casts(): array
@@ -58,5 +62,14 @@ class SpmiDokumen extends Model
     public function getLabelStatusAttribute(): string
     {
         return self::STATUS[$this->status] ?? $this->status;
+    }
+
+    public function getUrlFileAttribute(): ?string
+    {
+        if ($this->drive_url) {
+            return $this->drive_url;
+        }
+
+        return $this->file ? asset('uploads/'.$this->file) : null;
     }
 }

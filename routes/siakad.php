@@ -100,15 +100,19 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
     Route::middleware('role:mahasiswa')->group(function () {
         Route::get('khs', [KhsController::class, 'index'])->name('khs.index');
         Route::get('khs/cetak', [KhsController::class, 'cetak'])->name('khs.cetak');
+        Route::get('khs/pdf', [KhsController::class, 'pdf'])->name('khs.pdf');
         Route::get('transkrip', [TranskripController::class, 'index'])->name('transkrip.index');
         Route::get('transkrip/cetak', [TranskripController::class, 'cetak'])->name('transkrip.cetak');
+        Route::get('transkrip/pdf', [TranskripController::class, 'pdf'])->name('transkrip.pdf');
     });
 
     Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {
         Route::get('mahasiswa/{mahasiswa}/khs', [KhsController::class, 'untukMahasiswa'])->name('khs.mahasiswa');
         Route::get('mahasiswa/{mahasiswa}/khs/cetak', [KhsController::class, 'cetakMahasiswa'])->name('khs.mahasiswa.cetak');
+        Route::get('mahasiswa/{mahasiswa}/khs/pdf', [KhsController::class, 'pdfMahasiswa'])->name('khs.mahasiswa.pdf');
         Route::get('mahasiswa/{mahasiswa}/transkrip', [TranskripController::class, 'untukMahasiswa'])->name('transkrip.mahasiswa');
         Route::get('mahasiswa/{mahasiswa}/transkrip/cetak', [TranskripController::class, 'cetakMahasiswa'])->name('transkrip.mahasiswa.cetak');
+        Route::get('mahasiswa/{mahasiswa}/transkrip/pdf', [TranskripController::class, 'pdfMahasiswa'])->name('transkrip.mahasiswa.pdf');
     });
 
     /*

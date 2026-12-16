@@ -40,11 +40,35 @@
                 <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Tampilkan</button>
             </form>
 
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('surat.pengajuan.index') }}" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Pengajuan Mahasiswa ({{ $pengajuanMenunggu->count() }})</a>
+                <form method="POST" action="{{ route('surat.sinkron-drive') }}" onsubmit="return confirm('Unggah scan surat lama yang belum ada di Google Drive?');">
+                    @csrf
+                    <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkron Google Drive</button>
+                </form>
                 <a href="{{ route('surat.template.form') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Template Surat</a>
                 <a href="{{ route('surat.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Surat</a>
             </div>
         </div>
+
+        @if ($pengajuanMenunggu->isNotEmpty())
+            <div class="overflow-hidden rounded-2xl border border-amber-200 bg-amber-50 shadow-sm">
+                <div class="border-b border-amber-200 px-5 py-3">
+                    <h2 class="text-sm font-semibold text-amber-900">Pengajuan Surat Mahasiswa Menunggu Verifikasi</h2>
+                </div>
+                <div class="divide-y divide-amber-100">
+                    @foreach ($pengajuanMenunggu as $pengajuan)
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-sm">
+                            <div class="min-w-0">
+                                <p class="font-medium text-slate-900">{{ $pengajuan->mahasiswa?->nama ?? '-' }} &middot; {{ $pengajuan->label_jenis_surat }}</p>
+                                <p class="text-xs text-slate-600">{{ $pengajuan->perihal }} &middot; {{ $pengajuan->created_at?->format('d/m/Y H:i') }}</p>
+                            </div>
+                            <a href="{{ route('surat.show', $pengajuan) }}" class="rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-100">Tinjau</a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="overflow-x-auto">
@@ -58,19 +82,26 @@
                             <th class="px-5 py-3">Perihal</th>
                             <th class="px-5 py-3">Sifat</th>
                             <th class="px-5 py-3">Status</th>
+                            <th class="px-5 py-3">Penyimpanan</th>
                             <th class="px-5 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($surat as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono text-xs text-slate-700">{{ $item->nomor_surat }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->label_jenis }}</td>
+                                <td class="px-5 py-3 font-mono text-xs text-slate-700">{{ $item->nomor_surat ?? '(draf pengajuan)' }}</td>
+                                <td class="px-5 py-3 text-slate-600">
+                                    {{ $item->label_jenis }}
+                                    @if ($item->sumber === 'mahasiswa')
+                                        <span class="mt-0.5 block text-xs text-indigo-600">{{ $item->label_pengajuan_status }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->tanggal?->format('d/m/Y') }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->jenis === 'masuk' ? ($item->pengirim ?? '-') : ($item->tujuan ?? '-') }}</td>
                                 <td class="px-5 py-3 text-slate-700">{{ $item->perihal }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->label_sifat }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->label_status }}</td>
+                                <td class="px-5 py-3 text-xs text-slate-600">{{ $item->penyimpanan === 'drive' ? 'Google Drive' : ($item->penyimpanan === 'lokal' ? 'Lokal' : '-') }}</td>
                                 <td class="px-5 py-3">
                                     <div class="flex justify-end gap-2">
                                         <a href="{{ route('surat.show', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Detail</a>
@@ -79,7 +110,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="8" class="px-5 py-10 text-center text-slate-500">Belum ada surat pada filter ini.</td></tr>
+                            <tr><td colspan="9" class="px-5 py-10 text-center text-slate-500">Belum ada surat pada filter ini.</td></tr>
                         @endforelse
                     </tbody>
                 </table>

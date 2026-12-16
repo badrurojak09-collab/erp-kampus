@@ -43,8 +43,14 @@
                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor Pembayaran CSV</a>
                 <a href="{{ route('keuangan.laporan.tunggakan-csv', $filter) }}"
                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor Tunggakan CSV</a>
+                <a href="{{ route('keuangan.laporan.xlsx', $filter) }}"
+                   class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100">Ekspor Pembayaran XLSX</a>
+                <a href="{{ route('keuangan.laporan.tunggakan-xlsx', $filter) }}"
+                   class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100">Ekspor Tunggakan XLSX</a>
                 <a href="{{ route('keuangan.laporan.cetak', $filter) }}" target="_blank" rel="noopener"
                    class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak / PDF</a>
+                <a href="{{ route('keuangan.laporan.pdf', $filter) }}"
+                   class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Unduh PDF</a>
             </form>
         </div>
 

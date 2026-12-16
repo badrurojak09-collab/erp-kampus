@@ -55,9 +55,13 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
         Route::get('tunggakan', [TunggakanController::class, 'index'])->name('keuangan.tunggakan.index');
         Route::get('laporan', [LaporanController::class, 'index'])->name('keuangan.laporan.index');
         Route::get('laporan/cetak', [LaporanController::class, 'cetak'])->name('keuangan.laporan.cetak');
+        Route::get('laporan/pdf', [LaporanController::class, 'pdf'])->name('keuangan.laporan.pdf');
         Route::get('laporan/csv', [LaporanController::class, 'eksporCsv'])->name('keuangan.laporan.csv');
         Route::get('laporan/pembayaran-csv', [LaporanController::class, 'eksporPembayaranCsv'])->name('keuangan.laporan.pembayaran-csv');
         Route::get('laporan/tunggakan-csv', [LaporanController::class, 'eksporTunggakanCsv'])->name('keuangan.laporan.tunggakan-csv');
+        Route::get('laporan/xlsx', [LaporanController::class, 'eksporXlsx'])->name('keuangan.laporan.xlsx');
+        Route::get('laporan/pembayaran-xlsx', [LaporanController::class, 'eksporXlsx'])->name('keuangan.laporan.pembayaran-xlsx');
+        Route::get('laporan/tunggakan-xlsx', [LaporanController::class, 'eksporTunggakanXlsx'])->name('keuangan.laporan.tunggakan-xlsx');
     });
 
     Route::middleware('role:super_admin|admin_keuangan')->group(function () {
@@ -79,6 +83,7 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
         ->whereNumber('tagihan')->name('keuangan.tagihan.show');
     Route::get('kuitansi/{kuitansi}', [KuitansiController::class, 'show'])->name('keuangan.kuitansi.show');
     Route::get('kuitansi/{kuitansi}/cetak', [KuitansiController::class, 'cetak'])->name('keuangan.kuitansi.cetak');
+    Route::get('kuitansi/{kuitansi}/pdf', [KuitansiController::class, 'pdf'])->name('keuangan.kuitansi.pdf');
 
     /*
     |--------------------------------------------------------------------------

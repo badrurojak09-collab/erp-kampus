@@ -102,9 +102,59 @@
                 </div>
             </div>
 
+            <div class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Google Drive</h2>
+                <p class="mb-3 text-xs text-slate-500">
+                    Penyimpanan dokumen ke Google Drive milik pemilik. Kunci service account disimpan terenkripsi di database dan tidak pernah ditampilkan penuh.
+                </p>
+
+                <div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                    <p><span class="font-medium text-slate-800">Status:</span> {{ $pengaturan->googleDriveTerisi() ? 'Terkonfigurasi' : 'Belum dikonfigurasi' }}</p>
+                    @if ($pengaturan->googleDriveTerisi())
+                        <p class="mt-1"><span class="font-medium text-slate-800">Service account:</span> {{ $pengaturan->googleDriveEmail() ?? '-' }}</p>
+                    @endif
+                    <p class="mt-1"><span class="font-medium text-slate-800">Shared drive default:</span> <code>{{ config('google_drive.shared_drive_id') }}</code> (Erp Drive)</p>
+                    <p class="mt-1"><span class="font-medium text-slate-800">Service account default:</span> <code>{{ config('google_drive.service_account_email') }}</code></p>
+                    <p class="mt-1"><span class="font-medium text-slate-800">Scope:</span> <code>{{ config('google_drive.scope') }}</code></p>
+                </div>
+
+                <div class="grid gap-4">
+                    <div>
+                        <label for="google_drive_kredensial" class="mb-1 block text-sm font-medium text-slate-700">Kunci Service Account JSON</label>
+                        <textarea id="google_drive_kredensial" name="google_drive_kredensial" rows="4" spellcheck="false"
+                                  placeholder="{{ $pengaturan->googleDriveTerisi() ? 'Sudah tersimpan. Tempel JSON baru untuk mengganti kunci.' : 'Tempel isi JSON service account di sini' }}"
+                                  class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs">{{ old('google_drive_kredensial') }}</textarea>
+                        <p class="mt-1 text-xs text-slate-500">Kosongkan saat menyimpan agar kunci lama tetap dipakai. Kunci disimpan terenkripsi di database, di luar git.</p>
+                    </div>
+                    <div>
+                        <label for="google_drive_shared_drive_id" class="mb-1 block text-sm font-medium text-slate-700">ID Shared Drive</label>
+                        <input id="google_drive_shared_drive_id" name="google_drive_shared_drive_id" type="text" maxlength="100"
+                               value="{{ old('google_drive_shared_drive_id', $pengaturan->googleDriveSharedDriveId()) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm">
+                    </div>
+                    @if ($pengaturan->googleDriveTerisi())
+                        <label class="flex items-center gap-2 text-sm text-slate-600">
+                            <input type="checkbox" name="hapus_google_drive" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600">
+                            Hapus konfigurasi Google Drive
+                        </label>
+                    @endif
+                </div>
+            </div>
+
             <div class="flex justify-end pt-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
             </div>
         </form>
+
+        <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+            <form method="POST" action="{{ route('pengaturan-sistem.google-drive.tes') }}">
+                @csrf
+                <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Tes Koneksi Google Drive</button>
+            </form>
+            <form method="POST" action="{{ route('pengaturan-sistem.google-drive.sinkron') }}" onsubmit="return confirm('Unggah dokumen lama yang belum ada di Google Drive?');">
+                @csrf
+                <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkronkan Dokumen ke Google Drive</button>
+            </form>
+        </div>
     </div>
 @endsection

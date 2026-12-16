@@ -42,6 +42,10 @@
                    class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
                     Ekspor CSV
                 </a>
+                <a href="{{ route('mahasiswa.xlsx', request()->query()) }}"
+                   class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100">
+                    Ekspor XLSX
+                </a>
                 @if (auth()->user()->bisaMengubahMasterData())
                     <a href="{{ route('mahasiswa.create') }}"
                        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">

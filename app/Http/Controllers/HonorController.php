@@ -6,10 +6,14 @@ use App\Http\Requests\TarifHonorRequest;
 use App\Models\Prodi;
 use App\Models\TahunAkademik;
 use App\Models\TarifHonor;
+use App\Services\ExcelService;
 use App\Services\HonorService;
+use App\Services\PdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HonorController extends Controller
@@ -113,11 +117,80 @@ class HonorController extends Controller
         }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
+    public function eksporXlsx(Request $request, HonorService $service, ExcelService $excel): BinaryFileResponse
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        $data = $this->data($request, $service);
+        $suffix = $data['prodiId'] ? '-prodi-'.$data['prodiId'] : '';
+        $tahunLabel = str_replace('/', '-', (string) ($data['tahunAkademik']?->tahun ?? 'semua'));
+
+        $baris = $data['rekap']->map(fn (array $item) => [
+            $item['dosen']->nidn,
+            $item['dosen']->nama,
+            $item['dosen']->prodi?->nama ?? '-',
+            (int) $item['jumlah_kelas'],
+            (int) $item['total_sks'],
+            (float) $item['jam_minggu'],
+            (float) $item['jam_semester'],
+            (float) $item['honor_semester'],
+            (float) $item['honor_bulanan'],
+        ])->all();
+
+        return $excel->ekspor(
+            'honor-'.$tahunLabel.$suffix.'.xlsx',
+            'Honor',
+            ['NIDN', 'Nama', 'Prodi', 'Jumlah Kelas', 'SKS', 'Jam/Minggu', 'Jam/Semester', 'Honor/Semester', 'Honor/Bulan'],
+            $baris,
+            [0 => 16, 1 => 30, 2 => 28, 3 => 14, 4 => 8, 5 => 14, 6 => 16, 7 => 18, 8 => 18],
+            [3 => '0', 4 => '0', 5 => '#,##0.00', 6 => '#,##0.00', 7 => '#,##0.00', 8 => '#,##0.00'],
+        );
+    }
+
+    public function eksporXlsxPerProdi(Request $request, HonorService $service, ExcelService $excel): BinaryFileResponse
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        $data = $this->data($request, $service);
+        $rekapProdi = $data['tahunAkademik']
+            ? $service->rekapPerProdi($data['tahunAkademik'], $data['prodiId'], $data['dosenId'])
+            : collect();
+        $suffix = $data['prodiId'] ? '-prodi-'.$data['prodiId'] : '';
+        $tahunLabel = str_replace('/', '-', (string) ($data['tahunAkademik']?->tahun ?? 'semua'));
+
+        $baris = $rekapProdi->map(fn (array $item) => [
+            $item['nama_prodi'],
+            (int) $item['jumlah_dosen'],
+            (int) $item['jumlah_kelas'],
+            (int) $item['total_sks'],
+            (float) $item['jam_minggu'],
+            (float) $item['jam_semester'],
+            (float) $item['honor_semester'],
+            (float) $item['honor_bulanan'],
+        ])->all();
+
+        return $excel->ekspor(
+            'honor-per-prodi-'.$tahunLabel.$suffix.'.xlsx',
+            'Honor per Prodi',
+            ['Prodi', 'Jumlah Dosen', 'Jumlah Kelas', 'SKS', 'Jam/Minggu', 'Jam/Semester', 'Honor/Semester', 'Honor/Bulan'],
+            $baris,
+            [0 => 30, 1 => 14, 2 => 14, 3 => 8, 4 => 14, 5 => 16, 6 => 18, 7 => 18],
+            [1 => '0', 2 => '0', 3 => '0', 4 => '#,##0.00', 5 => '#,##0.00', 6 => '#,##0.00', 7 => '#,##0.00'],
+        );
+    }
+
     public function cetak(Request $request, HonorService $service): View
     {
         $this->authorize('viewAny', TarifHonor::class);
 
         return view('sdm.honor.cetak', $this->data($request, $service));
+    }
+
+    public function pdf(Request $request, HonorService $service, PdfService $pdf): Response
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        return $pdf->render('sdm.honor.cetak', $this->data($request, $service), 'laporan-honor.pdf');
     }
 
     public function tarif(Request $request): View

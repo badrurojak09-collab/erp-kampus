@@ -11,8 +11,13 @@ use App\Http\Controllers\PengaturanPerpustakaanController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\PengumumanKelolaController;
 use App\Http\Controllers\SuratController;
+use App\Http\Controllers\SuratMahasiswaController;
 use App\Http\Controllers\SuratTemplateController;
+use App\Http\Controllers\SuratVerifikasiController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('verifikasi-surat/{token}', [SuratVerifikasiController::class, 'show'])->name('surat.verifikasi');
+Route::get('surat/verifikasi/{token}', [SuratVerifikasiController::class, 'show'])->name('surat.verifikasi.alias');
 
 Route::middleware('auth')->prefix('perpustakaan')->group(function () {
     /*
@@ -42,6 +47,7 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
         Route::get('anggota', [AnggotaPerpustakaanController::class, 'index'])->name('perpustakaan.anggota.index');
         Route::get('anggota/create', [AnggotaPerpustakaanController::class, 'create'])->name('perpustakaan.anggota.create');
         Route::post('anggota', [AnggotaPerpustakaanController::class, 'store'])->name('perpustakaan.anggota.store');
+        Route::post('anggota/sinkron', [AnggotaPerpustakaanController::class, 'sinkron'])->name('perpustakaan.anggota.sinkron');
         Route::delete('anggota/{anggota}', [AnggotaPerpustakaanController::class, 'destroy'])->name('perpustakaan.anggota.destroy');
 
         Route::get('peminjaman', [PeminjamanController::class, 'index'])->name('perpustakaan.peminjaman.index');
@@ -75,10 +81,26 @@ Route::middleware(['auth', 'role:super_admin|admin_umum'])->prefix('surat')->gro
     Route::get('/', [SuratController::class, 'index'])->name('surat.index');
     Route::get('create', [SuratController::class, 'create'])->name('surat.create');
     Route::post('/', [SuratController::class, 'store'])->name('surat.store');
+    Route::get('pengajuan', [SuratController::class, 'pengajuan'])->name('surat.pengajuan.index');
+    Route::post('sinkron-drive', [SuratController::class, 'sinkronDrive'])->name('surat.sinkron-drive');
     Route::get('{surat}', [SuratController::class, 'show'])->whereNumber('surat')->name('surat.show');
     Route::get('{surat}/edit', [SuratController::class, 'edit'])->whereNumber('surat')->name('surat.edit');
     Route::put('{surat}', [SuratController::class, 'update'])->whereNumber('surat')->name('surat.update');
     Route::delete('{surat}', [SuratController::class, 'destroy'])->whereNumber('surat')->name('surat.destroy');
+    Route::post('{surat}/setujui', [SuratController::class, 'setujui'])->whereNumber('surat')->name('surat.pengajuan.setujui');
+    Route::post('{surat}/tolak', [SuratController::class, 'tolak'])->whereNumber('surat')->name('surat.pengajuan.tolak');
+    Route::get('{surat}/cetak', [SuratController::class, 'cetak'])->whereNumber('surat')->name('surat.cetak');
+    Route::get('{surat}/pdf', [SuratController::class, 'pdf'])->whereNumber('surat')->name('surat.pdf');
+});
+
+Route::middleware(['auth', 'role:mahasiswa'])->prefix('surat-saya')->name('surat-saya.')->group(function () {
+    Route::get('/', [SuratMahasiswaController::class, 'index'])->name('index');
+    Route::get('create', [SuratMahasiswaController::class, 'create'])->name('create');
+    Route::post('/', [SuratMahasiswaController::class, 'store'])->name('store');
+    Route::get('{surat}', [SuratMahasiswaController::class, 'show'])->whereNumber('surat')->name('show');
+    Route::post('{surat}/batal', [SuratMahasiswaController::class, 'batal'])->whereNumber('surat')->name('batal');
+    Route::get('{surat}/cetak', [SuratMahasiswaController::class, 'cetak'])->whereNumber('surat')->name('cetak');
+    Route::get('{surat}/pdf', [SuratMahasiswaController::class, 'pdf'])->whereNumber('surat')->name('pdf');
 });
 
 Route::middleware('auth')->prefix('pengumuman')->group(function () {

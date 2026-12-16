@@ -7,12 +7,14 @@ use App\Models\Pegawai;
 use App\Models\PresensiPegawai;
 use App\Models\TahunAkademik;
 use App\Models\UnitKerja;
+use App\Services\ExcelService;
 use App\Services\KalenderAkademikService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PresensiController extends Controller
@@ -52,6 +54,35 @@ class PresensiController extends Controller
 
             fclose($keluaran);
         }, 'rekap-presensi-'.$data['bulan'].'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function eksporXlsx(Request $request, ExcelService $excel): BinaryFileResponse
+    {
+        $this->authorize('viewAny', PresensiPegawai::class);
+
+        $data = $this->dataRekap($request);
+
+        $baris = $data['rekap']->map(fn (array $item) => [
+            $item['pegawai']->nip,
+            $item['pegawai']->nama,
+            $item['pegawai']->unitKerja?->nama ?? '-',
+            $data['bulan'],
+            (int) $item['hadir'],
+            (int) $item['telat'],
+            (int) $item['izin'],
+            (int) $item['dinas_luar'],
+            (int) $item['alfa'],
+            (int) $item['hari_tercatat'],
+        ])->all();
+
+        return $excel->ekspor(
+            'rekap-presensi-'.$data['bulan'].'.xlsx',
+            'Presensi',
+            ['NIP', 'Nama', 'Unit Kerja', 'Periode', 'Hadir', 'Telat', 'Izin/Sakit/Cuti', 'Dinas Luar', 'Alfa', 'Hari Tercatat'],
+            $baris,
+            [0 => 20, 1 => 30, 2 => 24, 3 => 12, 4 => 10, 5 => 10, 6 => 18, 7 => 12, 8 => 10, 9 => 14],
+            [4 => '0', 5 => '0', 6 => '0', 7 => '0', 8 => '0', 9 => '0'],
+        );
     }
 
     public function harian(Request $request): View

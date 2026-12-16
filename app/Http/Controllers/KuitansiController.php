@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Kuitansi;
+use App\Services\PdfService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class KuitansiController extends Controller
 {
@@ -47,5 +49,14 @@ class KuitansiController extends Controller
         $kuitansi->load(['pembayaran.tagihan.mahasiswa.prodi', 'pembayaran.tagihan.jenisTagihan', 'pembayaran.verifikator']);
 
         return view('keuangan.kuitansi.cetak', compact('kuitansi'));
+    }
+
+    public function pdf(Kuitansi $kuitansi, PdfService $pdf): Response
+    {
+        $this->authorize('view', $kuitansi);
+
+        $kuitansi->load(['pembayaran.tagihan.mahasiswa.prodi', 'pembayaran.tagihan.jenisTagihan', 'pembayaran.verifikator']);
+
+        return $pdf->render('keuangan.kuitansi.cetak', compact('kuitansi'), 'kuitansi-'.str_replace('/', '-', (string) $kuitansi->nomor).'.pdf');
     }
 }

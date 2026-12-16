@@ -45,6 +45,7 @@
             <div class="flex flex-wrap gap-2">
                 @if (auth()->user()->isAdminSdm() || auth()->user()->isOperatorProdi())
                     <a href="{{ route('sdm.pegawai.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
+                    <a href="{{ route('sdm.pegawai.xlsx', request()->query()) }}" class="rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100">Ekspor XLSX</a>
                 @endif
                 @if (auth()->user()->isAdminSdm())
                     <form method="POST" action="{{ route('sdm.dosen.sinkron-akun') }}" onsubmit="return confirm('Buat akun untuk semua dosen aktif yang belum punya akun?');">

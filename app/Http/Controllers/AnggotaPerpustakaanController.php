@@ -7,6 +7,7 @@ use App\Models\AnggotaPerpustakaan;
 use App\Models\Dosen;
 use App\Models\Mahasiswa;
 use App\Models\Pegawai;
+use App\Services\AnggotaPerpustakaanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -51,6 +52,16 @@ class AnggotaPerpustakaanController extends Controller
         AnggotaPerpustakaan::create($data);
 
         return redirect()->route('perpustakaan.anggota.index')->with('sukses', 'Anggota perpustakaan berhasil ditambahkan.');
+    }
+
+    public function sinkron(AnggotaPerpustakaanService $service): RedirectResponse
+    {
+        $this->authorize('create', AnggotaPerpustakaan::class);
+
+        $hasil = $service->sinkronMahasiswaAktif();
+
+        return redirect()->route('perpustakaan.anggota.index')
+            ->with('sukses', 'Sinkron anggota selesai: '.$hasil['berhasil'].' mahasiswa aktif ditambahkan dari '.$hasil['total'].' mahasiswa aktif.');
     }
 
     public function destroy(AnggotaPerpustakaan $anggota): RedirectResponse

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Mahasiswa;
+use App\Services\PdfService;
 use App\Services\PenilaianService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class TranskripController extends Controller
 {
@@ -25,6 +27,14 @@ class TranskripController extends Controller
         return view('siakad.transkrip.cetak', $this->data($mahasiswa, $penilaian));
     }
 
+    public function pdf(Request $request, PenilaianService $penilaian, PdfService $pdf): Response
+    {
+        $mahasiswa = $request->user()->mahasiswa;
+        abort_if($mahasiswa === null, 403, 'Akun Anda belum terhubung ke data mahasiswa.');
+
+        return $pdf->render('siakad.transkrip.cetak', $this->data($mahasiswa, $penilaian), 'transkrip-'.$mahasiswa->nim.'.pdf');
+    }
+
     public function untukMahasiswa(Mahasiswa $mahasiswa, PenilaianService $penilaian): View
     {
         $this->authorize('viewAkademik', $mahasiswa);
@@ -37,6 +47,13 @@ class TranskripController extends Controller
         $this->authorize('viewAkademik', $mahasiswa);
 
         return view('siakad.transkrip.cetak', $this->data($mahasiswa, $penilaian));
+    }
+
+    public function pdfMahasiswa(Mahasiswa $mahasiswa, PenilaianService $penilaian, PdfService $pdf): Response
+    {
+        $this->authorize('viewAkademik', $mahasiswa);
+
+        return $pdf->render('siakad.transkrip.cetak', $this->data($mahasiswa, $penilaian), 'transkrip-'.$mahasiswa->nim.'.pdf');
     }
 
     /**

@@ -93,7 +93,7 @@ class PendaftaranPmbSeeder extends Seeder
         $andi = $daftar[1]->fresh();
         $service->konfirmasiDaftarUlang($andi);
         // Data contoh historis tidak membuat jenis tagihan baru agar seeder keuangan tetap memakai 4 jenis bawaan.
-        $service->daftarUlang($andi, $admin, null, false);
+        $service->daftarUlang($andi, $admin, null, false, false);
 
         // Calon nomor 2: sudah konfirmasi daftar ulang, menunggu verifikasi pembayaran.
         $service->konfirmasiDaftarUlang($daftar[2]->fresh());

@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:super_admin')->group(function () {
         Route::get('/pengaturan-sistem', [PengaturanSistemController::class, 'edit'])->name('pengaturan-sistem.edit');
         Route::put('/pengaturan-sistem', [PengaturanSistemController::class, 'update'])->name('pengaturan-sistem.update');
+        Route::post('/pengaturan-sistem/google-drive/tes', [PengaturanSistemController::class, 'tesGoogleDrive'])->name('pengaturan-sistem.google-drive.tes');
+        Route::post('/pengaturan-sistem/google-drive/sinkron', [PengaturanSistemController::class, 'sinkronGoogleDrive'])->name('pengaturan-sistem.google-drive.sinkron');
 
         Route::get('/konten-website', [KontenWebsiteController::class, 'edit'])->name('konten-website.edit');
         Route::put('/konten-website', [KontenWebsiteController::class, 'update'])->name('konten-website.update');
@@ -57,6 +59,7 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik|operator_prodi'])
         Route::get('tahun-akademik', [TahunAkademikController::class, 'index'])->name('tahun-akademik.index');
         Route::get('mahasiswa', [MahasiswaController::class, 'index'])->name('mahasiswa.index');
         Route::get('mahasiswa/csv', [MahasiswaController::class, 'eksporCsv'])->name('mahasiswa.csv');
+        Route::get('mahasiswa/xlsx', [MahasiswaController::class, 'eksporXlsx'])->name('mahasiswa.xlsx');
         Route::get('dosen', [DosenController::class, 'index'])->name('dosen.index');
         Route::get('mata-kuliah', [MataKuliahController::class, 'index'])->name('mata-kuliah.index');
     });

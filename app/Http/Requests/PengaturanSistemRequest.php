@@ -27,6 +27,23 @@ class PengaturanSistemRequest extends FormRequest
             'cuti_melahirkan_maks_hari' => ['nullable', 'integer', 'min:30', 'max:365'],
             'tahun_akademik_id' => ['nullable', 'integer', 'exists:tahun_akademik,id'],
             'denda_perpustakaan' => ['required', 'numeric', 'min:0', 'max:999999999'],
+            'google_drive_kredensial' => [
+                'nullable',
+                'string',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (trim((string) $value) === '') {
+                        return;
+                    }
+
+                    $data = json_decode((string) $value, true);
+
+                    if (! is_array($data) || empty($data['client_email']) || empty($data['private_key'])) {
+                        $fail('Kunci service account Google Drive harus berupa JSON yang memuat client_email dan private_key.');
+                    }
+                },
+            ],
+            'google_drive_shared_drive_id' => ['nullable', 'string', 'max:100'],
+            'hapus_google_drive' => ['nullable', 'boolean'],
         ];
     }
 
@@ -53,6 +70,8 @@ class PengaturanSistemRequest extends FormRequest
             'cuti_melahirkan_maks_hari' => 'batas hari cuti melahirkan',
             'tahun_akademik_id' => 'tahun akademik aktif',
             'denda_perpustakaan' => 'default tarif denda perpustakaan',
+            'google_drive_kredensial' => 'kunci service account Google Drive',
+            'google_drive_shared_drive_id' => 'ID shared drive Google Drive',
         ];
     }
 }

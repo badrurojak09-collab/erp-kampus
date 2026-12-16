@@ -418,9 +418,9 @@ class PmbService
      * serta tagihan dan pembayaran daftar ulang di modul keuangan.
      * Admin null berarti verifikasi otomatis lewat kode.
      */
-    public function daftarUlang(PendaftaranPmb $pendaftaran, ?User $admin = null, ?string $kodeReferensi = null, bool $catatKeuangan = true): PendaftaranPmb
+    public function daftarUlang(PendaftaranPmb $pendaftaran, ?User $admin = null, ?string $kodeReferensi = null, bool $catatKeuangan = true, bool $buatAnggotaPerpustakaan = true): PendaftaranPmb
     {
-        return DB::transaction(function () use ($pendaftaran, $admin, $kodeReferensi, $catatKeuangan) {
+        return DB::transaction(function () use ($pendaftaran, $admin, $kodeReferensi, $catatKeuangan, $buatAnggotaPerpustakaan) {
             /** @var PendaftaranPmb $pendaftaran */
             $pendaftaran = PendaftaranPmb::query()->lockForUpdate()->findOrFail($pendaftaran->id);
 
@@ -481,6 +481,10 @@ class PmbService
                 'status' => 'aktif',
                 'user_id' => $user->id,
             ]);
+
+            if ($buatAnggotaPerpustakaan) {
+                app(AnggotaPerpustakaanService::class)->pastikanUntukMahasiswa($mahasiswa);
+            }
 
             if ($catatKeuangan) {
                 $this->catatKeuanganDaftarUlang($mahasiswa, $pendaftaran, $pengaturan, $admin, $kodeReferensi);
