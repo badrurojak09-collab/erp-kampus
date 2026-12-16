@@ -3,16 +3,20 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BackupController;
+use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DosenController;
 use App\Http\Controllers\FakultasController;
 use App\Http\Controllers\ImporDataController;
+use App\Http\Controllers\KontenWebsiteController;
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\MataKuliahController;
 use App\Http\Controllers\PengaturanSistemController;
 use App\Http\Controllers\ProdiController;
 use App\Http\Controllers\TahunAkademikController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/', [BerandaController::class, 'index'])->name('beranda');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -22,7 +26,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dasbor', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/ubah-kata-sandi', [PasswordController::class, 'edit'])->name('password.edit');
     Route::put('/ubah-kata-sandi', [PasswordController::class, 'update'])->name('password.update');
@@ -30,6 +34,9 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:super_admin')->group(function () {
         Route::get('/pengaturan-sistem', [PengaturanSistemController::class, 'edit'])->name('pengaturan-sistem.edit');
         Route::put('/pengaturan-sistem', [PengaturanSistemController::class, 'update'])->name('pengaturan-sistem.update');
+
+        Route::get('/konten-website', [KontenWebsiteController::class, 'edit'])->name('konten-website.edit');
+        Route::put('/konten-website', [KontenWebsiteController::class, 'update'])->name('konten-website.update');
 
         Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
         Route::post('/backup', [BackupController::class, 'store'])->name('backup.store');

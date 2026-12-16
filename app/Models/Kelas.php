@@ -130,6 +130,13 @@ class Kelas extends Model
         return $query->whereRaw('1 = 0');
     }
 
+    public function getLabelTargetAttribute(): string
+    {
+        $nama = $this->mataKuliah?->nama ?? 'Kelas';
+
+        return $nama.' - '.$this->kode_kelas;
+    }
+
     public function getJadwalAttribute(): string
     {
         $hari = self::HARI[$this->hari] ?? $this->hari;

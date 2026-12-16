@@ -14,7 +14,7 @@ class PengumumanController extends Controller
 
         $pengumuman = Pengumuman::query()
             ->untukPengguna($request->user())
-            ->with('prodi')
+            ->with(['prodi', 'fakultasTujuan', 'prodiTujuan', 'kelasTujuan.mataKuliah'])
             ->orderByDesc('tanggal_mulai')
             ->orderByDesc('id')
             ->paginate(10);
@@ -26,7 +26,7 @@ class PengumumanController extends Controller
     {
         $this->authorize('view', $pengumuman);
 
-        $pengumuman->load(['prodi', 'pembuat']);
+        $pengumuman->load(['prodi', 'pembuat', 'fakultasTujuan', 'prodiTujuan', 'kelasTujuan.mataKuliah']);
 
         return view('pengumuman.show', compact('pengumuman'));
     }

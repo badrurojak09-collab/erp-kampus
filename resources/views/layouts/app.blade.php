@@ -238,6 +238,10 @@
                    class="block rounded-lg px-3 py-2 {{ request()->routeIs('pengaturan-sistem.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     Pengaturan Sistem
                 </a>
+                <a href="{{ route('konten-website.edit') }}"
+                   class="block rounded-lg px-3 py-2 {{ request()->routeIs('konten-website.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    Konten Website
+                </a>
                 <a href="{{ route('backup.index') }}"
                    class="block rounded-lg px-3 py-2 {{ request()->routeIs('backup.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     Backup Database

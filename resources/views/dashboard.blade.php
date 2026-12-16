@@ -187,6 +187,9 @@
     @if ($widgetPmb)
         <div class="mt-6">
             <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan PMB</h2>
+            <div class="mb-4">
+                @include('pmb.partials.tautan-publik', ['idUnik' => 'dasbor'])
+            </div>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse ($widgetPmb['gelombang'] as $gelombang)
                     <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

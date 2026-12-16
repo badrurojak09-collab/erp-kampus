@@ -31,4 +31,27 @@ return [
     'format_nim' => '{tahun}{kode_prodi}{urut}',
     'denda_perpustakaan' => 1000,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Default Konten Landing Page
+    |--------------------------------------------------------------------------
+    |
+    | Dipakai bila bagian konten website belum diisi oleh admin. Penanda :nama
+    | diganti dengan nama institusi.
+    |
+    */
+
+    'konten' => [
+        'tagline' => 'Membangun generasi unggul dan berdaya saing',
+        'sambutan' => 'Selamat datang di :nama. Kami berkomitmen menyelenggarakan pendidikan yang bermutu, inklusif, dan relevan dengan kebutuhan masyarakat.',
+        'visi' => 'Menjadi perguruan tinggi unggul yang menghasilkan lulusan berkompeten dan berakhlak mulia.',
+        'misi' => "Menyelenggarakan pendidikan yang bermutu dan relevan.\nMengembangkan penelitian dan pengabdian kepada masyarakat.\nMembentuk lulusan yang berkarakter dan siap kerja.",
+        'sejarah' => ':nama hadir untuk melayani kebutuhan pendidikan tinggi masyarakat. Sejak awal, kami terus mengembangkan layanan akademik dan kemahasiswaan yang terbuka bagi seluruh lapisan masyarakat.',
+        'keunggulan' => [
+            'Dosen berpengalaman di bidangnya',
+            'Kurikulum relevan dengan kebutuhan dunia kerja',
+            'Layanan akademik terintegrasi dalam satu sistem',
+        ],
+    ],
+
 ];

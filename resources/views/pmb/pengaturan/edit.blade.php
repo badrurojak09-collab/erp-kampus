@@ -3,6 +3,10 @@
 @section('judul', 'Pengaturan PMB')
 
 @section('konten')
+    <div class="mb-5 max-w-2xl">
+        @include('pmb.partials.tautan-publik', ['idUnik' => 'pengaturan'])
+    </div>
+
     <div class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <form method="POST" action="{{ route('pmb.pengaturan.update') }}" class="space-y-4">
             @csrf

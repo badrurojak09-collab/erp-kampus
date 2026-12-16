@@ -3,6 +3,10 @@
 @section('judul', 'Data Pendaftar PMB')
 
 @section('konten')
+    <div class="mb-5 max-w-2xl">
+        @include('pmb.partials.tautan-publik', ['idUnik' => 'pendaftar'])
+    </div>
+
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <p class="text-sm text-slate-500">Total {{ $pendaftaran->total() }} pendaftar sesuai filter.</p>
         <a href="{{ route('pmb.publik.create') }}" target="_blank" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
