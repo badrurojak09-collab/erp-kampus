@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\DosenRequest;
 use App\Models\Dosen;
 use App\Models\Prodi;
+use App\Services\AkunDosenService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class DosenController extends Controller
         $daftarDosen = Dosen::query()
             ->cari($request->query('q'), ['nidn', 'nama'])
             ->when($request->filled('prodi'), fn ($query) => $query->where('prodi_id', $request->integer('prodi')))
-            ->with('prodi')
+            ->with(['prodi', 'user'])
             ->orderBy('nama')
             ->paginate(10)
             ->withQueryString();
@@ -27,6 +28,7 @@ class DosenController extends Controller
             'daftarProdi' => $this->daftarProdi(),
             'kataKunci' => $request->query('q'),
             'prodiTerpilih' => $request->query('prodi'),
+            'jumlahTanpaAkun' => Dosen::aktif()->whereNull('user_id')->count(),
         ]);
     }
 
@@ -40,7 +42,11 @@ class DosenController extends Controller
 
     public function store(DosenRequest $request): RedirectResponse
     {
-        Dosen::create($request->validated());
+        $dosen = Dosen::create($request->validated());
+
+        if ($dosen->status === 'aktif') {
+            app(AkunDosenService::class)->pastikanAkun($dosen);
+        }
 
         return redirect()
             ->route('dosen.index')
@@ -64,6 +70,10 @@ class DosenController extends Controller
     {
         $dosen->update($request->validated());
 
+        if ($dosen->status === 'aktif') {
+            app(AkunDosenService::class)->pastikanAkun($dosen->fresh());
+        }
+
         return redirect()
             ->route('dosen.index')
             ->with('sukses', 'Data dosen berhasil diperbarui.');
@@ -76,6 +86,19 @@ class DosenController extends Controller
         return redirect()
             ->route('dosen.index')
             ->with('sukses', 'Data dosen berhasil dihapus.');
+    }
+
+    public function sinkronkanAkun(AkunDosenService $service): RedirectResponse
+    {
+        abort_unless(request()->user()?->isAdminSdm() ?? false, 403);
+
+        $hasil = $service->sinkronkanSemua();
+
+        return back()->with(
+            'sukses',
+            'Sinkronisasi akun dosen selesai: '.$hasil['dibuat'].' akun dibuat, '
+                .$hasil['sudah_ada'].' sudah punya akun, '.$hasil['dilewati'].' dilewati (nonaktif/terhapus).',
+        );
     }
 
     /**

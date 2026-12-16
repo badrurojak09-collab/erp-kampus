@@ -27,12 +27,22 @@
                 @endif
             </form>
 
-            @if (auth()->user()->bisaMengubahMasterData())
-                <a href="{{ route('dosen.create') }}"
-                   class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                    Tambah Dosen
-                </a>
-            @endif
+            <div class="flex flex-wrap gap-2">
+                @if (auth()->user()->isAdminSdm() && ($jumlahTanpaAkun ?? 0) > 0)
+                    <form method="POST" action="{{ route('sdm.dosen.sinkron-akun') }}">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">
+                            Sinkronkan Akun Dosen ({{ $jumlahTanpaAkun }})
+                        </button>
+                    </form>
+                @endif
+                @if (auth()->user()->bisaMengubahMasterData())
+                    <a href="{{ route('dosen.create') }}"
+                       class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                        Tambah Dosen
+                    </a>
+                @endif
+            </div>
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

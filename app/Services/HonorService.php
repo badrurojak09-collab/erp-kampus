@@ -26,6 +26,9 @@ class HonorService
     public function rekap(TahunAkademik $tahunAkademik, ?int $prodiId = null, ?int $dosenId = null): Collection
     {
         $tarif = $this->tarifAktif();
+        $kalender = app(KalenderAkademikService::class);
+        $jumlahPertemuan = $kalender->jumlahPertemuan($tahunAkademik);
+        $jumlahBulan = $kalender->jumlahBulan($tahunAkademik);
 
         $daftarDosen = Dosen::query()
             ->when($prodiId !== null, fn ($query) => $query->where('prodi_id', $prodiId))
@@ -38,11 +41,11 @@ class HonorService
             ->orderBy('nama')
             ->get();
 
-        return $daftarDosen->map(function (Dosen $dosen) use ($tarif) {
+        return $daftarDosen->map(function (Dosen $dosen) use ($tarif, $jumlahPertemuan, $jumlahBulan) {
             $kelas = $dosen->kelas;
             $totalSks = (int) $kelas->sum(fn (Kelas $item) => (int) $item->mataKuliah?->sks);
             $jamMinggu = (float) $kelas->sum(fn (Kelas $item) => $this->durasiJam($item->jam_mulai, $item->jam_selesai));
-            $jamSemester = $jamMinggu * (int) config('sdm.pertemuan_per_semester', 16);
+            $jamSemester = $jamMinggu * $jumlahPertemuan;
 
             $honorSemester = 0.0;
 
@@ -52,8 +55,6 @@ class HonorService
                     : $totalSks * (float) $tarif->nominal;
             }
 
-            $bulan = max(1, (int) config('sdm.bulan_per_semester', 6));
-
             return [
                 'dosen' => $dosen,
                 'jumlah_kelas' => $kelas->count(),
@@ -61,9 +62,37 @@ class HonorService
                 'jam_minggu' => round($jamMinggu, 2),
                 'jam_semester' => round($jamSemester, 2),
                 'honor_semester' => round($honorSemester, 2),
-                'honor_bulanan' => round($honorSemester / $bulan, 2),
+                'honor_bulanan' => round($honorSemester / max(1, $jumlahBulan), 2),
             ];
         });
+    }
+
+    /**
+     * Rekap honor dosen dikelompokkan per program studi.
+     *
+     * @return Collection<int, array<string, mixed>>
+     */
+    public function rekapPerProdi(TahunAkademik $tahunAkademik, ?int $prodiId = null, ?int $dosenId = null): Collection
+    {
+        return $this->rekap($tahunAkademik, $prodiId, $dosenId)
+            ->groupBy(fn (array $baris) => $baris['dosen']->prodi_id ?? 0)
+            ->map(function (Collection $grup) {
+                $prodi = $grup->first()['dosen']->prodi;
+
+                return [
+                    'prodi' => $prodi,
+                    'nama_prodi' => $prodi?->nama_lengkap ?? 'Tanpa Program Studi',
+                    'jumlah_dosen' => $grup->count(),
+                    'jumlah_kelas' => (int) $grup->sum('jumlah_kelas'),
+                    'total_sks' => (int) $grup->sum('total_sks'),
+                    'jam_minggu' => round((float) $grup->sum('jam_minggu'), 2),
+                    'jam_semester' => round((float) $grup->sum('jam_semester'), 2),
+                    'honor_semester' => round((float) $grup->sum('honor_semester'), 2),
+                    'honor_bulanan' => round((float) $grup->sum('honor_bulanan'), 2),
+                ];
+            })
+            ->sortBy('nama_prodi')
+            ->values();
     }
 
     /**
@@ -71,23 +100,7 @@ class HonorService
      */
     public function bulanSemester(TahunAkademik $tahunAkademik): array
     {
-        [$tahunAwal, $tahunAkhir] = array_pad(explode('/', $tahunAkademik->tahun), 2, null);
-        $tahunAwal = (int) $tahunAwal;
-        $tahunAkhir = $tahunAkhir !== null ? (int) $tahunAkhir : $tahunAwal + 1;
-
-        $bulan = $tahunAkademik->semester === 'genap'
-            ? [1, 2, 3, 4, 5, 6]
-            : [7, 8, 9, 10, 11, 12];
-
-        return array_map(function (int $angka) use ($tahunAwal, $tahunAkhir) {
-            $tahun = $angka >= 7 ? $tahunAwal : $tahunAkhir;
-
-            return [
-                'bulan' => $angka,
-                'tahun' => $tahun,
-                'label' => $tahun.'-'.str_pad((string) $angka, 2, '0', STR_PAD_LEFT),
-            ];
-        }, $bulan);
+        return app(KalenderAkademikService::class)->daftarBulan($tahunAkademik);
     }
 
     /**
@@ -103,6 +116,21 @@ class HonorService
                 'bulan' => $item['label'],
                 'honor' => $baris['honor_bulanan'],
             ]));
+    }
+
+    /**
+     * Amankan sel teks CSV dari injeksi formula saat dibuka di Excel.
+     */
+    public function amanCsv(mixed $nilai): string
+    {
+        $teks = (string) $nilai;
+        $awal = ltrim($teks);
+
+        if ($awal !== '' && in_array($awal[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$teks;
+        }
+
+        return $teks;
     }
 
     private function durasiJam(?string $mulai, ?string $selesai): float

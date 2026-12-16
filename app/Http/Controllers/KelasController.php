@@ -7,6 +7,7 @@ use App\Models\Dosen;
 use App\Models\Kelas;
 use App\Models\MataKuliah;
 use App\Models\TahunAkademik;
+use App\Services\KalenderAkademikService;
 use App\Services\PenilaianService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -58,7 +59,7 @@ class KelasController extends Controller
             ->with('sukses', 'Kelas kuliah berhasil ditambahkan.');
     }
 
-    public function show(Kelas $kelas, PenilaianService $penilaian): View
+    public function show(Kelas $kelas, PenilaianService $penilaian, KalenderAkademikService $kalender): View
     {
         $this->authorize('view', $kelas);
 
@@ -71,12 +72,17 @@ class KelasController extends Controller
             ->get()
             ->groupBy('mahasiswa_id');
 
+        $jadwalPertemuan = $kelas->tahunAkademik !== null
+            ? $kalender->tanggalPertemuan($kelas->tahunAkademik, $kelas->hari)
+            : [];
+
         return view('siakad.kelas.show', [
             'kelas' => $kelas,
             'mahasiswa' => $mahasiswa,
             'rekapAbsensi' => $rekapAbsensi,
             'hasilNilai' => $penilaian->hasilKelas($kelas),
             'jumlahPertemuan' => (int) $kelas->absensi()->max('pertemuan'),
+            'jadwalPertemuan' => $jadwalPertemuan,
         ]);
     }
 

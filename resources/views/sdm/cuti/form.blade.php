@@ -4,7 +4,7 @@
 
 @section('konten')
     <div class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <form method="POST" action="{{ route('sdm.cuti.store') }}" class="space-y-4">
+        <form method="POST" action="{{ route('sdm.cuti.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @include('master.partials.kesalahan-validasi')
 
@@ -46,6 +46,19 @@
             <div>
                 <label for="alasan" class="mb-1 block text-sm font-medium text-slate-700">Alasan</label>
                 <textarea id="alasan" name="alasan" rows="3" required minlength="5" maxlength="1000" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('alasan') }}</textarea>
+            </div>
+
+            <div>
+                <label for="dokumen" class="mb-1 block text-sm font-medium text-slate-700">Dokumen Pendukung</label>
+                <input id="dokumen" name="dokumen" type="file" accept=".pdf,.jpg,.jpeg,.png" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                <p class="mt-1 text-xs text-slate-500">
+                    Wajib untuk cuti sakit (surat dokter) dan cuti melahirkan (surat dokter atau surat keterangan lahir).
+                    Format PDF/JPG/PNG, maksimal 2 MB. Disimpan di <code>public/uploads/cuti</code>.
+                </p>
+                @if ($maksCutiMelahirkan ?? null)
+                    <p class="mt-1 text-xs text-slate-500">Batas durasi cuti melahirkan saat ini: {{ $maksCutiMelahirkan }} hari.</p>
+                @endif
+                @error('dokumen') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
             </div>
 
             <div class="flex gap-2">

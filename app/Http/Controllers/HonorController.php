@@ -23,6 +23,18 @@ class HonorController extends Controller
         return view('sdm.honor.index', $data);
     }
 
+    public function perProdi(Request $request, HonorService $service): View
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        $data = $this->data($request, $service);
+        $data['rekapProdi'] = $data['tahunAkademik']
+            ? $service->rekapPerProdi($data['tahunAkademik'], $data['prodiId'], $data['dosenId'])
+            : collect();
+
+        return view('sdm.honor.per-prodi', $data);
+    }
+
     public function bulanan(Request $request, HonorService $service): View
     {
         $this->authorize('viewAny', TarifHonor::class);
@@ -44,16 +56,50 @@ class HonorController extends Controller
         $tahunLabel = str_replace('/', '-', (string) ($data['tahunAkademik']?->tahun ?? 'semua'));
         $namaBerkas = 'honor-'.$tahunLabel.$suffix.'.csv';
 
-        return response()->streamDownload(function () use ($data) {
+        return response()->streamDownload(function () use ($data, $service) {
             $keluaran = fopen('php://output', 'w');
             fwrite($keluaran, "\xEF\xBB\xBF");
             fputcsv($keluaran, ['NIDN', 'Nama', 'Prodi', 'Jumlah Kelas', 'SKS', 'Jam/Minggu', 'Jam/Semester', 'Honor/Semester', 'Honor/Bulan'], ';');
 
             foreach ($data['rekap'] as $baris) {
                 fputcsv($keluaran, [
-                    $baris['dosen']->nidn,
-                    $baris['dosen']->nama,
-                    $baris['dosen']->prodi?->nama ?? '-',
+                    $service->amanCsv($baris['dosen']->nidn),
+                    $service->amanCsv($baris['dosen']->nama),
+                    $service->amanCsv($baris['dosen']->prodi?->nama ?? '-'),
+                    $baris['jumlah_kelas'],
+                    $baris['total_sks'],
+                    number_format((float) $baris['jam_minggu'], 2, ',', '.'),
+                    number_format((float) $baris['jam_semester'], 2, ',', '.'),
+                    number_format((float) $baris['honor_semester'], 2, ',', '.'),
+                    number_format((float) $baris['honor_bulanan'], 2, ',', '.'),
+                ], ';');
+            }
+
+            fclose($keluaran);
+        }, $namaBerkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    public function eksporCsvPerProdi(Request $request, HonorService $service): StreamedResponse
+    {
+        $this->authorize('viewAny', TarifHonor::class);
+
+        $data = $this->data($request, $service);
+        $rekapProdi = $data['tahunAkademik']
+            ? $service->rekapPerProdi($data['tahunAkademik'], $data['prodiId'], $data['dosenId'])
+            : collect();
+        $suffix = $data['prodiId'] ? '-prodi-'.$data['prodiId'] : '';
+        $tahunLabel = str_replace('/', '-', (string) ($data['tahunAkademik']?->tahun ?? 'semua'));
+        $namaBerkas = 'honor-per-prodi-'.$tahunLabel.$suffix.'.csv';
+
+        return response()->streamDownload(function () use ($rekapProdi, $service) {
+            $keluaran = fopen('php://output', 'w');
+            fwrite($keluaran, "\xEF\xBB\xBF");
+            fputcsv($keluaran, ['Prodi', 'Jumlah Dosen', 'Jumlah Kelas', 'SKS', 'Jam/Minggu', 'Jam/Semester', 'Honor/Semester', 'Honor/Bulan'], ';');
+
+            foreach ($rekapProdi as $baris) {
+                fputcsv($keluaran, [
+                    $service->amanCsv($baris['nama_prodi']),
+                    $baris['jumlah_dosen'],
                     $baris['jumlah_kelas'],
                     $baris['total_sks'],
                     number_format((float) $baris['jam_minggu'], 2, ',', '.'),
@@ -129,6 +175,7 @@ class HonorController extends Controller
             'prodi' => Prodi::orderBy('nama')->get(),
             'prodiId' => $prodiId,
             'dosenId' => $dosenId,
+            'jumlahBulan' => $tahunAkademik ? count($service->bulanSemester($tahunAkademik)) : (int) config('sdm.bulan_per_semester', 6),
             'totalHonor' => (float) $rekap->sum('honor_semester'),
             'totalSks' => (int) $rekap->sum('total_sks'),
             'totalJam' => (float) $rekap->sum('jam_semester'),

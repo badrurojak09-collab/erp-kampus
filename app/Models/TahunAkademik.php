@@ -18,12 +18,15 @@ class TahunAkademik extends Model
 
     protected $table = 'tahun_akademik';
 
-    protected $fillable = ['tahun', 'semester', 'is_aktif'];
+    protected $fillable = ['tahun', 'semester', 'is_aktif', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_pertemuan'];
 
     protected function casts(): array
     {
         return [
             'is_aktif' => 'boolean',
+            'tanggal_mulai' => 'date',
+            'tanggal_selesai' => 'date',
+            'jumlah_pertemuan' => 'integer',
         ];
     }
 

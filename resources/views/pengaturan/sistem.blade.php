@@ -86,6 +86,22 @@
                 </div>
             </div>
 
+            <div class="border-t border-slate-100 pt-4">
+                <h2 class="mb-3 text-sm font-semibold text-slate-900">Kalender Akademik dan Cuti</h2>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="pertemuan_per_semester" class="mb-1 block text-sm font-medium text-slate-700">Default Jumlah Pertemuan per Semester</label>
+                        <input id="pertemuan_per_semester" name="pertemuan_per_semester" type="number" min="1" max="60" value="{{ old('pertemuan_per_semester', $pengaturan->pertemuan_per_semester ?? config('sdm.pertemuan_per_semester', 16)) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Dipakai bila tahun akademik tidak mengisi jumlah pertemuan sendiri. Rentang bulan mengikuti tanggal mulai dan selesai semester.</p>
+                    </div>
+                    <div>
+                        <label for="cuti_melahirkan_maks_hari" class="mb-1 block text-sm font-medium text-slate-700">Batas Cuti Melahirkan (hari)</label>
+                        <input id="cuti_melahirkan_maks_hari" name="cuti_melahirkan_maks_hari" type="number" min="30" max="365" value="{{ old('cuti_melahirkan_maks_hari', $pengaturan->cuti_melahirkan_maks_hari ?? 180) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 180 hari (6 bulan) mengikuti ketentuan cuti melahirkan dan dapat disesuaikan kebijakan kampus.</p>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex justify-end pt-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
             </div>

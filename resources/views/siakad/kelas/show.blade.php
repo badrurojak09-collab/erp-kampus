@@ -52,6 +52,27 @@
             </div>
         </div>
 
+        @if (! empty($jadwalPertemuan))
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 class="text-sm font-semibold text-slate-900">Jadwal Pertemuan Mingguan</h3>
+                <p class="text-xs text-slate-500">Dihitung dari rentang kalender akademik dan hari kelas, termasuk kelas malam atau akhir pekan.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach ($jadwalPertemuan as $index => $tanggal)
+                        @can('kelolaAbsensi', $kelas)
+                            <a href="{{ route('absensi.edit', ['kelas' => $kelas, 'pertemuan' => $index + 1]) }}"
+                               class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-700 hover:bg-slate-50">
+                                <span class="font-semibold">P{{ $index + 1 }}</span> &middot; {{ $tanggal->locale('id')->translatedFormat('D, d M Y') }}
+                            </a>
+                        @else
+                            <span class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs text-slate-600">
+                                <span class="font-semibold">P{{ $index + 1 }}</span> &middot; {{ $tanggal->locale('id')->translatedFormat('D, d M Y') }}
+                            </span>
+                        @endcan
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-200 px-5 py-4">
                 <h3 class="text-sm font-semibold text-slate-900">Mahasiswa Terdaftar &amp; Rekap</h3>

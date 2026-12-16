@@ -23,4 +23,21 @@ class JenisCuti extends Model
     {
         return $this->hasMany(Cuti::class);
     }
+
+    public function butuhDokumen(): bool
+    {
+        return $this->butuhSuratDokter() || $this->adalahMelahirkan();
+    }
+
+    public function butuhSuratDokter(): bool
+    {
+        return strtoupper((string) $this->kode) === 'SAKIT'
+            || stripos((string) $this->nama, 'sakit') !== false;
+    }
+
+    public function adalahMelahirkan(): bool
+    {
+        return strtoupper((string) $this->kode) === 'MELAHIRKAN'
+            || stripos((string) $this->nama, 'melahirkan') !== false;
+    }
 }

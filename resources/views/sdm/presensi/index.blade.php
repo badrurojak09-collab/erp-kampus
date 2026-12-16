@@ -53,6 +53,21 @@
             </div>
         </div>
 
+        @if (! empty($kalender))
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-600 shadow-sm">
+                <p class="font-medium text-slate-800">Rentang Kalender Akademik: {{ $kalender['tahun'] }}</p>
+                <p class="mt-1">{{ $kalender['mulai']->format('d/m/Y') }} s.d. {{ $kalender['selesai']->format('d/m/Y') }}. Rekap bulanan mengikuti bulan dalam semester ini.</p>
+                <div class="mt-2 flex flex-wrap gap-1.5">
+                    @foreach ($kalender['bulan'] as $item)
+                        <a href="{{ route('sdm.presensi.index', ['bulan' => $item['label']]) }}"
+                           class="rounded-md px-2 py-1 {{ $bulan === $item['label'] ? 'bg-indigo-600 text-white' : 'border border-slate-200 text-slate-600 hover:bg-slate-50' }}">
+                            {{ $item['label'] }}
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
+
         @if (! $dosen)
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="overflow-x-auto">

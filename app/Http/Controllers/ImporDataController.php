@@ -214,6 +214,8 @@ class ImporDataController extends Controller
         $validator = Validator::make($data, [
             'nidn' => ['required', 'string', 'max:20'],
             'nama' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:100'],
+            'tanggal_lahir' => ['nullable', 'date'],
             'prodi' => ['required', 'string'],
             'jabatan_akademik' => ['nullable', 'string', 'max:50'],
             'pendidikan_terakhir' => ['required', 'in:S2,S3'],
@@ -234,9 +236,14 @@ class ImporDataController extends Controller
             return 'NIDN '.$data['nidn'].' sudah terdaftar.';
         }
 
+        $email = $data['email'] ?? '';
+        $tanggalLahir = $data['tanggal_lahir'] ?? '';
+
         Dosen::create([
             'nidn' => $data['nidn'],
             'nama' => $data['nama'],
+            'email' => $email !== '' ? $email : null,
+            'tanggal_lahir' => $tanggalLahir !== '' ? $tanggalLahir : null,
             'prodi_id' => $prodiId,
             'jabatan_akademik' => $data['jabatan_akademik'] !== '' ? $data['jabatan_akademik'] : null,
             'pendidikan_terakhir' => $data['pendidikan_terakhir'],

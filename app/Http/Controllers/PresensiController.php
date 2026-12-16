@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PresensiHarianRequest;
 use App\Models\Pegawai;
 use App\Models\PresensiPegawai;
+use App\Models\TahunAkademik;
 use App\Models\UnitKerja;
+use App\Services\KalenderAkademikService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -141,6 +143,29 @@ class PresensiController extends Controller
                 'hadir' => (int) $rekap->sum('hadir'),
             ],
             'dosen' => $pengguna->isDosen(),
+            'kalender' => $this->kalenderAkademik(),
+        ];
+    }
+
+    /**
+     * @return array{tahun:string, mulai:Carbon, selesai:Carbon, bulan:array<int, array{bulan:int, tahun:int, label:string}>}|null
+     */
+    private function kalenderAkademik(): ?array
+    {
+        $tahun = TahunAkademik::aktif()->first();
+
+        if ($tahun === null) {
+            return null;
+        }
+
+        $service = app(KalenderAkademikService::class);
+        [$mulai, $selesai] = $service->rentang($tahun);
+
+        return [
+            'tahun' => $tahun->label,
+            'mulai' => $mulai,
+            'selesai' => $selesai,
+            'bulan' => $service->daftarBulan($tahun),
         ];
     }
 
@@ -150,6 +175,21 @@ class PresensiController extends Controller
             return $bulan;
         }
 
-        return now()->format('Y-m');
+        $kalender = $this->kalenderAkademik();
+        $bulanIni = now()->format('Y-m');
+
+        if ($kalender !== null) {
+            $daftar = array_column($kalender['bulan'], 'label');
+
+            if (in_array($bulanIni, $daftar, true)) {
+                return $bulanIni;
+            }
+
+            if ($daftar !== []) {
+                return $daftar[0];
+            }
+        }
+
+        return $bulanIni;
     }
 }

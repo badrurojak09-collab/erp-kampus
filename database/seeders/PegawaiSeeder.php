@@ -6,7 +6,6 @@ use App\Models\Dosen;
 use App\Models\Jabatan;
 use App\Models\Pegawai;
 use App\Models\UnitKerja;
-use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class PegawaiSeeder extends Seeder
@@ -18,8 +17,6 @@ class PegawaiSeeder extends Seeder
         $kepalaBiro = Jabatan::where('nama', 'Kepala Biro')->first();
         $staf = Jabatan::where('nama', 'Staf Administrasi')->first();
 
-        $akunDosen = User::where('email', 'dosen@kampus.test')->first();
-
         foreach (Dosen::with('prodi')->orderBy('id')->get() as $index => $dosen) {
             $unit = UnitKerja::where('prodi_id', $dosen->prodi_id)->first();
 
@@ -28,16 +25,16 @@ class PegawaiSeeder extends Seeder
                 [
                     'nama' => $dosen->nama,
                     'jenis_kelamin' => $index % 2 === 0 ? 'L' : 'P',
-                    'tanggal_lahir' => now()->subYears(40 + $index)->subDays($index * 37)->toDateString(),
+                    'tanggal_lahir' => $dosen->tanggal_lahir?->toDateString() ?? now()->subYears(40 + $index)->subDays($index * 37)->toDateString(),
                     'alamat' => 'Jl. Pendidikan No. '.($index + 1).', Kota Bandung',
                     'telepon' => '08120000'.str_pad((string) ($index + 1), 4, '0', STR_PAD_LEFT),
-                    'email' => 'pegawai'.($index + 1).'@kampus.test',
+                    'email' => $dosen->email ?: 'pegawai'.($index + 1).'@kampus.test',
                     'status_kepegawaian' => $index < 5 ? 'tetap' : 'kontrak',
                     'tanggal_masuk' => now()->subYears(5 + $index)->startOfYear()->toDateString(),
                     'unit_kerja_id' => $unit?->id,
                     'jabatan_id' => $index < 5 ? $dosenTetap?->id : $dosenKontrak?->id,
                     'prodi_id' => $dosen->prodi_id,
-                    'user_id' => $akunDosen && $dosen->user_id === $akunDosen->id ? $akunDosen->id : null,
+                    'user_id' => $dosen->user_id,
                 ],
             );
 

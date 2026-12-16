@@ -58,6 +58,7 @@
                                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold
                                         @class([
                                             'bg-amber-100 text-amber-800' => $item->status === 'diajukan',
+                                            'bg-sky-100 text-sky-800' => $item->status === 'direkomendasikan',
                                             'bg-emerald-100 text-emerald-800' => $item->status === 'disetujui',
                                             'bg-rose-100 text-rose-800' => $item->status === 'ditolak',
                                         ])">

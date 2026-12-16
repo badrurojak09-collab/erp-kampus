@@ -31,6 +31,12 @@ class PengaturanSistemController extends Controller
 
         $data = $request->safe()->except(['logo', 'hapus_logo']);
 
+        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari'] as $kolom) {
+            if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
+                unset($data[$kolom]);
+            }
+        }
+
         if ($request->boolean('hapus_logo') && $pengaturan->logo) {
             Storage::disk('unggahan')->delete($pengaturan->logo);
             $data['logo'] = null;

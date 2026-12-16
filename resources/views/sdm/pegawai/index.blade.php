@@ -47,6 +47,10 @@
                     <a href="{{ route('sdm.pegawai.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
                 @endif
                 @if (auth()->user()->isAdminSdm())
+                    <form method="POST" action="{{ route('sdm.dosen.sinkron-akun') }}" onsubmit="return confirm('Buat akun untuk semua dosen aktif yang belum punya akun?');">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Sinkronkan Akun Dosen</button>
+                    </form>
                     <a href="{{ route('sdm.pegawai.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Pegawai</a>
                 @endif
             </div>

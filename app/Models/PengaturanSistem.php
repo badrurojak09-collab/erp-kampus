@@ -24,6 +24,8 @@ class PengaturanSistem extends Model
         'email',
         'logo',
         'format_nim',
+        'pertemuan_per_semester',
+        'cuti_melahirkan_maks_hari',
         'tahun_akademik_id',
         'denda_perpustakaan',
         'tagline',
@@ -40,6 +42,8 @@ class PengaturanSistem extends Model
     {
         return [
             'denda_perpustakaan' => 'decimal:2',
+            'pertemuan_per_semester' => 'integer',
+            'cuti_melahirkan_maks_hari' => 'integer',
             'sosial_media' => 'array',
             'keunggulan' => 'array',
         ];
@@ -56,6 +60,8 @@ class PengaturanSistem extends Model
                 'telepon' => config('sistem.telepon'),
                 'email' => config('sistem.email'),
                 'format_nim' => config('sistem.format_nim', '{tahun}{kode_prodi}{urut}'),
+                'pertemuan_per_semester' => config('sdm.pertemuan_per_semester', 16),
+                'cuti_melahirkan_maks_hari' => 180,
                 'denda_perpustakaan' => config('sistem.denda_perpustakaan', 1000),
             ],
         );

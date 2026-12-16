@@ -15,8 +15,10 @@
             </div>
 
             <div class="mt-4 flex flex-wrap gap-1">
-                @for ($i = 1; $i <= config('siakad.pertemuan_maksimal'); $i++)
+                @php $jumlahTab = count($jadwalPertemuan ?? []) ?: config('siakad.pertemuan_maksimal', 16); @endphp
+                @for ($i = 1; $i <= $jumlahTab; $i++)
                     <a href="{{ route('absensi.edit', ['kelas' => $kelas, 'pertemuan' => $i]) }}"
+                       title="{{ isset($jadwalPertemuan[$i - 1]) ? $jadwalPertemuan[$i - 1]->format('d/m/Y') : 'Pertemuan '.$i }}"
                        class="rounded-lg px-3 py-1.5 text-xs font-medium {{ $i === $pertemuan ? 'bg-indigo-600 text-white' : 'border border-slate-300 text-slate-600 hover:bg-slate-100' }}">
                         {{ $i }}
                     </a>
@@ -30,7 +32,12 @@
             @method('PUT')
 
             <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-                <h3 class="text-sm font-semibold text-slate-900">Pertemuan ke-{{ $pertemuan }}</h3>
+                <h3 class="text-sm font-semibold text-slate-900">
+                    Pertemuan ke-{{ $pertemuan }}
+                    @if (! empty($tanggalPertemuan))
+                        <span class="font-normal text-slate-500">&middot; {{ $tanggalPertemuan->locale('id')->translatedFormat('l, d F Y') }}</span>
+                    @endif
+                </h3>
                 <span class="text-xs text-slate-500">{{ $mahasiswa->count() }} mahasiswa terdaftar</span>
             </div>
 

@@ -23,6 +23,7 @@ class Kelas extends Model
         'kamis' => 'Kamis',
         'jumat' => 'Jumat',
         'sabtu' => 'Sabtu',
+        'minggu' => 'Minggu',
     ];
 
     public const KOMPONEN_NILAI_BAKU = [

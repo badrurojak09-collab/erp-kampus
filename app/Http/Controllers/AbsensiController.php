@@ -5,23 +5,30 @@ namespace App\Http\Controllers;
 use App\Http\Requests\AbsensiRequest;
 use App\Models\Absensi;
 use App\Models\Kelas;
+use App\Models\TahunAkademik;
+use App\Services\KalenderAkademikService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 
 class AbsensiController extends Controller
 {
-    public function edit(Request $request, Kelas $kelas, int $pertemuan): View
+    public function edit(Request $request, Kelas $kelas, int $pertemuan, KalenderAkademikService $kalender): View
     {
         $this->authorize('kelolaAbsensi', $kelas);
 
-        abort_unless($pertemuan >= 1 && $pertemuan <= config('siakad.pertemuan_maksimal'), 404);
+        [$jadwal, $jumlahPertemuan] = $this->jadwalKelas($kelas, $kalender);
+
+        abort_unless($pertemuan >= 1 && $pertemuan <= $jumlahPertemuan, 404);
 
         $kelas->load(['mataKuliah', 'dosen', 'tahunAkademik']);
 
         return view('siakad.absensi.form', [
             'kelas' => $kelas,
             'pertemuan' => $pertemuan,
+            'jadwalPertemuan' => $jadwal,
+            'tanggalPertemuan' => $jadwal[$pertemuan - 1] ?? null,
             'mahasiswa' => $kelas->mahasiswaTerdaftar(),
             'absensi' => $kelas->absensi()
                 ->where('pertemuan', $pertemuan)
@@ -31,11 +38,13 @@ class AbsensiController extends Controller
         ]);
     }
 
-    public function update(AbsensiRequest $request, Kelas $kelas, int $pertemuan): RedirectResponse
+    public function update(AbsensiRequest $request, Kelas $kelas, int $pertemuan, KalenderAkademikService $kalender): RedirectResponse
     {
         $this->authorize('kelolaAbsensi', $kelas);
 
-        abort_unless($pertemuan >= 1 && $pertemuan <= config('siakad.pertemuan_maksimal'), 404);
+        [, $jumlahPertemuan] = $this->jadwalKelas($kelas, $kalender);
+
+        abort_unless($pertemuan >= 1 && $pertemuan <= $jumlahPertemuan, 404);
 
         $mahasiswaIds = $kelas->mahasiswaTerdaftar()->pluck('id');
         $status = $request->validated('status');
@@ -54,5 +63,19 @@ class AbsensiController extends Controller
         return redirect()
             ->route('absensi.edit', ['kelas' => $kelas, 'pertemuan' => $pertemuan])
             ->with('sukses', 'Absensi pertemuan '.$pertemuan.' berhasil disimpan.');
+    }
+
+    /**
+     * @return array{0: array<int, Carbon>, 1: int}
+     */
+    private function jadwalKelas(Kelas $kelas, KalenderAkademikService $kalender): array
+    {
+        $tahun = $kelas->tahunAkademik ?? TahunAkademik::aktif()->first();
+        $jadwal = $tahun !== null ? $kalender->tanggalPertemuan($tahun, $kelas->hari) : [];
+        $jumlah = count($jadwal) > 0
+            ? count($jadwal)
+            : ($tahun !== null ? $kalender->jumlahPertemuan($tahun) : (int) config('siakad.pertemuan_maksimal', 16));
+
+        return [$jadwal, max(1, $jumlah)];
     }
 }

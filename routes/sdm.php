@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CutiController;
+use App\Http\Controllers\DosenController;
 use App\Http\Controllers\HonorController;
 use App\Http\Controllers\JabatanController;
 use App\Http\Controllers\JenisCutiController;
@@ -71,6 +72,7 @@ Route::middleware('auth')->prefix('sdm')->group(function () {
     */
     Route::middleware('role:super_admin|admin_sdm|operator_prodi|dosen')->group(function () {
         Route::get('pegawai', [PegawaiController::class, 'index'])->name('sdm.pegawai.index');
+        Route::post('dosen/sinkron-akun', [DosenController::class, 'sinkronkanAkun'])->name('sdm.dosen.sinkron-akun');
         Route::get('pegawai/csv', [PegawaiController::class, 'eksporCsv'])->name('sdm.pegawai.csv');
         Route::get('pegawai/{pegawai}', [PegawaiController::class, 'show'])->whereNumber('pegawai')->name('sdm.pegawai.show');
 
@@ -81,8 +83,11 @@ Route::middleware('auth')->prefix('sdm')->group(function () {
         Route::get('cuti/create', [CutiController::class, 'create'])->name('sdm.cuti.create');
         Route::post('cuti', [CutiController::class, 'store'])->name('sdm.cuti.store');
         Route::get('cuti/{cuti}', [CutiController::class, 'show'])->whereNumber('cuti')->name('sdm.cuti.show');
+        Route::post('cuti/{cuti}/rekomendasi', [CutiController::class, 'rekomendasi'])->whereNumber('cuti')->name('sdm.cuti.rekomendasi');
 
         Route::get('honor', [HonorController::class, 'index'])->name('sdm.honor.index');
+        Route::get('honor/per-prodi', [HonorController::class, 'perProdi'])->name('sdm.honor.per-prodi');
+        Route::get('honor/per-prodi/csv', [HonorController::class, 'eksporCsvPerProdi'])->name('sdm.honor.per-prodi.csv');
         Route::get('honor/bulanan', [HonorController::class, 'bulanan'])->name('sdm.honor.bulanan');
         Route::get('honor/csv', [HonorController::class, 'eksporCsv'])->name('sdm.honor.csv');
         Route::get('honor/cetak', [HonorController::class, 'cetak'])->name('sdm.honor.cetak');

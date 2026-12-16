@@ -7,6 +7,7 @@ use App\Http\Requests\TolakCutiRequest;
 use App\Models\Cuti;
 use App\Models\JenisCuti;
 use App\Models\Pegawai;
+use App\Models\PengaturanSistem;
 use App\Models\SaldoCuti;
 use App\Services\CutiService;
 use Illuminate\Http\RedirectResponse;
@@ -23,8 +24,10 @@ class CutiController extends Controller
         $pengguna = $request->user();
 
         $cuti = Cuti::query()
-            ->with(['pegawai.prodi', 'jenisCuti', 'penyetuju'])
-            ->when($pengguna->isDosen(), fn ($query) => $query->where('pegawai_id', $pengguna->pegawai_id ?? 0))
+            ->with(['pegawai.prodi', 'jenisCuti', 'penyetuju', 'perekomendasi'])
+            ->when($pengguna->isDosen(), fn ($query) => $query->where(fn ($sub) => $sub
+                ->where('pegawai_id', $pengguna->pegawai_id ?? 0)
+                ->orWhereHas('pegawai', fn ($pegawai) => $pegawai->where('atasan_id', $pengguna->pegawai_id ?? 0))))
             ->when($pengguna->isOperatorProdi(), fn ($query) => $query->whereHas(
                 'pegawai',
                 fn ($sub) => $sub->where('prodi_id', $pengguna->prodi_id),
@@ -60,6 +63,7 @@ class CutiController extends Controller
             'jenisCuti' => JenisCuti::orderBy('nama')->get(),
             'pegawai' => $pegawai,
             'dosen' => $pengguna->isDosen(),
+            'maksCutiMelahirkan' => (int) (PengaturanSistem::aktif()->cuti_melahirkan_maks_hari ?? 180),
         ]);
     }
 
@@ -75,6 +79,8 @@ class CutiController extends Controller
 
         $mulai = Carbon::parse($request->validated('tanggal_mulai'));
         $selesai = Carbon::parse($request->validated('tanggal_selesai'));
+        $berkas = $request->file('dokumen') ?? $request->file('surat_dokter');
+        $dokumen = $berkas !== null ? $berkas->store('cuti', 'unggahan') : null;
 
         Cuti::create([
             'pegawai_id' => $pegawai->id,
@@ -84,21 +90,35 @@ class CutiController extends Controller
             'tanggal_selesai' => $selesai->toDateString(),
             'jumlah_hari' => $service->hitungHari($mulai, $selesai),
             'alasan' => $request->validated('alasan'),
+            'dokumen' => $dokumen,
             'status' => 'diajukan',
         ]);
 
-        return redirect()->route('sdm.cuti.index')->with('sukses', 'Pengajuan cuti dikirim dan menunggu persetujuan.');
+        return redirect()->route('sdm.cuti.index')->with('sukses', 'Pengajuan cuti dikirim dan menunggu rekomendasi atasan langsung/kaprodi.');
     }
 
     public function show(Cuti $cuti): View
     {
         $this->authorize('view', $cuti);
 
-        $cuti->load(['pegawai.prodi', 'pegawai.jabatan', 'jenisCuti', 'penyetuju']);
+        $cuti->load(['pegawai.prodi', 'pegawai.jabatan', 'pegawai.atasan', 'jenisCuti', 'penyetuju', 'perekomendasi']);
 
         $saldo = SaldoCuti::where('pegawai_id', $cuti->pegawai_id)->where('tahun', $cuti->tahun)->first();
 
         return view('sdm.cuti.show', compact('cuti', 'saldo'));
+    }
+
+    public function rekomendasi(Request $request, Cuti $cuti, CutiService $service): RedirectResponse
+    {
+        $this->authorize('rekomendasi', $cuti);
+
+        $data = $request->validate([
+            'catatan_rekomendasi' => ['nullable', 'string', 'max:1000'],
+        ], [], ['catatan_rekomendasi' => 'catatan rekomendasi']);
+
+        $service->rekomendasi($cuti, $request->user(), $data['catatan_rekomendasi'] ?? null);
+
+        return back()->with('sukses', 'Rekomendasi cuti dikirim ke admin SDM.');
     }
 
     public function setujui(Request $request, Cuti $cuti, CutiService $service): RedirectResponse

@@ -12,6 +12,7 @@ class Cuti extends Model
 
     public const STATUS = [
         'diajukan' => 'Diajukan',
+        'direkomendasikan' => 'Direkomendasikan',
         'disetujui' => 'Disetujui',
         'ditolak' => 'Ditolak',
     ];
@@ -26,7 +27,11 @@ class Cuti extends Model
         'tanggal_selesai',
         'jumlah_hari',
         'alasan',
+        'dokumen',
         'status',
+        'direkomendasikan_oleh_id',
+        'direkomendasikan_at',
+        'catatan_rekomendasi',
         'disetujui_oleh_id',
         'disetujui_at',
         'alasan_penolakan',
@@ -39,6 +44,7 @@ class Cuti extends Model
             'tanggal_selesai' => 'date',
             'jumlah_hari' => 'integer',
             'tahun' => 'integer',
+            'direkomendasikan_at' => 'datetime',
             'disetujui_at' => 'datetime',
         ];
     }
@@ -51,6 +57,11 @@ class Cuti extends Model
     public function jenisCuti(): BelongsTo
     {
         return $this->belongsTo(JenisCuti::class);
+    }
+
+    public function perekomendasi(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'direkomendasikan_oleh_id');
     }
 
     public function penyetuju(): BelongsTo

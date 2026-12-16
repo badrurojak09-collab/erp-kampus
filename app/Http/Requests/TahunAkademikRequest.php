@@ -27,6 +27,9 @@ class TahunAkademikRequest extends FormRequest
                     ->ignore($tahunAkademik),
             ],
             'semester' => ['required', Rule::in(TahunAkademik::SEMESTER)],
+            'tanggal_mulai' => ['nullable', 'date'],
+            'tanggal_selesai' => ['nullable', 'date', 'required_with:tanggal_mulai', 'after_or_equal:tanggal_mulai'],
+            'jumlah_pertemuan' => ['nullable', 'integer', 'min:1', 'max:60'],
             'is_aktif' => ['nullable', 'boolean'],
         ];
     }
@@ -44,6 +47,9 @@ class TahunAkademikRequest extends FormRequest
         return [
             'tahun' => 'tahun akademik',
             'semester' => 'semester',
+            'tanggal_mulai' => 'tanggal mulai semester',
+            'tanggal_selesai' => 'tanggal selesai semester',
+            'jumlah_pertemuan' => 'jumlah pertemuan',
             'is_aktif' => 'status aktif',
         ];
     }

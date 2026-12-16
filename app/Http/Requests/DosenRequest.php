@@ -25,6 +25,8 @@ class DosenRequest extends FormRequest
                 Rule::unique('dosen', 'nidn')->ignore($dosen),
             ],
             'nama' => ['required', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:100'],
+            'tanggal_lahir' => ['nullable', 'date', 'before:today'],
             'prodi_id' => ['required', 'integer', 'exists:prodi,id'],
             'jabatan_akademik' => ['required', 'string', 'max:50'],
             'pendidikan_terakhir' => ['required', Rule::in(Dosen::PENDIDIKAN_TERAKHIR)],
@@ -37,6 +39,8 @@ class DosenRequest extends FormRequest
         return [
             'nidn' => 'NIDN',
             'nama' => 'nama dosen',
+            'email' => 'email dosen',
+            'tanggal_lahir' => 'tanggal lahir dosen',
             'prodi_id' => 'program studi',
             'jabatan_akademik' => 'jabatan akademik',
             'pendidikan_terakhir' => 'pendidikan terakhir',

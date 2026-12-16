@@ -30,7 +30,8 @@
                 <button type="submit" class="rounded-lg bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700">Tampilkan</button>
             </form>
 
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
+                <a href="{{ route('sdm.honor.per-prodi', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Rekap per Prodi</a>
                 <a href="{{ route('sdm.honor.bulanan', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Rekap Bulanan</a>
                 <a href="{{ route('sdm.honor.csv', request()->query()) }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
                 <a href="{{ route('sdm.honor.cetak', request()->query()) }}" target="_blank" rel="noopener" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak / PDF</a>
@@ -59,7 +60,7 @@
             Tarif aktif:
             @if ($tarif)
                 <strong>Rp {{ number_format((float) $tarif->nominal, 0, ',', '.') }}</strong> {{ $tarif->label_dasar }}.
-                Honor per bulan = honor semester dibagi {{ config('sdm.bulan_per_semester') }} bulan.
+                Honor per bulan = honor semester dibagi {{ $jumlahBulan ?? config('sdm.bulan_per_semester') }} bulan.
             @else
                 belum diatur. Honor dihitung Rp 0.
             @endif

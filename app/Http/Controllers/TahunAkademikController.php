@@ -76,9 +76,14 @@ class TahunAkademikController extends Controller
      */
     private function dataTersimpan(TahunAkademikRequest $request): array
     {
+        $data = $request->validated();
+
         return [
-            'tahun' => $request->validated('tahun'),
-            'semester' => $request->validated('semester'),
+            'tahun' => $data['tahun'],
+            'semester' => $data['semester'],
+            'tanggal_mulai' => ($data['tanggal_mulai'] ?? null) ?: null,
+            'tanggal_selesai' => ($data['tanggal_selesai'] ?? null) ?: null,
+            'jumlah_pertemuan' => ($data['jumlah_pertemuan'] ?? null) !== null && $data['jumlah_pertemuan'] !== '' ? (int) $data['jumlah_pertemuan'] : null,
             'is_aktif' => $request->boolean('is_aktif'),
         ];
     }

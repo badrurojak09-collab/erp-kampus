@@ -34,9 +34,13 @@ class SeederTest extends TestCase
     {
         $this->seed();
 
-        foreach (['super_admin', 'admin_akademik', 'operator_prodi', 'dosen'] as $peran) {
+        foreach (['super_admin', 'admin_akademik', 'operator_prodi'] as $peran) {
             $this->assertSame(1, User::role($peran)->count(), "Jumlah pengguna peran {$peran} salah.");
         }
+
+        // Setiap dosen hasil seeder otomatis memiliki akun dengan peran dosen.
+        $this->assertSame(Dosen::count(), User::role('dosen')->count(), 'Jumlah pengguna peran dosen salah.');
+        $this->assertSame(0, Dosen::whereNull('user_id')->count(), 'Masih ada dosen tanpa akun.');
 
         // Mahasiswa contoh SIAKAD + akun mahasiswa baru dari daftar ulang PMB.
         $this->assertSame(2, User::role('mahasiswa')->count());
