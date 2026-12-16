@@ -85,7 +85,7 @@ class PendaftaranPmbController extends Controller
         return back()->with('sukses', 'Skor tersimpan. Jalankan hitung peringkat di menu Seleksi.');
     }
 
-    public function status(StatusPendaftaranRequest $request, PendaftaranPmb $pendaftaran): RedirectResponse
+    public function status(StatusPendaftaranRequest $request, PendaftaranPmb $pendaftaran, PmbService $service): RedirectResponse
     {
         $this->authorize('aturStatus', $pendaftaran);
 
@@ -99,6 +99,10 @@ class PendaftaranPmbController extends Controller
             'status' => $request->input('status'),
             'catatan' => $request->filled('catatan') ? $request->input('catatan') : $pendaftaran->catatan,
         ]);
+
+        if ($request->input('status') === 'lulus') {
+            $pendaftaran = $service->pastikanKodeDaftarUlang($pendaftaran);
+        }
 
         return back()->with('sukses', 'Status seleksi diperbarui.');
     }

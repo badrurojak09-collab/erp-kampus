@@ -58,6 +58,7 @@ class PendaftaranPmb extends Model
         'berkas_rapor',
         'berkas_foto',
         'status',
+        'kode_daftar_ulang',
         'skor_rapor',
         'skor_tes',
         'skor_akhir',
@@ -128,6 +129,14 @@ class PendaftaranPmb extends Model
     public function getLabelJenisKelaminAttribute(): string
     {
         return self::JENIS_KELAMIN[$this->jenis_kelamin] ?? $this->jenis_kelamin;
+    }
+
+    /**
+     * Calon lulus yang memiliki kode unik daftar ulang.
+     */
+    public function punyaKodeDaftarUlang(): bool
+    {
+        return filled($this->kode_daftar_ulang);
     }
 
     /**

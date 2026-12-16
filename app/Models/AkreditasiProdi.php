@@ -6,6 +6,7 @@ use App\Models\Concerns\PunyaStatusAkreditasi;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AkreditasiProdi extends Model
 {
@@ -47,5 +48,15 @@ class AkreditasiProdi extends Model
     public function prodi(): BelongsTo
     {
         return $this->belongsTo(Prodi::class);
+    }
+
+    public function spmiDokumen(): HasMany
+    {
+        return $this->hasMany(SpmiDokumen::class);
+    }
+
+    public function amiAudit(): HasMany
+    {
+        return $this->hasMany(AmiAudit::class);
     }
 }

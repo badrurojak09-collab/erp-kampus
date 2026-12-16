@@ -133,6 +133,8 @@
         $menuPmb[] = ['label' => 'Pengaturan PMB', 'rute' => 'pmb.pengaturan.edit', 'aktif' => ['pmb.pengaturan.*']];
         $menuPmb[] = ['label' => 'Laporan PDDikti', 'rute' => 'pmb.laporan.index', 'aktif' => ['pmb.laporan.*']];
         $menuPmb[] = ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']];
+        $menuPmb[] = ['label' => 'SPMI', 'rute' => 'spmi.index', 'aktif' => ['spmi.*']];
+        $menuPmb[] = ['label' => 'AMI', 'rute' => 'ami.index', 'aktif' => ['ami.*']];
     } else {
         $menuPmb[] = ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.index']];
     }

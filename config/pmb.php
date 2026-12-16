@@ -22,6 +22,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Kuota Pendaftar (mode Standar)
+    |--------------------------------------------------------------------------
+    |
+    | Mode standar menghitung daya tampung prodi dari jumlah dosen aktif x rasio
+    | dosen:mahasiswa. Kuota pendaftar = daya tampung + cadangan (persen cadangan).
+    | Nilai ini hanya default; admin PMB tetap dapat mengubah mode menjadi manual
+    | atau mengisi override per prodi dan per gelombang.
+    |
+    */
+
+    'mode_kuota' => 'standar',
+    'rasio_dosen_mahasiswa' => 30,
+
+    /*
+    |--------------------------------------------------------------------------
     | Berkas Pendaftaran
     |--------------------------------------------------------------------------
     */

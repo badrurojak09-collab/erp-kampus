@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AkreditasiInstitusiController;
 use App\Http\Controllers\AkreditasiProdiController;
+use App\Http\Controllers\AmiController;
 use App\Http\Controllers\GelombangPmbController;
 use App\Http\Controllers\JalurPmbController;
 use App\Http\Controllers\LaporanPddiktiController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\PendaftaranPmbController;
 use App\Http\Controllers\PendaftaranPublikController;
 use App\Http\Controllers\PengaturanPmbController;
 use App\Http\Controllers\SeleksiPmbController;
+use App\Http\Controllers\SpmiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -70,6 +72,8 @@ Route::middleware(['auth', 'role:super_admin|admin_pmb'])->prefix('pmb')->name('
 */
 Route::middleware('auth')->group(function () {
     Route::get('akreditasi', [AkreditasiProdiController::class, 'index'])->name('akreditasi.index');
+    Route::get('spmi', [SpmiController::class, 'index'])->name('spmi.index');
+    Route::get('ami', [AmiController::class, 'index'])->name('ami.index');
 
     Route::middleware('role:super_admin|admin_pmb')->group(function () {
         Route::get('akreditasi/prodi/create', [AkreditasiProdiController::class, 'create'])->name('akreditasi.prodi.create');

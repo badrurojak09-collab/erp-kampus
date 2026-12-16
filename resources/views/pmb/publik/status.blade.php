@@ -2,6 +2,16 @@
 
 @section('judul', 'Cek Status Pendaftaran')
 
+@push('gaya')
+    <style>
+        @media print {
+            header, footer, form, .cetak-sembunyi { display: none !important; }
+            body { background: #fff !important; }
+            .cetak-kartu { border: 1px solid #0f172a !important; box-shadow: none !important; margin: 0 auto !important; }
+        }
+    </style>
+@endpush
+
 @section('konten')
     <div class="mb-6">
         <h1 class="text-xl font-semibold text-slate-900">Cek Status Pendaftaran</h1>
@@ -131,11 +141,16 @@
                     <p>Periode daftar ulang: <span class="font-semibold">{{ $pengaturan->label_periode_daftar_ulang }}</span></p>
                     <p>Biaya daftar ulang: <span class="font-semibold">Rp {{ number_format((float) $pengaturan->biaya_daftar_ulang, 0, ',', '.') }}</span></p>
 
+                    @if ($pendaftaran->kode_daftar_ulang)
+                        @include('pmb.publik._kode-daftar-ulang', ['pendaftaran' => $pendaftaran])
+                    @endif
+
                     @if ($status === 'daftar_ulang')
                         <p class="mt-3 text-emerald-800">
                             Daftar ulang selesai. NIM Anda: <span class="font-mono font-bold">{{ $pendaftaran->nim }}</span>.
                             Akun mahasiswa dibuat dengan email <span class="font-semibold">{{ $pendaftaran->email }}</span>
                             dan kata sandi awal tanggal lahir (format DDMMYYYY). Segera ubah kata sandi setelah masuk.
+                            Pembayaran daftar ulang sudah tercatat di modul keuangan.
                         </p>
                     @elseif ($pendaftaran->tanggal_daftar_ulang !== null)
                         <p class="mt-3 text-amber-800">
@@ -144,15 +159,33 @@
                             Harap tunggu verifikasi admin PMB. NIM dan akun mahasiswa dibuat setelah pembayaran diverifikasi.
                         </p>
                     @elseif ($pendaftaran->bisaKonfirmasiDaftarUlang())
-                        <p class="mt-2">Lakukan konfirmasi daftar ulang, lalu selesaikan pembayaran biaya daftar ulang. Admin PMB akan memverifikasi pembayaran dan membuat NIM serta akun mahasiswa Anda.</p>
-                        <form method="POST" action="{{ route('pmb.publik.daftar-ulang') }}" class="mt-3">
+                        <p class="mt-2">Masukkan kode daftar ulang Anda untuk verifikasi otomatis. Setelah kode valid, NIM dan akun mahasiswa langsung dibuat dan pembayaran daftar ulang tercatat di modul keuangan.</p>
+                        <form method="POST" action="{{ route('pmb.publik.daftar-ulang') }}" class="mt-3 space-y-3">
                             @csrf
                             <input type="hidden" name="nomor_pendaftaran" value="{{ $pendaftaran->nomor_pendaftaran }}">
                             <input type="hidden" name="tanggal_lahir" value="{{ $pendaftaran->tanggal_lahir->toDateString() }}">
+                            <div class="max-w-xs">
+                                <label for="kode_daftar_ulang" class="mb-1 block text-xs font-medium text-indigo-900">Kode Daftar Ulang</label>
+                                <input id="kode_daftar_ulang" name="kode_daftar_ulang" type="text" required maxlength="30"
+                                       value="{{ old('kode_daftar_ulang') }}" placeholder="DU-XXXXXXXX"
+                                       class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 font-mono text-sm uppercase">
+                            </div>
                             <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
-                                Konfirmasi Daftar Ulang
+                                Verifikasi Daftar Ulang dengan Kode
                             </button>
                         </form>
+
+                        <div class="mt-4 border-t border-indigo-100 pt-3">
+                            <p class="text-xs text-indigo-800">Belum bisa memakai kode? Anda tetap dapat mengonfirmasi daftar ulang dan menunggu verifikasi admin PMB.</p>
+                            <form method="POST" action="{{ route('pmb.publik.daftar-ulang') }}" class="mt-2">
+                                @csrf
+                                <input type="hidden" name="nomor_pendaftaran" value="{{ $pendaftaran->nomor_pendaftaran }}">
+                                <input type="hidden" name="tanggal_lahir" value="{{ $pendaftaran->tanggal_lahir->toDateString() }}">
+                                <button type="submit" class="rounded-lg border border-indigo-300 bg-white px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">
+                                    Konfirmasi Daftar Ulang
+                                </button>
+                            </form>
+                        </div>
                     @else
                         <p class="mt-3 text-amber-800">Daftar ulang sedang tidak dibuka atau sudah melewati batas tanggal.</p>
                     @endif

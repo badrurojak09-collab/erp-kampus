@@ -2,12 +2,17 @@
 
 namespace App\Services;
 
+use App\Models\Dosen;
 use App\Models\GelombangPmb;
+use App\Models\JenisTagihan;
+use App\Models\KuotaPmbProdi;
 use App\Models\Mahasiswa;
 use App\Models\PendaftaranPmb;
 use App\Models\PengaturanPmb;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
+use App\Models\Tagihan;
+use App\Models\TahunAkademik;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -20,6 +25,102 @@ class PmbService
     public function pengaturan(): PengaturanPmb
     {
         return PengaturanPmb::aktif();
+    }
+
+    public function modeStandar(): bool
+    {
+        return $this->pengaturan()->mode_kuota !== 'manual';
+    }
+
+    public function jumlahDosenAktif(Prodi $prodi): int
+    {
+        return Dosen::query()
+            ->where('prodi_id', $prodi->id)
+            ->aktif()
+            ->count();
+    }
+
+    /**
+     * Hitungan standar daya tampung dan kuota pendaftar satu prodi.
+     * Daya tampung = jumlah dosen aktif x rasio dosen:mahasiswa.
+     * Kuota pendaftar = daya tampung + cadangan (persen cadangan, minimal 1).
+     *
+     * @return array{daya_tampung:int, kuota:int, cadangan:int, dosen:int}
+     */
+    public function standarProdi(Prodi $prodi): array
+    {
+        $pengaturan = $this->pengaturan();
+        $rasio = max(1, (int) ($pengaturan->rasio_dosen_mahasiswa ?: config('pmb.rasio_dosen_mahasiswa', 30)));
+        $persen = max(0, (int) ($pengaturan->persen_cadangan ?? config('pmb.cadangan_persen', 20)));
+        $dosen = $this->jumlahDosenAktif($prodi);
+        $dayaTampung = $dosen * $rasio;
+        $cadangan = $dayaTampung > 0 ? max(1, (int) ceil($dayaTampung * $persen / 100)) : 0;
+
+        return [
+            'daya_tampung' => $dayaTampung,
+            'kuota' => $dayaTampung + $cadangan,
+            'cadangan' => $cadangan,
+            'dosen' => $dosen,
+        ];
+    }
+
+    /**
+     * Daya tampung dan kuota efektif satu prodi.
+     * Urutan prioritas: override per prodi, standar (bila mode standar dan
+     * gelombang memakai standar), lalu nilai manual gelombang.
+     *
+     * @return array{daya_tampung:int, kuota:int|null}
+     */
+    public function efektifProdi(Prodi $prodi, ?GelombangPmb $gelombang = null): array
+    {
+        $override = KuotaPmbProdi::where('prodi_id', $prodi->id)->first();
+        $standar = $this->standarProdi($prodi);
+        $pakaiStandar = $this->modeStandar()
+            && ($gelombang?->pakai_standar ?? true)
+            && $standar['daya_tampung'] > 0;
+
+        $daya = $override?->daya_tampung;
+        if ($daya === null) {
+            $daya = $pakaiStandar
+                ? $standar['daya_tampung']
+                : ($gelombang?->daya_tampung ?? $standar['daya_tampung']);
+        }
+
+        $kuota = $override?->kuota;
+        if ($kuota === null && $pakaiStandar) {
+            $kuota = $standar['kuota'];
+        }
+
+        return [
+            'daya_tampung' => max(1, (int) $daya),
+            'kuota' => $kuota !== null ? max(1, (int) $kuota) : null,
+        ];
+    }
+
+    /**
+     * Kuota pendaftar efektif satu gelombang. Mode standar menjumlahkan kuota
+     * efektif semua prodi; bila tidak tersedia, memakai kuota gelombang.
+     */
+    public function kuotaGelombangEfektif(GelombangPmb $gelombang): int
+    {
+        if ($this->modeStandar() && $gelombang->pakai_standar) {
+            $total = 0;
+            $ada = false;
+
+            foreach (Prodi::query()->orderBy('id')->get() as $prodi) {
+                $efektif = $this->efektifProdi($prodi, $gelombang);
+                if ($efektif['kuota'] !== null) {
+                    $total += $efektif['kuota'];
+                    $ada = true;
+                }
+            }
+
+            if ($ada) {
+                return max(1, $total);
+            }
+        }
+
+        return max(1, (int) $gelombang->kuota);
     }
 
     /**
@@ -41,7 +142,7 @@ class PmbService
             return 'Gelombang pendaftaran sudah ditutup.';
         }
 
-        if ($gelombang->pendaftaran()->count() >= $gelombang->kuota) {
+        if ($gelombang->pendaftaran()->count() >= $this->kuotaGelombangEfektif($gelombang)) {
             return 'Kuota gelombang pendaftaran sudah penuh.';
         }
 
@@ -186,13 +287,11 @@ class PmbService
 
     /**
      * Tetapkan lulus, cadangan, atau tidak lulus berdasarkan peringkat per prodi.
+     * Daya tampung mengikuti override prodi / mode standar / nilai gelombang.
      */
     public function tetapkanStatus(GelombangPmb $gelombang): int
     {
-        $kuota = (int) $gelombang->daya_tampung;
-        $cadangan = $kuota > 0
-            ? max(1, (int) ceil($kuota * (float) config('pmb.cadangan_persen', 20) / 100))
-            : 0;
+        $persen = max(0, (int) ($this->pengaturan()->persen_cadangan ?? config('pmb.cadangan_persen', 20)));
 
         $daftar = PendaftaranPmb::where('gelombang_id', $gelombang->id)
             ->whereNotNull('peringkat')
@@ -204,19 +303,41 @@ class PmbService
 
         $jumlah = 0;
 
-        DB::transaction(function () use ($daftar, $kuota, $cadangan, &$jumlah) {
+        DB::transaction(function () use ($daftar, $gelombang, $persen, &$jumlah) {
+            $prodiLalu = null;
+            $dayaTampung = 0;
+            $cadangan = 0;
+
             foreach ($daftar as $pendaftaran) {
+                if ($pendaftaran->prodi_pilihan_1_id !== $prodiLalu) {
+                    $prodiLalu = $pendaftaran->prodi_pilihan_1_id;
+                    $prodi = Prodi::find($prodiLalu);
+                    $efektif = $prodi
+                        ? $this->efektifProdi($prodi, $gelombang)
+                        : ['daya_tampung' => (int) $gelombang->daya_tampung];
+                    $dayaTampung = max(1, (int) $efektif['daya_tampung']);
+                    $cadangan = $dayaTampung > 0
+                        ? max(1, (int) ceil($dayaTampung * $persen / 100))
+                        : 0;
+                }
+
                 $peringkat = (int) $pendaftaran->peringkat;
 
-                if ($peringkat <= $kuota) {
+                if ($peringkat <= $dayaTampung) {
                     $status = 'lulus';
-                } elseif ($peringkat <= $kuota + $cadangan) {
+                } elseif ($peringkat <= $dayaTampung + $cadangan) {
                     $status = 'cadangan';
                 } else {
                     $status = 'tidak_lulus';
                 }
 
-                $pendaftaran->update(['status' => $status]);
+                $data = ['status' => $status];
+
+                if ($status === 'lulus' && empty($pendaftaran->kode_daftar_ulang)) {
+                    $data['kode_daftar_ulang'] = $this->buatKodeDaftarUlangUnik();
+                }
+
+                $pendaftaran->update($data);
                 $jumlah++;
             }
         });
@@ -225,7 +346,34 @@ class PmbService
     }
 
     /**
-     * Konfirmasi daftar ulang oleh calon (tanpa login).
+     * Kode unik daftar ulang untuk calon yang lulus seleksi.
+     */
+    public function buatKodeDaftarUlangUnik(): string
+    {
+        $alfabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+        do {
+            $kode = 'DU-';
+            for ($i = 0; $i < 8; $i++) {
+                $kode .= $alfabet[random_int(0, strlen($alfabet) - 1)];
+            }
+        } while (PendaftaranPmb::where('kode_daftar_ulang', $kode)->exists());
+
+        return $kode;
+    }
+
+    public function pastikanKodeDaftarUlang(PendaftaranPmb $pendaftaran): PendaftaranPmb
+    {
+        if (in_array($pendaftaran->status, ['lulus', 'daftar_ulang'], true) && empty($pendaftaran->kode_daftar_ulang)) {
+            $pendaftaran->update(['kode_daftar_ulang' => $this->buatKodeDaftarUlangUnik()]);
+        }
+
+        return $pendaftaran->fresh();
+    }
+
+    /**
+     * Konfirmasi daftar ulang oleh calon (tanpa login) tanpa kode.
+     * Status tetap lulus sampai admin PMB memverifikasi.
      */
     public function konfirmasiDaftarUlang(PendaftaranPmb $pendaftaran): PendaftaranPmb
     {
@@ -249,12 +397,30 @@ class PmbService
     }
 
     /**
-     * Verifikasi pembayaran daftar ulang oleh admin PMB. Membuat akun mahasiswa,
-     * NIM otomatis, dan data mahasiswa.
+     * Verifikasi daftar ulang otomatis memakai kode unik calon.
      */
-    public function daftarUlang(PendaftaranPmb $pendaftaran, User $admin): PendaftaranPmb
+    public function verifikasiDaftarUlangDenganKode(PendaftaranPmb $pendaftaran, string $kode): PendaftaranPmb
     {
-        return DB::transaction(function () use ($pendaftaran, $admin) {
+        $kode = strtoupper(trim($kode));
+
+        if ($kode === '' || empty($pendaftaran->kode_daftar_ulang)
+            || ! hash_equals(strtoupper($pendaftaran->kode_daftar_ulang), $kode)) {
+            throw ValidationException::withMessages([
+                'kode_daftar_ulang' => 'Kode daftar ulang tidak valid.',
+            ]);
+        }
+
+        return $this->daftarUlang($pendaftaran, null, $kode);
+    }
+
+    /**
+     * Proses daftar ulang. Membuat akun mahasiswa, NIM otomatis, data mahasiswa,
+     * serta tagihan dan pembayaran daftar ulang di modul keuangan.
+     * Admin null berarti verifikasi otomatis lewat kode.
+     */
+    public function daftarUlang(PendaftaranPmb $pendaftaran, ?User $admin = null, ?string $kodeReferensi = null, bool $catatKeuangan = true): PendaftaranPmb
+    {
+        return DB::transaction(function () use ($pendaftaran, $admin, $kodeReferensi, $catatKeuangan) {
             /** @var PendaftaranPmb $pendaftaran */
             $pendaftaran = PendaftaranPmb::query()->lockForUpdate()->findOrFail($pendaftaran->id);
 
@@ -316,6 +482,10 @@ class PmbService
                 'user_id' => $user->id,
             ]);
 
+            if ($catatKeuangan) {
+                $this->catatKeuanganDaftarUlang($mahasiswa, $pendaftaran, $pengaturan, $admin, $kodeReferensi);
+            }
+
             $pendaftaran->update([
                 'status' => 'daftar_ulang',
                 'status_pembayaran' => 'lunas',
@@ -323,11 +493,83 @@ class PmbService
                 'biaya_daftar_ulang' => $pengaturan->biaya_daftar_ulang,
                 'nim' => $nim,
                 'mahasiswa_id' => $mahasiswa->id,
-                'diverifikasi_oleh_id' => $admin->id,
+                'diverifikasi_oleh_id' => $admin?->id,
+                'kode_daftar_ulang' => $pendaftaran->kode_daftar_ulang ?: $this->buatKodeDaftarUlangUnik(),
             ]);
 
             return $pendaftaran->fresh(['mahasiswa', 'gelombang', 'prodiPilihan1']);
         });
+    }
+
+    /**
+     * Catat tagihan dan pembayaran daftar ulang di modul keuangan.
+     */
+    private function catatKeuanganDaftarUlang(
+        Mahasiswa $mahasiswa,
+        PendaftaranPmb $pendaftaran,
+        PengaturanPmb $pengaturan,
+        ?User $admin,
+        ?string $kodeReferensi,
+    ): void {
+        $jenis = JenisTagihan::withTrashed()->where('kode', 'DAFTAR_ULANG')->first();
+
+        if ($jenis === null) {
+            $jenis = JenisTagihan::create([
+                'kode' => 'DAFTAR_ULANG',
+                'nama' => 'Biaya Daftar Ulang',
+                'kategori' => 'lainnya',
+                'denda_persen' => 0,
+                'denda_nominal' => 0,
+            ]);
+        } elseif ($jenis->trashed()) {
+            $jenis->restore();
+        }
+
+        $tahun = TahunAkademik::aktif()->first()
+            ?? TahunAkademik::orderByDesc('tahun')->orderByDesc('semester')->first();
+
+        if ($tahun === null) {
+            $angkatan = (int) $pendaftaran->gelombang->tahun;
+            $tahun = TahunAkademik::create([
+                'tahun' => $angkatan.'/'.($angkatan + 1),
+                'semester' => 'ganjil',
+                'is_aktif' => true,
+            ]);
+        }
+
+        $nominal = round((float) $pengaturan->biaya_daftar_ulang, 2);
+        $nomor = app(KeuanganService::class)->nomorTagihan($mahasiswa, $tahun, $jenis);
+
+        $tagihan = Tagihan::create([
+            'nomor' => $nomor,
+            'mahasiswa_id' => $mahasiswa->id,
+            'jenis_tagihan_id' => $jenis->id,
+            'tahun_akademik_id' => $tahun->id,
+            'nominal' => $nominal,
+            'potongan' => 0,
+            'jatuh_tempo' => today()->toDateString(),
+            'status' => 'lunas',
+            'keterangan' => 'Daftar ulang PMB '.$pendaftaran->nomor_pendaftaran,
+        ]);
+
+        if ($nominal <= 0) {
+            return;
+        }
+
+        $pembayaran = $tagihan->pembayaran()->create([
+            'nomor_referensi' => $kodeReferensi ?: 'DAFTAR-ULANG-'.$pendaftaran->nomor_pendaftaran,
+            'metode' => 'tunai',
+            'tanggal_bayar' => today()->toDateString(),
+            'nominal' => $nominal,
+            'status' => 'terverifikasi',
+            'catatan' => $admin
+                ? 'Pembayaran daftar ulang diverifikasi admin PMB.'
+                : 'Pembayaran daftar ulang diverifikasi otomatis dengan kode.',
+            'diverifikasi_oleh_id' => $admin?->id,
+            'diverifikasi_at' => now(),
+        ]);
+
+        app(PembayaranService::class)->buatKuitansi($pembayaran);
     }
 
     public function nimBerikutnya(Prodi $prodi, int $angkatan): string

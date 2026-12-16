@@ -6,6 +6,7 @@ use App\Http\Requests\PendaftaranPublikRequest;
 use App\Models\GelombangPmb;
 use App\Models\JalurPmb;
 use App\Models\PendaftaranPmb;
+use App\Models\PengaturanPmb;
 use App\Models\Prodi;
 use App\Services\PmbService;
 use Illuminate\Http\RedirectResponse;
@@ -21,7 +22,7 @@ class PendaftaranPublikController extends Controller
             'gelombang' => GelombangPmb::buka()->orderBy('tanggal_tutup')->get(),
             'jalur' => JalurPmb::where('is_aktif', true)->orderBy('nama')->get(),
             'prodi' => Prodi::orderBy('nama')->get(),
-            'cadanganPersen' => (int) config('pmb.cadangan_persen', 20),
+            'cadanganPersen' => (int) (PengaturanPmb::aktif()->persen_cadangan ?? config('pmb.cadangan_persen', 20)),
         ]);
     }
 
@@ -63,6 +64,11 @@ class PendaftaranPublikController extends Controller
                 ->where('nomor_pendaftaran', $nomor)
                 ->whereDate('tanggal_lahir', Carbon::parse($tanggal)->toDateString())
                 ->first();
+
+            if ($pendaftaran) {
+                $pendaftaran = $service->pastikanKodeDaftarUlang($pendaftaran)
+                    ->load(['gelombang', 'jalur', 'prodiPilihan1', 'prodiPilihan2', 'mahasiswa']);
+            }
         }
 
         return view('pmb.publik.status', [
@@ -79,9 +85,11 @@ class PendaftaranPublikController extends Controller
         $data = $request->validate([
             'nomor_pendaftaran' => ['required', 'string', 'max:40'],
             'tanggal_lahir' => ['required', 'date'],
+            'kode_daftar_ulang' => ['nullable', 'string', 'max:30'],
         ], [], [
             'nomor_pendaftaran' => 'nomor pendaftaran',
             'tanggal_lahir' => 'tanggal lahir',
+            'kode_daftar_ulang' => 'kode daftar ulang',
         ]);
 
         $nomor = strtoupper(trim($data['nomor_pendaftaran']));
@@ -92,6 +100,17 @@ class PendaftaranPublikController extends Controller
 
         if (! $pendaftaran) {
             return back()->withErrors(['daftar_ulang' => 'Data pendaftaran tidak ditemukan.']);
+        }
+
+        if (! empty($data['kode_daftar_ulang'])) {
+            $hasil = $service->verifikasiDaftarUlangDenganKode($pendaftaran, $data['kode_daftar_ulang']);
+
+            return redirect()
+                ->route('pmb.publik.status', [
+                    'nomor_pendaftaran' => $nomor,
+                    'tanggal_lahir' => $data['tanggal_lahir'],
+                ])
+                ->with('sukses', 'Daftar ulang terverifikasi. NIM Anda '.$hasil->nim.'. Pembayaran daftar ulang sudah tercatat di modul keuangan.');
         }
 
         $service->konfirmasiDaftarUlang($pendaftaran);

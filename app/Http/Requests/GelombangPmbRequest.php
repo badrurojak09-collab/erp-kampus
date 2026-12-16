@@ -20,6 +20,7 @@ class GelombangPmbRequest extends FormRequest
             'tanggal_tutup' => ['required', 'date', 'after_or_equal:tanggal_buka'],
             'kuota' => ['required', 'integer', 'min:1', 'max:10000'],
             'daya_tampung' => ['required', 'integer', 'min:1', 'max:10000'],
+            'pakai_standar' => ['sometimes', 'boolean'],
             'is_aktif' => ['boolean'],
         ];
     }
@@ -33,6 +34,7 @@ class GelombangPmbRequest extends FormRequest
             'tanggal_tutup' => 'tanggal tutup',
             'kuota' => 'kuota pendaftar',
             'daya_tampung' => 'daya tampung',
+            'pakai_standar' => 'pakai standar',
             'is_aktif' => 'status aktif',
         ];
     }

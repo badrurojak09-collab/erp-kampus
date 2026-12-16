@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'PMB') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('gaya')
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
     <header class="border-b border-slate-200 bg-white">

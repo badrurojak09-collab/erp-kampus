@@ -128,6 +128,9 @@
                     <div class="flex justify-between"><dt class="text-slate-500">Periode</dt><dd class="text-right text-xs font-medium text-slate-700">{{ $pengaturan->label_periode_daftar_ulang }}</dd></div>
                     <div class="flex justify-between"><dt class="text-slate-500">Biaya</dt><dd class="font-medium text-slate-800">Rp {{ number_format((float) $pengaturan->biaya_daftar_ulang, 0, ',', '.') }}</dd></div>
                     <div class="flex justify-between"><dt class="text-slate-500">Konfirmasi Calon</dt><dd class="font-medium text-slate-800">{{ $pendaftaran->tanggal_daftar_ulang?->format('d/m/Y') ?? 'Belum' }}</dd></div>
+                    @if ($pendaftaran->kode_daftar_ulang)
+                        <div class="flex justify-between"><dt class="text-slate-500">Kode Daftar Ulang</dt><dd class="font-mono font-semibold text-slate-800">{{ $pendaftaran->kode_daftar_ulang }}</dd></div>
+                    @endif
                     <div class="flex justify-between"><dt class="text-slate-500">Pembayaran</dt><dd class="font-medium text-slate-800">{{ $pendaftaran->label_status_pembayaran }}</dd></div>
                     @if ($pendaftaran->nim)
                         <div class="flex justify-between"><dt class="text-slate-500">NIM</dt><dd class="font-mono font-semibold text-slate-800">{{ $pendaftaran->nim }}</dd></div>

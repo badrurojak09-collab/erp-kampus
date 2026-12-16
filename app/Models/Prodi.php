@@ -47,6 +47,21 @@ class Prodi extends Model
         return $this->hasOne(AkreditasiProdi::class);
     }
 
+    public function kuotaPmb(): HasOne
+    {
+        return $this->hasOne(KuotaPmbProdi::class);
+    }
+
+    public function spmiDokumen(): HasMany
+    {
+        return $this->hasMany(SpmiDokumen::class);
+    }
+
+    public function amiAudit(): HasMany
+    {
+        return $this->hasMany(AmiAudit::class);
+    }
+
     public function getNamaLengkapAttribute(): string
     {
         return $this->jenjang.' - '.$this->nama;

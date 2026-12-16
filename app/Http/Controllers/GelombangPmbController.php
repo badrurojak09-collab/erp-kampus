@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\GelombangPmbRequest;
 use App\Models\GelombangPmb;
+use App\Models\Prodi;
+use App\Services\PmbService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,11 +30,22 @@ class GelombangPmbController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(PmbService $service): View
     {
         $this->authorize('create', GelombangPmb::class);
 
-        return view('pmb.gelombang.form', ['gelombang' => new GelombangPmb]);
+        $standar = ['kuota' => 0, 'daya_tampung' => 0];
+        foreach (Prodi::orderBy('id')->get() as $prodi) {
+            $hasil = $service->standarProdi($prodi);
+            $standar['kuota'] += $hasil['kuota'];
+            $standar['daya_tampung'] = max($standar['daya_tampung'], $hasil['daya_tampung']);
+        }
+
+        return view('pmb.gelombang.form', [
+            'gelombang' => new GelombangPmb,
+            'standar' => $standar,
+            'modeStandar' => $service->modeStandar(),
+        ]);
     }
 
     public function store(GelombangPmbRequest $request): RedirectResponse
@@ -48,7 +61,11 @@ class GelombangPmbController extends Controller
     {
         $this->authorize('update', $gelombang);
 
-        return view('pmb.gelombang.form', ['gelombang' => $gelombang]);
+        return view('pmb.gelombang.form', [
+            'gelombang' => $gelombang,
+            'standar' => null,
+            'modeStandar' => app(PmbService::class)->modeStandar(),
+        ]);
     }
 
     public function update(GelombangPmbRequest $request, GelombangPmb $gelombang): RedirectResponse

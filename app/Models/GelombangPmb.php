@@ -17,7 +17,7 @@ class GelombangPmb extends Model
 
     protected $table = 'gelombang_pmb';
 
-    protected $fillable = ['nama', 'tahun', 'tanggal_buka', 'tanggal_tutup', 'kuota', 'daya_tampung', 'is_aktif'];
+    protected $fillable = ['nama', 'tahun', 'tanggal_buka', 'tanggal_tutup', 'kuota', 'daya_tampung', 'pakai_standar', 'is_aktif'];
 
     protected function casts(): array
     {
@@ -27,6 +27,7 @@ class GelombangPmb extends Model
             'tanggal_tutup' => 'date',
             'kuota' => 'integer',
             'daya_tampung' => 'integer',
+            'pakai_standar' => 'boolean',
             'is_aktif' => 'boolean',
         ];
     }

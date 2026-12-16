@@ -17,6 +17,7 @@ class GelombangPmbSeeder extends Seeder
                 'tanggal_tutup' => today()->addDays(30)->toDateString(),
                 'kuota' => 100,
                 'daya_tampung' => 3,
+                'pakai_standar' => false,
                 'is_aktif' => true,
             ],
             [
@@ -26,6 +27,7 @@ class GelombangPmbSeeder extends Seeder
                 'tanggal_tutup' => today()->addDays(50)->toDateString(),
                 'kuota' => 50,
                 'daya_tampung' => 2,
+                'pakai_standar' => false,
                 'is_aktif' => true,
             ],
             [
@@ -35,6 +37,7 @@ class GelombangPmbSeeder extends Seeder
                 'tanggal_tutup' => '2025-07-31',
                 'kuota' => 50,
                 'daya_tampung' => 2,
+                'pakai_standar' => false,
                 'is_aktif' => true,
             ],
         ];
