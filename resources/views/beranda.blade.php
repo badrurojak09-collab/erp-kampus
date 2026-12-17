@@ -1,11 +1,15 @@
+@php
+    $temaAktif = \App\Models\PengaturanSistem::temaAktif($sistem);
+@endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-tema="{{ $temaAktif['kunci'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $sistem->nama_institusi }} &middot; {{ $sistem->label_jenis }}</title>
     <meta name="description" content="{{ $sistem->tagline_tampil }} - {{ $sistem->nama_institusi }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tema')
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
     <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -34,7 +38,7 @@
     </header>
 
     <main>
-        <section class="bg-gradient-to-b from-indigo-50 to-slate-50">
+        <section class="bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100">
             <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:py-20">
                 <div>
                     <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">

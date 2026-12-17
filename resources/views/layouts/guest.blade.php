@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-@php $sistem = \App\Models\PengaturanSistem::aktif(); @endphp
-<html lang="id">
+@php
+    $sistem = \App\Models\PengaturanSistem::aktif();
+    $temaAktif = \App\Models\PengaturanSistem::temaAktif($sistem);
+@endphp
+<html lang="id" data-tema="{{ $temaAktif['kunci'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'Masuk') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tema')
 </head>
 <body class="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10 text-slate-800 antialiased">
     <div class="w-full max-w-md">

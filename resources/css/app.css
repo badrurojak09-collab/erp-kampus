@@ -8,3 +8,180 @@
     --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue',
         Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
 }
+
+/*
+|--------------------------------------------------------------------------
+| Token Tema
+|--------------------------------------------------------------------------
+| Latar krem/ivory hangat dan netral hangat dipakai bersama oleh semua tema.
+| Warna aksen (indigo-*) diisi ulang oleh partial tema sesuai pilihan admin.
+| Nilai di bawah adalah cadangan aman untuk tema Hijau Hutan.
+*/
+:root {
+    --tema-latar: #f5efe3;
+    --tema-latar-lembut: #faf6ee;
+    --tema-permukaan: #fffdf8;
+    --tema-garis: #e5dccb;
+    --tema-garis-kuat: #d3c7b2;
+    --tema-teks: #2b2a23;
+    --tema-judul: #1f2a22;
+    --tema-teks-lembut: #6b6559;
+    --tema-teks-redup: #8c8473;
+    --tema-emas: #b8874b;
+    --tema-utama: #234b39;
+    --tema-utama-hover: #1a3a2c;
+    --tema-utama-gelap: #153024;
+    --tema-utama-lembut: #e2ece3;
+    --tema-utama-paling-lembut: #f0f5f0;
+    --tema-utama-garis: #c5d9ca;
+
+    --color-white: var(--tema-permukaan);
+
+    --color-slate-50: var(--tema-latar-lembut);
+    --color-slate-100: var(--tema-latar);
+    --color-slate-200: var(--tema-garis);
+    --color-slate-300: var(--tema-garis-kuat);
+    --color-slate-400: var(--tema-teks-redup);
+    --color-slate-500: var(--tema-teks-lembut);
+    --color-slate-600: #595347;
+    --color-slate-700: #3f3d33;
+    --color-slate-800: #2e2d25;
+    --color-slate-900: #22231d;
+    --color-slate-950: #151612;
+
+    --color-indigo-50: #f0f5f0;
+    --color-indigo-100: #e2ece3;
+    --color-indigo-200: #c5d9ca;
+    --color-indigo-300: #9cbeaa;
+    --color-indigo-400: #6f9f86;
+    --color-indigo-500: #417a5f;
+    --color-indigo-600: #234b39;
+    --color-indigo-700: #1a3a2c;
+    --color-indigo-800: #153024;
+    --color-indigo-900: #11271d;
+    --color-indigo-950: #0b1a13;
+
+    /* Status: hijau lembut, terakota, dan okra yang serasi dengan latar hangat. */
+    --color-emerald-50: #eef5ee;
+    --color-emerald-100: #dfece0;
+    --color-emerald-200: #c3dac6;
+    --color-emerald-300: #9cc0a2;
+    --color-emerald-400: #6fa07a;
+    --color-emerald-500: #4c8058;
+    --color-emerald-600: #3d6a49;
+    --color-emerald-700: #33583d;
+    --color-emerald-800: #2b4933;
+    --color-emerald-900: #233c2a;
+
+    --color-rose-50: #fcf0ed;
+    --color-rose-100: #f8e1dc;
+    --color-rose-200: #efc7be;
+    --color-rose-300: #e3a89d;
+    --color-rose-400: #d07f72;
+    --color-rose-500: #bd5f51;
+    --color-rose-600: #a64b3f;
+    --color-rose-700: #883c34;
+    --color-rose-800: #6f322c;
+    --color-rose-900: #5c2a26;
+
+    --color-amber-50: #fbf4e4;
+    --color-amber-100: #f6e8c9;
+    --color-amber-200: #ecd2a2;
+    --color-amber-300: #dfb674;
+    --color-amber-400: #cc9849;
+    --color-amber-500: #b37f32;
+    --color-amber-600: #986824;
+    --color-amber-700: #7d541e;
+    --color-amber-800: #674419;
+    --color-amber-900: #543716;
+
+    --color-sky-50: #eef5f6;
+    --color-sky-100: #dcecef;
+    --color-sky-200: #bcdadf;
+    --color-sky-300: #92c0c8;
+    --color-sky-400: #62a0ab;
+    --color-sky-500: #3d818d;
+    --color-sky-600: #2f6b77;
+    --color-sky-700: #285862;
+    --color-sky-800: #223f47;
+    --color-sky-900: #1d353b;
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        background-color: var(--tema-latar);
+        color: var(--tema-teks);
+        overflow-x: hidden;
+    }
+
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: var(--tema-teks-redup);
+    }
+
+    ::selection {
+        background: var(--tema-utama-lembut);
+        color: var(--tema-utama-gelap);
+    }
+}
+
+@layer components {
+    .app-sidebar {
+        transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .app-sidebar[inert] {
+        pointer-events: none;
+    }
+
+    .tema-kartu {
+        border: 1px solid var(--tema-garis);
+        background-color: var(--tema-permukaan);
+        box-shadow: 0 1px 2px rgb(35 40 30 / 0.04), 0 10px 28px -22px rgb(35 40 30 / 0.28);
+    }
+}
+
+/* Tombol pencarian/filter lama memakai slate-800; arahkan ke aksen tema. */
+.bg-slate-800 {
+    background-color: var(--tema-utama);
+}
+
+.hover\:bg-slate-700:hover {
+    background-color: var(--tema-utama-hover);
+}
+
+@media (max-width: 1023px) {
+    .overflow-x-auto > table {
+        min-width: 40rem;
+    }
+}
+
+@media (max-width: 640px) {
+    button,
+    input:not([type='checkbox']):not([type='radio']),
+    select {
+        min-height: 2.5rem;
+    }
+
+    .overflow-x-auto > table {
+        min-width: 36rem;
+    }
+}
+
+@media print {
+    .app-sidebar,
+    .app-topbar,
+    .app-backdrop {
+        display: none !important;
+    }
+}

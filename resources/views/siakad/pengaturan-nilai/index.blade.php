@@ -19,7 +19,8 @@
             @include('master.partials.kesalahan-validasi')
 
             <div class="overflow-hidden rounded-xl border border-slate-200">
-                <table class="w-full text-left text-sm">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-4 py-3">Huruf</th>
@@ -47,6 +48,7 @@
                         @endforeach
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">

@@ -129,6 +129,7 @@
 
         $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
     }
+    $temaAktif = \App\Models\PengaturanSistem::temaAktif($sistem);
     $menuPmb = [];
 
     if ($pengguna->isAdminPmb()) {
@@ -146,167 +147,181 @@
     }
 @endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-tema="{{ $temaAktif['kunci'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'Dasbor') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tema')
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
-<div class="flex min-h-screen">
-    <aside class="hidden w-64 shrink-0 flex-col bg-slate-900 text-slate-100 lg:flex">
-        <div class="flex items-center gap-3 border-b border-slate-800 px-5 py-5">
-            <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-500 font-bold text-white">EK</span>
-            <div>
-                <p class="text-sm font-semibold leading-tight">{{ $sistem->nama_institusi }}</p>
-                <p class="text-xs text-slate-400">Sistem Informasi Akademik</p>
+<a href="#konten-utama" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+    Lewati ke konten
+</a>
+
+<div class="min-h-screen lg:flex">
+    <div id="menu-latar" class="app-backdrop fixed inset-0 z-30 hidden bg-slate-900/50 backdrop-blur-[1px] lg:hidden" data-menu-close></div>
+
+    <aside id="menu-samping" aria-label="Menu utama"
+           class="app-sidebar fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] -translate-x-full flex-col border-r border-slate-200 bg-white text-slate-800 shadow-2xl lg:sticky lg:top-0 lg:z-auto lg:h-screen lg:w-64 lg:max-w-none lg:translate-x-0 lg:shadow-none">
+        <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4">
+            <div class="flex min-w-0 items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-sm">{{ $sistem->inisial }}</span>
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-semibold leading-tight text-slate-900">{{ $sistem->nama_institusi }}</p>
+                    <p class="text-xs text-slate-500">Sistem Informasi Akademik</p>
+                </div>
             </div>
+            <button type="button" data-menu-close aria-label="Tutup menu"
+                    class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 lg:hidden">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+                </svg>
+            </button>
         </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm">
             <a href="{{ route('dashboard') }}"
-               class="block rounded-lg px-3 py-2 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+               class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                 Dasbor
             </a>
 
             @if ($pengguna->bisaMelihatMasterData())
-                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Master Data</p>
+                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">Master Data</p>
 
                 @foreach ($menuMaster as $menu)
                     <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
             @endif
 
             @if ($menuSiakad !== [])
-                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">SIAKAD</p>
+                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">SIAKAD</p>
 
                 @foreach ($menuSiakad as $menu)
                     <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
             @endif
 
             @if ($menuSdm !== [])
-                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">SDM</p>
+                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">SDM</p>
 
                 @foreach ($menuSdm as $menu)
                     <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
             @endif
 
             @if ($menuPenunjang !== [])
-                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">PENUNJANG</p>
+                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">PENUNJANG</p>
 
                 @foreach ($menuPenunjang as $menu)
                     <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
             @endif
 
             @if ($menuKeuangan !== [])
-                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">KEUANGAN</p>
+                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">KEUANGAN</p>
 
                 @foreach ($menuKeuangan as $menu)
                     <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
             @endif
 
             @if ($menuPmb !== [])
-                <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">PMB &amp; AKREDITASI</p>
+                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">PMB &amp; AKREDITASI</p>
 
                 @foreach ($menuPmb as $menu)
                     <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-lg px-3 py-2 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                         {{ $menu['label'] }}
                     </a>
                 @endforeach
             @endif
 
-            <p class="px-3 pb-1 pt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Akun</p>
+            <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">Akun</p>
             <a href="{{ route('password.edit') }}"
-               class="block rounded-lg px-3 py-2 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+               class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                 Ubah Kata Sandi
             </a>
             @if ($pengguna->hasRole('super_admin'))
                 <a href="{{ route('pengaturan-sistem.edit') }}"
-                   class="block rounded-lg px-3 py-2 {{ request()->routeIs('pengaturan-sistem.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('pengaturan-sistem.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                     Pengaturan Sistem
                 </a>
                 <a href="{{ route('konten-website.edit') }}"
-                   class="block rounded-lg px-3 py-2 {{ request()->routeIs('konten-website.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('konten-website.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                     Konten Website
                 </a>
                 <a href="{{ route('backup.index') }}"
-                   class="block rounded-lg px-3 py-2 {{ request()->routeIs('backup.*') ? 'bg-indigo-600 font-semibold text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('backup.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                     Backup Database
                 </a>
             @endif
         </nav>
 
-        <div class="border-t border-slate-800 px-5 py-4 text-xs text-slate-400">
-            <p class="font-semibold text-slate-200">{{ $pengguna->name }}</p>
-            <p>{{ $pengguna->label_peran }}</p>
+        <div class="border-t border-slate-200 px-5 py-4 text-xs">
+            <p class="truncate font-semibold text-slate-800">{{ $pengguna->name }}</p>
+            <p class="truncate text-slate-500">{{ $pengguna->label_peran }}</p>
         </div>
     </aside>
 
     <div class="flex min-w-0 flex-1 flex-col">
-        <header class="border-b border-slate-200 bg-white">
-            <div class="flex items-center justify-between gap-4 px-4 py-4 lg:px-8">
-                <div class="min-w-0">
-                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">{{ $sistem->label_jenis }}</p>
-                    <h1 class="truncate text-lg font-semibold text-slate-900">@yield('judul', 'Dasbor')</h1>
+        <header class="app-topbar sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+            <div class="flex items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+                <div class="flex min-w-0 items-center gap-3">
+                    <button type="button" id="tombol-menu" data-menu-toggle aria-controls="menu-samping" aria-expanded="false" aria-label="Buka menu"
+                            class="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 lg:hidden">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+                        </svg>
+                        <span>Menu</span>
+                    </button>
+                    <div class="min-w-0">
+                        <p class="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-slate-500">{{ $sistem->label_jenis }}</p>
+                        <h1 class="truncate text-base font-semibold text-slate-900 sm:text-lg">@yield('judul', 'Dasbor')</h1>
+                    </div>
                 </div>
 
-                <div class="flex items-center gap-3 text-sm">
+                <div class="flex shrink-0 items-center gap-2 text-sm sm:gap-3">
                     <div class="hidden text-right sm:block">
-                        <p class="font-semibold text-slate-800">{{ $pengguna->name }}</p>
+                        <p class="max-w-[12rem] truncate font-semibold text-slate-800">{{ $pengguna->name }}</p>
                         <p class="text-xs text-slate-500">{{ $pengguna->label_peran }}</p>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                                class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+                                class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200">
                             Keluar
                         </button>
                     </form>
                 </div>
             </div>
-
-            @if ($pengguna->bisaMelihatMasterData() || $menuSiakad !== [] || $menuKeuangan !== [] || $menuSdm !== [] || $menuPenunjang !== [] || $menuPmb !== [])
-                <nav class="flex gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 text-sm lg:hidden">
-                    <a href="{{ route('dashboard') }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">Dasbor</a>
-                    @foreach (array_merge($menuSiakad, $menuKeuangan, $menuSdm, $menuPenunjang, $menuPmb, $pengguna->bisaMelihatMasterData() ? $menuMaster : []) as $menu)
-                        <a href="{{ route($menu['rute']) }}" class="whitespace-nowrap rounded-lg px-3 py-1.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 text-white' : 'text-slate-600' }}">
-                            {{ $menu['label'] }}
-                        </a>
-                    @endforeach
-                </nav>
-            @endif
         </header>
 
-        <main class="flex-1 px-4 py-6 lg:px-8">
+        <main id="konten-utama" class="flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
             @if (session('sukses'))
-                <div class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <div role="status" class="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                     {{ session('sukses') }}
                 </div>
             @endif
 
             @if (session('gagal'))
-                <div class="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                <div role="alert" class="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                     {{ session('gagal') }}
                 </div>
             @endif
@@ -314,7 +329,7 @@
             @yield('konten')
         </main>
 
-        <footer class="border-t border-slate-200 px-4 py-4 text-xs text-slate-500 lg:px-8">
+        <footer class="border-t border-slate-200 bg-white/60 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
             {{ $sistem->nama_institusi }} &middot; Zona waktu Asia/Jakarta
         </footer>
     </div>

@@ -6,12 +6,12 @@
     <title>500 &middot; Terjadi Kesalahan</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #0f172a; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-        .kotak { max-width: 32rem; padding: 2.5rem; text-align: center; }
-        .kode { font-size: 4.5rem; font-weight: 800; color: #e11d48; line-height: 1; }
-        h1 { margin: 1rem 0 .5rem; font-size: 1.5rem; }
-        p { margin: 0 0 1.5rem; color: #64748b; line-height: 1.6; }
-        a { display: inline-block; padding: .625rem 1.25rem; border-radius: .5rem; background: #4f46e5; color: #fff; text-decoration: none; font-weight: 600; font-size: .875rem; }
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: #f5efe3; color: #2b2a23; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+        .kotak { max-width: 32rem; padding: 2.5rem 1.5rem; text-align: center; border: 1px solid #e5dccb; border-radius: 1rem; background: #fffdf8; }
+        .kode { font-size: 4.5rem; font-weight: 800; color: #a64b3f; line-height: 1; }
+        h1 { margin: 1rem 0 .5rem; font-size: 1.5rem; color: #1f2a22; }
+        p { margin: 0 0 1.5rem; color: #6b6559; line-height: 1.6; }
+        a { display: inline-block; padding: .625rem 1.25rem; border-radius: .5rem; background: #234b39; color: #fff; text-decoration: none; font-weight: 600; font-size: .875rem; }
     </style>
 </head>
 <body>

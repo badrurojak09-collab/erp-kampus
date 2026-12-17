@@ -34,7 +34,8 @@
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-200 px-5 py-4"><h3 class="text-sm font-semibold text-slate-900">Riwayat Tarif</h3></div>
-            <table class="w-full text-left text-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr><th class="px-5 py-2">Dasar</th><th class="px-5 py-2">Nominal</th><th class="px-5 py-2">Status</th><th class="px-5 py-2">Dibuat</th></tr>
                 </thead>
@@ -51,6 +52,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 @endsection

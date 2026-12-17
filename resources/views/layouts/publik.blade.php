@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-@php $sistem = \App\Models\PengaturanSistem::aktif(); @endphp
-<html lang="id">
+@php
+    $sistem = \App\Models\PengaturanSistem::aktif();
+    $temaAktif = \App\Models\PengaturanSistem::temaAktif($sistem);
+@endphp
+<html lang="id" data-tema="{{ $temaAktif['kunci'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('judul', 'PMB') &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.tema')
     @stack('gaya')
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
@@ -18,7 +22,7 @@
                     <p class="text-xs text-slate-500">{{ $sistem->label_jenis }} &middot; Penerimaan Mahasiswa Baru</p>
                 </div>
             </a>
-            <nav class="flex items-center gap-2 text-sm">
+            <nav class="flex flex-wrap items-center gap-2 text-sm">
                 <a href="{{ route('pmb.publik.create') }}"
                    class="rounded-lg px-3 py-1.5 {{ request()->routeIs('pmb.publik.create') ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
                     Pendaftaran

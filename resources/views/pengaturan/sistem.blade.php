@@ -14,6 +14,46 @@
 
             @include('master.partials.kesalahan-validasi')
 
+            <div class="border-b border-slate-100 pb-5">
+                <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+                    <div>
+                        <h2 class="text-sm font-semibold text-slate-900">Tema Tampilan</h2>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Pilih warna aksen. Latar krem hangat tetap sama di semua tema. Perubahan berlaku untuk seluruh halaman aplikasi dan landing page setelah disimpan.
+                        </p>
+                    </div>
+                    <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                        Aktif: {{ $pilihanTema[$temaAktif]['label'] ?? $temaAktif }}
+                    </span>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    @foreach ($pilihanTema as $kunci => $opsi)
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="tema_aksen" value="{{ $kunci }}" class="peer sr-only"
+                                   @checked(old('tema_aksen', $temaAktif) === $kunci)>
+                            <span class="flex h-full flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-indigo-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-2 peer-checked:ring-indigo-200 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400 peer-focus-visible:ring-offset-2">
+                                <span class="flex items-center justify-between gap-2">
+                                    <span class="text-sm font-semibold text-slate-900">{{ $opsi['label'] ?? $kunci }}</span>
+                                    <span class="flex gap-1.5" aria-hidden="true">
+                                        @foreach ($opsi['contoh'] ?? [] as $warna)
+                                            <span class="h-6 w-6 rounded-full border border-black/10 shadow-inner" style="background-color: {{ $warna }}"></span>
+                                        @endforeach
+                                    </span>
+                                </span>
+                                <span class="text-xs leading-relaxed text-slate-600">{{ $opsi['deskripsi'] ?? '' }}</span>
+                                <span class="mt-auto text-xs font-medium text-indigo-700">
+                                    {{ $kunci === $temaAktif ? 'Sedang aktif' : 'Klik untuk memilih' }}
+                                </span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('tema_aksen')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="grid gap-4 sm:grid-cols-2">
                 <div class="sm:col-span-2">
                     <label for="nama_institusi" class="mb-1 block text-sm font-medium text-slate-700">Nama Institusi</label>

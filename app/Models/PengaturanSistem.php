@@ -38,6 +38,7 @@ class PengaturanSistem extends Model
         'foto',
         'google_drive_kredensial',
         'google_drive_shared_drive_id',
+        'tema_aksen',
     ];
 
     protected function casts(): array
@@ -66,8 +67,42 @@ class PengaturanSistem extends Model
                 'pertemuan_per_semester' => config('sdm.pertemuan_per_semester', 16),
                 'cuti_melahirkan_maks_hari' => 180,
                 'denda_perpustakaan' => config('sistem.denda_perpustakaan', 1000),
+                'tema_aksen' => config('tema.default', 'hijau_hutan'),
             ],
         );
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    public static function pilihanTema(): array
+    {
+        return (array) config('tema.pilihan', []);
+    }
+
+    public static function temaDefault(): string
+    {
+        $default = (string) config('tema.default', 'hijau_hutan');
+        $pilihan = self::pilihanTema();
+
+        return isset($pilihan[$default]) ? $default : (string) (array_key_first($pilihan) ?? $default);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function temaAktif(?self $pengaturan = null): array
+    {
+        $pengaturan ??= static::aktif();
+        $pilihan = self::pilihanTema();
+        $default = self::temaDefault();
+        $kunci = (string) ($pengaturan->tema_aksen ?: $default);
+
+        if (! isset($pilihan[$kunci])) {
+            $kunci = $default;
+        }
+
+        return array_merge(['kunci' => $kunci], $pilihan[$kunci] ?? []);
     }
 
     public function getLabelJenisAttribute(): string

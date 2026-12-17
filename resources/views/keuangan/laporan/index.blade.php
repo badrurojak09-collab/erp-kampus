@@ -73,6 +73,7 @@
         <div class="grid gap-4 lg:grid-cols-2">
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Penerimaan per Bulan</div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr><th class="px-5 py-2">Bulan</th><th class="px-5 py-2 text-right">Total</th></tr>
@@ -85,10 +86,12 @@
                         @endforelse
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Penerimaan per Prodi</div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr><th class="px-5 py-2">Prodi</th><th class="px-5 py-2 text-right">Total</th></tr>
@@ -101,10 +104,12 @@
                         @endforelse
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Penerimaan per Jenis Tagihan</div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr><th class="px-5 py-2">Jenis</th><th class="px-5 py-2 text-right">Total</th></tr>
@@ -117,11 +122,13 @@
                         @endforelse
                     </tbody>
                 </table>
+                </div>
             </div>
 
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-200 px-5 py-4 text-sm font-semibold text-slate-900">Tagihan Jatuh Tempo</div>
                 <div class="max-h-80 overflow-y-auto">
+                    <div class="overflow-x-auto">
                     <table class="w-full text-left text-sm">
                         <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                             <tr>
@@ -147,6 +154,7 @@
                             @endforelse
                         </tbody>
                     </table>
+                    </div>
                 </div>
             </div>
         </div>

@@ -1,11 +1,15 @@
-@php $sistem = \App\Models\PengaturanSistem::aktif(); @endphp
+@php
+    $sistem = \App\Models\PengaturanSistem::aktif();
+    $temaAktif = \App\Models\PengaturanSistem::temaAktif($sistem);
+@endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-tema="{{ $temaAktif['kunci'] }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Verifikasi Surat &middot; {{ $sistem->nama_institusi }}</title>
     @vite(['resources/css/app.css'])
+    @include('partials.tema')
 </head>
 <body class="min-h-screen bg-slate-100 px-4 py-10 text-slate-800 antialiased">
     <main class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

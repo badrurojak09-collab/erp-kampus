@@ -10,7 +10,8 @@
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <table class="w-full text-left text-sm">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
                 <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-5 py-3">Nama Jabatan</th>
@@ -41,6 +42,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
             {{ $jabatan->links() }}
         </div>
     </div>

@@ -44,6 +44,7 @@ class PengaturanSistemRequest extends FormRequest
             ],
             'google_drive_shared_drive_id' => ['nullable', 'string', 'max:100'],
             'hapus_google_drive' => ['nullable', 'boolean'],
+            'tema_aksen' => ['nullable', Rule::in(array_keys((array) config('tema.pilihan', [])))],
         ];
     }
 
@@ -72,6 +73,7 @@ class PengaturanSistemRequest extends FormRequest
             'denda_perpustakaan' => 'default tarif denda perpustakaan',
             'google_drive_kredensial' => 'kunci service account Google Drive',
             'google_drive_shared_drive_id' => 'ID shared drive Google Drive',
+            'tema_aksen' => 'tema tampilan',
         ];
     }
 }

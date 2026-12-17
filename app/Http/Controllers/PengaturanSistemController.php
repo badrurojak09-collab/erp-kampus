@@ -23,6 +23,8 @@ class PengaturanSistemController extends Controller
             'daftarTahun' => TahunAkademik::orderByDesc('tahun')->orderByDesc('semester')->get(),
             'tahunAktifId' => TahunAkademik::aktif()->value('id'),
             'jenis' => config('sistem.jenis', []),
+            'pilihanTema' => PengaturanSistem::pilihanTema(),
+            'temaAktif' => PengaturanSistem::temaAktif($pengaturan)['kunci'],
         ]);
     }
 
@@ -44,6 +46,10 @@ class PengaturanSistemController extends Controller
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
                 unset($data[$kolom]);
             }
+        }
+
+        if (array_key_exists('tema_aksen', $data) && trim((string) $data['tema_aksen']) === '') {
+            unset($data['tema_aksen']);
         }
 
         if ($request->boolean('hapus_logo') && $pengaturan->logo) {
