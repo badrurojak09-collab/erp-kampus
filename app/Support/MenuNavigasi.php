@@ -249,11 +249,34 @@ class MenuNavigasi
             $modul[] = self::modul('penunjang', 'Penunjang', $penunjang);
         }
 
-        $modul[] = self::modul('spmi', 'SPMI & AMI', [
-            ['label' => 'SPMI', 'rute' => 'spmi.index', 'aktif' => ['spmi.*']],
-            ['label' => 'AMI', 'rute' => 'ami.index', 'aktif' => ['ami.*']],
-            ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']],
-        ], ['segera' => true]);
+        $spmi = [];
+
+        if ($pengguna->isStafMutu()) {
+            $spmi = [
+                ['label' => 'Dasbor SPMI', 'rute' => 'spmi.index', 'aktif' => ['spmi.index']],
+                ['label' => 'Standar Mutu', 'rute' => 'spmi.standar.index', 'aktif' => ['spmi.standar.*']],
+                ['label' => 'Dokumen Mutu', 'rute' => 'spmi.dokumen.index', 'aktif' => ['spmi.dokumen.*']],
+                ['label' => 'Siklus PPEPP', 'rute' => 'spmi.siklus.index', 'aktif' => ['spmi.siklus.*']],
+                ['label' => 'AMI', 'rute' => 'ami.index', 'aktif' => ['ami.index']],
+                ['label' => 'Periode & Lingkup AMI', 'rute' => 'ami.periode.index', 'aktif' => ['ami.periode.*']],
+                ['label' => 'Auditor', 'rute' => 'ami.auditor.index', 'aktif' => ['ami.auditor.*']],
+                ['label' => 'Jadwal Audit', 'rute' => 'ami.tugas.index', 'aktif' => ['ami.tugas.*']],
+                ['label' => 'Instrumen AMI', 'rute' => 'ami.instrumen.index', 'aktif' => ['ami.instrumen.*']],
+                ['label' => 'Temuan Audit', 'rute' => 'ami.temuan.index', 'aktif' => ['ami.temuan.*']],
+                ['label' => 'Laporan AMI', 'rute' => 'ami.laporan.index', 'aktif' => ['ami.laporan.*']],
+                ['label' => 'RTM', 'rute' => 'rtm.index', 'aktif' => ['rtm.*']],
+                ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']],
+                ['label' => 'Laporan Mutu', 'rute' => 'spmi.laporan.index', 'aktif' => ['spmi.laporan.*']],
+            ];
+        } elseif ($pengguna->isDosen() || $pengguna->isMahasiswa()) {
+            $spmi = [
+                ['label' => 'Informasi Mutu', 'rute' => 'mutu.informasi', 'aktif' => ['mutu.informasi']],
+            ];
+        }
+
+        if ($spmi !== []) {
+            $modul[] = self::modul('spmi', 'SPMI & AMI', $spmi);
+        }
 
         $pddikti = [];
 

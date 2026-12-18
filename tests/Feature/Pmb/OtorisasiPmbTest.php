@@ -187,7 +187,8 @@ class OtorisasiPmbTest extends TestCase
         $this->actingAs($this->pengguna('dosen'))
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('Akreditasi')
+            ->assertSee('Informasi Mutu')
+            ->assertDontSee('Standar Mutu')
             ->assertDontSee('Gelombang PMB')
             ->assertDontSee('Data Pendaftar');
     }

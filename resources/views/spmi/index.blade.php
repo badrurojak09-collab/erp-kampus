@@ -1,99 +1,190 @@
 @extends('layouts.app')
 
-@section('judul', 'SPMI')
+@section('judul', 'Dasbor SPMI & AMI')
 
 @section('konten')
     <div class="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900">
-        <p class="font-semibold">Sistem Penjaminan Mutu Internal (SPMI)</p>
+        <p class="font-semibold">Sistem Penjaminan Mutu Internal (SPMI) &amp; Audit Mutu Internal (AMI)</p>
         <p class="mt-1 text-xs text-indigo-800">
-            Dokumen mutu, standar, dan evaluasi yang terhubung ke akreditasi program studi. Dokumen yang diunggah disimpan lokal dan dicoba ke Google Drive.
+            Satu tempat untuk standar mutu, dokumen mutu, siklus PPEPP, audit mutu internal, rapat tinjauan manajemen, dan akreditasi.
         </p>
     </div>
 
     <div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Dokumen Mutu</p>
-            <p class="mt-2 text-3xl font-bold text-indigo-600">{{ number_format($ringkasan['dokumen'], 0, ',', '.') }}</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Dokumen Berlaku</p>
-            <p class="mt-2 text-3xl font-bold text-emerald-600">{{ number_format($ringkasan['berlaku'], 0, ',', '.') }}</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Program Studi</p>
-            <p class="mt-2 text-3xl font-bold text-amber-600">{{ number_format($ringkasan['prodi'], 0, ',', '.') }}</p>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-sm text-slate-500">Data Akreditasi Prodi</p>
-            <p class="mt-2 text-3xl font-bold text-rose-600">{{ number_format($ringkasan['akreditasi'], 0, ',', '.') }}</p>
-        </div>
+        @foreach ([
+            ['judul' => 'Standar Mutu Aktif', 'nilai' => $ringkasan['standar_aktif'], 'ket' => 'dari '.$ringkasan['standar'].' standar', 'warna' => 'text-indigo-600'],
+            ['judul' => 'Dokumen Berlaku', 'nilai' => $ringkasan['berlaku'], 'ket' => 'dari '.$ringkasan['dokumen'].' dokumen', 'warna' => 'text-emerald-600'],
+            ['judul' => 'Siklus PPEPP Berjalan', 'nilai' => $ringkasan['siklus_berjalan'], 'ket' => 'dari '.$ringkasan['siklus'].' siklus', 'warna' => 'text-amber-600'],
+            ['judul' => 'Temuan AMI Terbuka', 'nilai' => $ringkasan['temuan_terbuka'], 'ket' => $ringkasan['temuan_selesai'].' temuan selesai', 'warna' => 'text-rose-600'],
+        ] as $kartu)
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm text-slate-500">{{ $kartu['judul'] }}</p>
+                <p class="mt-2 text-3xl font-bold {{ $kartu['warna'] }}">{{ number_format($kartu['nilai'], 0, ',', '.') }}</p>
+                <p class="text-xs text-slate-500">{{ $kartu['ket'] }}</p>
+            </div>
+        @endforeach
     </div>
 
-    @if ($bisaKelola)
-        <div class="mb-5 grid gap-4 lg:grid-cols-2">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 class="mb-3 text-sm font-semibold text-slate-900">Unggah Dokumen SPMI</h2>
-                <form method="POST" action="{{ route('spmi.unggah') }}" enctype="multipart/form-data" class="space-y-3">
-                    @csrf
-                    @include('master.partials.kesalahan-validasi')
-                    <div>
-                        <label for="judul" class="mb-1 block text-xs font-medium text-slate-600">Judul</label>
-                        <input id="judul" name="judul" type="text" maxlength="200" required value="{{ old('judul') }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                    </div>
-                    <div class="grid gap-3 sm:grid-cols-3">
-                        <div>
-                            <label for="jenis" class="mb-1 block text-xs font-medium text-slate-600">Jenis</label>
-                            <select id="jenis" name="jenis" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                                @foreach (\App\Models\SpmiDokumen::JENIS as $nilai => $label)
-                                    <option value="{{ $nilai }}" @selected(old('jenis', 'kebijakan') === $nilai)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label for="tahun" class="mb-1 block text-xs font-medium text-slate-600">Tahun</label>
-                            <input id="tahun" name="tahun" type="number" min="2000" max="2100" value="{{ old('tahun', now()->year) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        </div>
-                        <div>
-                            <label for="status" class="mb-1 block text-xs font-medium text-slate-600">Status</label>
-                            <select id="status" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                                @foreach (\App\Models\SpmiDokumen::STATUS as $nilai => $label)
-                                    <option value="{{ $nilai }}" @selected(old('status', 'berlaku') === $nilai)>{{ $label }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <label for="prodi_id" class="mb-1 block text-xs font-medium text-slate-600">Program Studi (opsional)</label>
-                        <select id="prodi_id" name="prodi_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                            <option value="">Institusi</option>
-                            @foreach ($prodi as $item)
-                                <option value="{{ $item->id }}" @selected((int) old('prodi_id') === $item->id)>{{ $item->nama_lengkap }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="file" class="mb-1 block text-xs font-medium text-slate-600">Berkas Dokumen</label>
-                        <input id="file" name="file" type="file" required accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <p class="mt-1 text-xs text-slate-500">PDF, gambar, Word, atau Excel. Maksimal 8 MB. Disimpan lokal dan dicoba ke Google Drive.</p>
-                    </div>
-                    <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Unggah Dokumen</button>
-                </form>
-            </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 class="mb-2 text-sm font-semibold text-slate-900">Sinkron Google Drive</h2>
-                <p class="mb-3 text-xs text-slate-500">Unggah dokumen SPMI dan scan surat lama yang belum ada di Google Drive. Bila Drive tidak tersedia, berkas tetap tersimpan lokal.</p>
-                <form method="POST" action="{{ route('spmi.sinkron-drive') }}" onsubmit="return confirm('Unggah dokumen lama yang belum ada di Google Drive?');">
-                    @csrf
-                    <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkronkan ke Google Drive</button>
-                </form>
-            </div>
+    @if ($hampirHabis->isNotEmpty())
+        <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p class="font-semibold">{{ $hampirHabis->count() }} akreditasi prodi perlu perhatian (segera berakhir, kritis, atau kedaluwarsa).</p>
+            <ul class="mt-2 space-y-1 text-xs">
+                @foreach ($hampirHabis as $item)
+                    <li>
+                        {{ $item->prodi?->nama_lengkap ?? 'Prodi' }} &mdash; {{ $item->label_peringatan }} pada {{ $item->masa_berlaku_akhir?->format('d/m/Y') }}
+                        ({{ ($item->sisa_hari ?? 0) >= 0 ? 'sisa '.$item->sisa_hari.' hari' : 'lewat '.abs($item->sisa_hari ?? 0).' hari' }}).
+                    </li>
+                @endforeach
+            </ul>
         </div>
     @endif
 
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-5 py-4">
-            <h2 class="text-sm font-semibold text-slate-900">Dokumen SPMI</h2>
-            <p class="text-xs text-slate-500">Data terhubung ke program studi dan akreditasi prodi.</p>
+    @if ($bisaKelola)
+        <div class="mb-6 flex flex-wrap gap-2">
+            <a href="{{ route('spmi.standar.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Standar Mutu</a>
+            <a href="{{ route('spmi.dokumen.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Unggah Dokumen Mutu</a>
+            <a href="{{ route('spmi.siklus.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Buat Siklus PPEPP</a>
+            <a href="{{ route('ami.periode.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Buat Periode AMI</a>
+            <a href="{{ route('rtm.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Jadwalkan RTM</a>
+        </div>
+    @endif
+
+    <div class="grid gap-6 xl:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="text-sm font-semibold text-slate-900">Capaian Standar Tahun Aktif</h2>
+                @if ($siklusAktif)
+                    <a href="{{ route('spmi.siklus.show', $siklusAktif) }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">{{ $siklusAktif->nama }}</a>
+                @endif
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Standar</th>
+                            <th class="px-5 py-3 text-right">Target</th>
+                            <th class="px-5 py-3 text-right">Realisasi</th>
+                            <th class="px-5 py-3 text-right">Capaian</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($capaianStandar as $baris)
+                            <tr>
+                                <td class="px-5 py-3 text-slate-700">{{ $baris['kode'] }} &middot; {{ $baris['standar'] }}</td>
+                                <td class="px-5 py-3 text-right text-slate-600">{{ number_format($baris['target'], 0, ',', '.') }}</td>
+                                <td class="px-5 py-3 text-right text-slate-600">{{ number_format($baris['realisasi'], 0, ',', '.') }}</td>
+                                <td class="px-5 py-3 text-right font-semibold text-slate-800">{{ $baris['persentase'] !== null ? number_format($baris['persentase'], 1, ',', '.').'%' : '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">Belum ada sasaran PPEPP.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="text-sm font-semibold text-slate-900">Progres Siklus PPEPP</h2>
+                <a href="{{ route('spmi.siklus.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua siklus</a>
+            </div>
+            <div class="space-y-3 p-5">
+                @forelse ($siklusBerjalan as $item)
+                    <div class="rounded-xl border border-slate-200 p-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <a href="{{ route('spmi.siklus.show', $item) }}" class="text-sm font-semibold text-slate-800 hover:text-indigo-700">{{ $item->nama }}</a>
+                            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{{ $item->label_status }}</span>
+                        </div>
+                        <p class="mt-1 text-xs text-slate-500">{{ $item->periode }} &middot; {{ $item->tahunAkademik?->label ?? '-' }} &middot; {{ $item->items->count() }} sasaran</p>
+                        <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                            <div class="h-2 rounded-full bg-indigo-600" style="width: {{ $item->persentase_progres }}%"></div>
+                        </div>
+                        <p class="mt-1 text-right text-xs text-slate-500">{{ $item->persentase_progres }}% tahap PPEPP selesai</p>
+                    </div>
+                @empty
+                    <p class="text-sm text-slate-500">Belum ada siklus PPEPP berjalan.</p>
+                @endforelse
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 grid gap-6 xl:grid-cols-2">
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <h2 class="text-sm font-semibold text-slate-900">Akreditasi Program Studi</h2>
+                <a href="{{ route('akreditasi.prodi.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Daftar prodi</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">Program Studi</th>
+                            <th class="px-5 py-3">Peringkat</th>
+                            <th class="px-5 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse ($akreditasiProdi as $prodi)
+                            <tr>
+                                <td class="px-5 py-3 text-slate-700">{{ $prodi->nama_lengkap }}</td>
+                                <td class="px-5 py-3 text-slate-600">{{ $prodi->akreditasiTerbaru?->peringkat ?? '-' }}</td>
+                                <td class="px-5 py-3">
+                                    @if ($prodi->akreditasiTerbaru)
+                                        <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $prodi->akreditasiTerbaru->kelas_peringatan }}">{{ $prodi->akreditasiTerbaru->label_peringatan }}</span>
+                                    @else
+                                        <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">Belum Ada Data</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="3" class="px-5 py-6 text-center text-slate-500">Belum ada data prodi.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="space-y-6">
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                    <h2 class="text-sm font-semibold text-slate-900">Jadwal Audit Mendatang</h2>
+                    <a href="{{ route('ami.tugas.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua jadwal</a>
+                </div>
+                <ul class="divide-y divide-slate-100 text-sm">
+                    @forelse ($jadwalAudit as $tugas)
+                        <li class="px-5 py-3">
+                            <p class="font-medium text-slate-800">{{ $tugas->tanggal?->format('d/m/Y') }} &middot; {{ $tugas->auditor?->nama ?? '-' }}</p>
+                            <p class="text-xs text-slate-500">{{ $tugas->periode?->nama }} &middot; {{ $tugas->prodi?->nama_lengkap ?? $tugas->unitKerja?->nama ?? 'Institusi' }} &middot; {{ $tugas->ruang ?? '-' }}</p>
+                        </li>
+                    @empty
+                        <li class="px-5 py-6 text-center text-slate-500">Tidak ada jadwal audit mendatang.</li>
+                    @endforelse
+                </ul>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                    <h2 class="text-sm font-semibold text-slate-900">Jadwal RTM Mendatang</h2>
+                    <a href="{{ route('rtm.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua RTM</a>
+                </div>
+                <ul class="divide-y divide-slate-100 text-sm">
+                    @forelse ($jadwalRtm as $item)
+                        <li class="px-5 py-3">
+                            <a href="{{ route('rtm.show', $item) }}" class="font-medium text-slate-800 hover:text-indigo-700">{{ $item->tanggal?->format('d/m/Y') }}</a>
+                            <p class="text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($item->agenda, 120) }}</p>
+                        </li>
+                    @empty
+                        <li class="px-5 py-6 text-center text-slate-500">Tidak ada jadwal RTM mendatang.</li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+            <h2 class="text-sm font-semibold text-slate-900">Dokumen Mutu Terbaru</h2>
+            <a href="{{ route('spmi.dokumen.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua dokumen</a>
         </div>
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -102,37 +193,21 @@
                         <th class="px-5 py-3">Judul</th>
                         <th class="px-5 py-3">Jenis</th>
                         <th class="px-5 py-3">Program Studi</th>
-                        <th class="px-5 py-3">Akreditasi</th>
                         <th class="px-5 py-3">Tahun</th>
                         <th class="px-5 py-3">Status</th>
-                        <th class="px-5 py-3">Berkas</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
-                    @forelse ($dokumen as $item)
+                    @forelse ($dokumen->take(8) as $item)
                         <tr class="hover:bg-slate-50">
                             <td class="px-5 py-3 font-medium text-slate-800">{{ $item->judul }}</td>
                             <td class="px-5 py-3 text-slate-600">{{ $item->label_jenis }}</td>
                             <td class="px-5 py-3 text-slate-600">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->akreditasiProdi ? ($item->akreditasiProdi->peringkat.' - '.$item->akreditasiProdi->lembaga) : '-' }}</td>
                             <td class="px-5 py-3 text-slate-600">{{ $item->tahun ?? '-' }}</td>
                             <td class="px-5 py-3 text-slate-600">{{ $item->label_status }}</td>
-                            <td class="px-5 py-3 text-xs text-slate-600">
-                                @if ($item->file)
-                                    <p>{{ $item->penyimpanan === 'drive' ? 'Google Drive' : 'Lokal' }}</p>
-                                    @if ($item->drive_url)
-                                        <a href="{{ $item->drive_url }}" target="_blank" class="text-indigo-700 hover:underline">Buka di Drive</a>
-                                    @endif
-                                    <a href="{{ asset('uploads/'.$item->file) }}" target="_blank" class="ml-1 text-indigo-700 hover:underline">Lokal</a>
-                                @else
-                                    -
-                                @endif
-                            </td>
                         </tr>
                     @empty
-                        <tr>
-                            <td colspan="7" class="px-5 py-8 text-center text-slate-500">Belum ada dokumen SPMI.</td>
-                        </tr>
+                        <tr><td colspan="5" class="px-5 py-6 text-center text-slate-500">Belum ada dokumen SPMI.</td></tr>
                     @endforelse
                 </tbody>
             </table>

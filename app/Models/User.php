@@ -27,6 +27,7 @@ class User extends Authenticatable
         'pustakawan' => 'Pustakawan',
         'admin_umum' => 'Admin Umum',
         'admin_pmb' => 'Admin PMB',
+        'admin_spmi' => 'Admin SPMI & AMI',
         'operator_prodi' => 'Operator Prodi',
         'dosen' => 'Dosen',
         'mahasiswa' => 'Mahasiswa',
@@ -87,6 +88,33 @@ class User extends Authenticatable
     public function isAdminPmb(): bool
     {
         return $this->hasAnyRole(['super_admin', 'admin_pmb']);
+    }
+
+    /**
+     * Pengelola penuh modul SPMI & AMI.
+     */
+    public function isAdminSpmi(): bool
+    {
+        return $this->hasAnyRole(['super_admin', 'admin_spmi']);
+    }
+
+    /**
+     * Staf internal yang boleh melihat halaman admin SPMI & AMI (read-only
+     * untuk selain super admin dan admin SPMI).
+     */
+    public function isStafMutu(): bool
+    {
+        return $this->hasAnyRole([
+            'super_admin',
+            'admin_spmi',
+            'admin_akademik',
+            'admin_keuangan',
+            'admin_sdm',
+            'pustakawan',
+            'admin_umum',
+            'admin_pmb',
+            'operator_prodi',
+        ]);
     }
 
     /**

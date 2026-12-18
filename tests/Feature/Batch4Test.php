@@ -419,7 +419,7 @@ class Batch4Test extends TestCase
     {
         Storage::fake('unggahan');
         $this->palsukanGoogleDrive();
-        $adminPmb = $this->pengguna('admin_pmb');
+        $adminSpmi = $this->pengguna('admin_spmi');
 
         $superAdmin = $this->pengguna('super_admin');
         $this->actingAs($superAdmin)->put(route('pengaturan-sistem.update'), [
@@ -430,7 +430,7 @@ class Batch4Test extends TestCase
             'google_drive_kredensial' => $this->kunciUji(),
         ])->assertSessionHasNoErrors()->assertRedirect();
 
-        $this->actingAs($adminPmb)->post(route('spmi.unggah'), [
+        $this->actingAs($adminSpmi)->post(route('spmi.unggah'), [
             'judul' => 'Kebijakan Mutu Uji',
             'jenis' => 'kebijakan',
             'tahun' => 2026,

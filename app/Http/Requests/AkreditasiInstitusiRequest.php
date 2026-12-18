@@ -10,7 +10,7 @@ class AkreditasiInstitusiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdminPmb() ?? false;
+        return $this->user()?->isAdminPmb() || $this->user()?->isAdminSpmi();
     }
 
     public function rules(): array
@@ -21,6 +21,9 @@ class AkreditasiInstitusiRequest extends FormRequest
             'nomor_sk' => ['required', 'string', 'max:100'],
             'tanggal_sk' => ['required', 'date'],
             'masa_berlaku_akhir' => ['required', 'date', 'after:tanggal_sk'],
+            'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:8192'],
+            'status' => ['nullable', Rule::in(array_keys(AkreditasiProdi::STATUS))],
+            'keterangan' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -32,6 +35,7 @@ class AkreditasiInstitusiRequest extends FormRequest
             'nomor_sk' => 'nomor SK',
             'tanggal_sk' => 'tanggal SK',
             'masa_berlaku_akhir' => 'masa berlaku akhir',
+            'file_sk' => 'berkas SK',
         ];
     }
 }

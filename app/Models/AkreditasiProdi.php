@@ -35,7 +35,12 @@ class AkreditasiProdi extends Model
 
     protected $table = 'akreditasi_prodi';
 
-    protected $fillable = ['prodi_id', 'peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir'];
+    public const STATUS = [
+        'aktif' => 'Aktif',
+        'riwayat' => 'Riwayat',
+    ];
+
+    protected $fillable = ['prodi_id', 'peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan'];
 
     protected function casts(): array
     {
@@ -53,6 +58,16 @@ class AkreditasiProdi extends Model
     public function spmiDokumen(): HasMany
     {
         return $this->hasMany(SpmiDokumen::class);
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        return self::STATUS[$this->status] ?? (string) $this->status;
+    }
+
+    public function getUrlFileSkAttribute(): ?string
+    {
+        return $this->file_sk ? asset('uploads/'.$this->file_sk) : null;
     }
 
     public function amiAudit(): HasMany

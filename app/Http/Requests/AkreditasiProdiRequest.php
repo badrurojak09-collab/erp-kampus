@@ -10,32 +10,21 @@ class AkreditasiProdiRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return $this->user()?->isAdminPmb() ?? false;
+        return $this->user()?->isAdminPmb() || $this->user()?->isAdminSpmi();
     }
 
     public function rules(): array
     {
-        $akreditasi = $this->route('akreditasi');
-
         return [
-            'prodi_id' => [
-                'required',
-                'integer',
-                Rule::exists('prodi', 'id')->whereNull('deleted_at'),
-                Rule::unique('akreditasi_prodi', 'prodi_id')->ignore($akreditasi),
-            ],
+            'prodi_id' => ['required', 'integer', Rule::exists('prodi', 'id')->whereNull('deleted_at')],
             'peringkat' => ['required', Rule::in(AkreditasiProdi::PERINGKAT)],
             'lembaga' => ['required', 'string', 'max:50'],
             'nomor_sk' => ['required', 'string', 'max:100'],
             'tanggal_sk' => ['required', 'date'],
             'masa_berlaku_akhir' => ['required', 'date', 'after:tanggal_sk'],
-        ];
-    }
-
-    public function messages(): array
-    {
-        return [
-            'prodi_id.unique' => 'Program studi ini sudah punya data akreditasi. Ubah data yang sudah ada.',
+            'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:8192'],
+            'status' => ['nullable', Rule::in(array_keys(AkreditasiProdi::STATUS))],
+            'keterangan' => ['nullable', 'string', 'max:2000'],
         ];
     }
 
@@ -48,6 +37,7 @@ class AkreditasiProdiRequest extends FormRequest
             'nomor_sk' => 'nomor SK',
             'tanggal_sk' => 'tanggal SK',
             'masa_berlaku_akhir' => 'masa berlaku akhir',
+            'file_sk' => 'berkas SK',
         ];
     }
 }

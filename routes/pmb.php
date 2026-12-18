@@ -1,8 +1,5 @@
 <?php
 
-use App\Http\Controllers\AkreditasiInstitusiController;
-use App\Http\Controllers\AkreditasiProdiController;
-use App\Http\Controllers\AmiController;
 use App\Http\Controllers\GelombangPmbController;
 use App\Http\Controllers\JalurPmbController;
 use App\Http\Controllers\LaporanPddiktiController;
@@ -10,7 +7,6 @@ use App\Http\Controllers\PendaftaranPmbController;
 use App\Http\Controllers\PendaftaranPublikController;
 use App\Http\Controllers\PengaturanPmbController;
 use App\Http\Controllers\SeleksiPmbController;
-use App\Http\Controllers\SpmiController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -63,28 +59,4 @@ Route::middleware(['auth', 'role:super_admin|admin_pmb'])->prefix('pmb')->name('
     Route::get('laporan-pddikti/mahasiswa.csv', [LaporanPddiktiController::class, 'mahasiswaCsv'])->name('laporan.mahasiswa-csv');
     Route::get('laporan-pddikti/dosen.csv', [LaporanPddiktiController::class, 'dosenCsv'])->name('laporan.dosen-csv');
     Route::get('laporan-pddikti/prodi.csv', [LaporanPddiktiController::class, 'prodiCsv'])->name('laporan.prodi-csv');
-});
-
-/*
-|--------------------------------------------------------------------------
-| Akreditasi: semua pengguna internal boleh melihat, hanya admin PMB mengubah
-|--------------------------------------------------------------------------
-*/
-Route::middleware('auth')->group(function () {
-    Route::get('akreditasi', [AkreditasiProdiController::class, 'index'])->name('akreditasi.index');
-    Route::get('spmi', [SpmiController::class, 'index'])->name('spmi.index');
-    Route::post('spmi/unggah', [SpmiController::class, 'unggah'])->name('spmi.unggah');
-    Route::post('spmi/sinkron-drive', [SpmiController::class, 'sinkronDrive'])->name('spmi.sinkron-drive');
-    Route::get('ami', [AmiController::class, 'index'])->name('ami.index');
-
-    Route::middleware('role:super_admin|admin_pmb')->group(function () {
-        Route::get('akreditasi/prodi/create', [AkreditasiProdiController::class, 'create'])->name('akreditasi.prodi.create');
-        Route::post('akreditasi/prodi', [AkreditasiProdiController::class, 'store'])->name('akreditasi.prodi.store');
-        Route::get('akreditasi/prodi/{akreditasi}/edit', [AkreditasiProdiController::class, 'edit'])->name('akreditasi.prodi.edit');
-        Route::put('akreditasi/prodi/{akreditasi}', [AkreditasiProdiController::class, 'update'])->name('akreditasi.prodi.update');
-        Route::delete('akreditasi/prodi/{akreditasi}', [AkreditasiProdiController::class, 'destroy'])->name('akreditasi.prodi.destroy');
-
-        Route::get('akreditasi/institusi', [AkreditasiInstitusiController::class, 'edit'])->name('akreditasi.institusi.edit');
-        Route::put('akreditasi/institusi', [AkreditasiInstitusiController::class, 'update'])->name('akreditasi.institusi.update');
-    });
 });

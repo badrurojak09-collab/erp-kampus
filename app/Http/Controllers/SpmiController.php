@@ -2,46 +2,126 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AkreditasiProdi;
+use App\Models\AkreditasiInstitusi;
+use App\Models\AmiPeriode;
+use App\Models\AmiTemuan;
+use App\Models\AmiTugas;
 use App\Models\Prodi;
+use App\Models\Rtm;
 use App\Models\SpmiDokumen;
+use App\Models\SpmiSiklus;
+use App\Models\SpmiStandar;
+use App\Models\TahunAkademik;
 use App\Services\GoogleDriveService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class SpmiController extends Controller
 {
     public function index(): View
     {
-        $dokumen = SpmiDokumen::with(['prodi', 'akreditasiProdi'])
+        $this->pastikanStafMutu();
+
+        $dokumen = SpmiDokumen::with(['prodi', 'unitKerja'])
             ->orderByDesc('tahun')
             ->orderByDesc('id')
             ->get();
 
+        $tahunAktif = TahunAkademik::aktif()->first();
+        $siklusAktif = SpmiSiklus::with(['tahunAkademik', 'items.standar'])
+            ->when($tahunAktif, fn ($query) => $query->where('tahun_akademik_id', $tahunAktif->id))
+            ->orderByDesc('id')
+            ->first();
+
+        if ($siklusAktif === null) {
+            $siklusAktif = SpmiSiklus::with(['tahunAkademik', 'items.standar'])->orderByDesc('id')->first();
+        }
+
+        $capaianStandar = collect();
+
+        if ($siklusAktif) {
+            $capaianStandar = $siklusAktif->items
+                ->groupBy('standar_id')
+                ->map(function (Collection $items) {
+                    $standar = $items->first()->standar;
+                    $totalTarget = (float) $items->sum(fn ($item) => (float) $item->target);
+                    $totalRealisasi = (float) $items->sum(fn ($item) => (float) ($item->realisasi ?? 0));
+
+                    return [
+                        'standar' => $standar?->nama ?? '-',
+                        'kode' => $standar?->kode ?? '-',
+                        'target' => $totalTarget,
+                        'realisasi' => $totalRealisasi,
+                        'persentase' => $totalTarget > 0 ? round($totalRealisasi / $totalTarget * 100, 1) : null,
+                    ];
+                })
+                ->values();
+        }
+
+        $akreditasiProdi = Prodi::with('akreditasiTerbaru')->orderBy('nama')->get();
+
+        $hampirHabis = $akreditasiProdi
+            ->map(fn (Prodi $prodi) => $prodi->akreditasiTerbaru)
+            ->filter(fn ($akreditasi) => $akreditasi !== null && in_array($akreditasi->status_peringatan, ['segera', 'kritis', 'kedaluwarsa'], true))
+            ->values();
+
+        $siklusBerjalan = SpmiSiklus::with(['tahunAkademik', 'items'])
+            ->whereIn('status', ['direncanakan', 'berjalan', 'dievaluasi'])
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get();
+
         return view('spmi.index', [
             'dokumen' => $dokumen,
+            'dokumenBerlaku' => $dokumen->where('status', 'berlaku')->count(),
             'ringkasan' => [
+                'standar' => SpmiStandar::count(),
+                'standar_aktif' => SpmiStandar::where('is_aktif', true)->count(),
                 'dokumen' => $dokumen->count(),
                 'berlaku' => $dokumen->where('status', 'berlaku')->count(),
-                'prodi' => Prodi::count(),
-                'akreditasi' => AkreditasiProdi::count(),
+                'siklus' => SpmiSiklus::count(),
+                'siklus_berjalan' => SpmiSiklus::where('status', 'berjalan')->count(),
+                'temuan_terbuka' => AmiTemuan::whereIn('status', ['terbuka', 'dalam_perbaikan'])->count(),
+                'temuan_selesai' => AmiTemuan::where('status', 'selesai')->count(),
+                'periode_ami' => AmiPeriode::count(),
+                'akreditasi_hampir_habis' => $hampirHabis->count(),
+                'prodi' => $akreditasiProdi->count(),
+                'rtm' => Rtm::count(),
             ],
-            'prodi' => Prodi::orderBy('nama')->get(),
-            'bisaKelola' => (bool) auth()->user()?->hasAnyRole(['super_admin', 'admin_pmb']),
+            'siklusAktif' => $siklusAktif,
+            'siklusBerjalan' => $siklusBerjalan,
+            'capaianStandar' => $capaianStandar,
+            'akreditasiProdi' => $akreditasiProdi,
+            'hampirHabis' => $hampirHabis,
+            'jadwalAudit' => AmiTugas::with(['periode', 'auditor', 'unitKerja', 'prodi'])
+                ->whereDate('tanggal', '>=', today())
+                ->orderBy('tanggal')
+                ->limit(5)
+                ->get(),
+            'jadwalRtm' => Rtm::whereDate('tanggal', '>=', today())->orderBy('tanggal')->limit(5)->get(),
+            'bisaKelola' => (bool) auth()->user()?->isAdminSpmi(),
         ]);
     }
 
     public function unggah(Request $request, GoogleDriveService $drive): RedirectResponse
     {
-        abort_unless($request->user()?->hasAnyRole(['super_admin', 'admin_pmb']), 403);
+        $this->pastikanKelolaSpmi();
 
         $data = $request->validate([
             'judul' => ['required', 'string', 'max:200'],
-            'jenis' => ['required', 'in:'.implode(',', array_keys(SpmiDokumen::JENIS))],
+            'kode' => ['nullable', 'string', 'max:50'],
+            'jenis' => ['required', Rule::in(array_keys(SpmiDokumen::JENIS))],
+            'versi' => ['nullable', 'string', 'max:20'],
             'tahun' => ['nullable', 'integer', 'min:2000', 'max:2100'],
-            'status' => ['required', 'in:'.implode(',', array_keys(SpmiDokumen::STATUS))],
+            'tanggal_terbit' => ['nullable', 'date'],
+            'status' => ['required', Rule::in(array_keys(SpmiDokumen::STATUS))],
             'prodi_id' => ['nullable', 'integer', 'exists:prodi,id'],
+            'unit_kerja_id' => ['nullable', 'integer', 'exists:unit_kerja,id'],
+            'pemilik' => ['nullable', 'string', 'max:150'],
+            'ringkasan' => ['nullable', 'string', 'max:3000'],
             'keterangan' => ['nullable', 'string', 'max:2000'],
             'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx,xls,xlsx', 'max:8192'],
         ]);
@@ -49,16 +129,10 @@ class SpmiController extends Controller
         $berkas = $request->file('file');
         $path = $berkas->store('spmi', 'unggahan');
 
-        $dokumen = SpmiDokumen::create([
-            'judul' => $data['judul'],
-            'jenis' => $data['jenis'],
-            'tahun' => $data['tahun'] ?? null,
-            'status' => $data['status'],
-            'prodi_id' => $data['prodi_id'] ?? null,
-            'keterangan' => $data['keterangan'] ?? null,
+        $dokumen = SpmiDokumen::create(array_merge($data, [
             'file' => $path,
             'penyimpanan' => 'lokal',
-        ]);
+        ]));
 
         $drive->unggahBerkasSpmi(
             $dokumen,
@@ -70,12 +144,28 @@ class SpmiController extends Controller
         return back()->with('sukses', 'Dokumen SPMI disimpan.');
     }
 
-    public function sinkronDrive(Request $request, GoogleDriveService $drive): RedirectResponse
+    public function sinkronDrive(GoogleDriveService $drive): RedirectResponse
     {
-        abort_unless($request->user()?->hasAnyRole(['super_admin', 'admin_pmb']), 403);
+        $this->pastikanKelolaSpmi();
 
         $hasil = $drive->unggahDokumenLama();
 
         return back()->with($hasil['berhasil'] > 0 || $hasil['gagal'] === 0 ? 'sukses' : 'gagal', $hasil['pesan']);
+    }
+
+    /**
+     * Halaman Informasi Mutu untuk dosen dan mahasiswa (read-only).
+     */
+    public function informasi(): View
+    {
+        return view('spmi.informasi', [
+            'dokumen' => SpmiDokumen::with(['prodi', 'unitKerja'])
+                ->where('status', 'berlaku')
+                ->orderByDesc('tahun')
+                ->orderByDesc('id')
+                ->get(),
+            'akreditasiProdi' => Prodi::with('akreditasiTerbaru')->orderBy('nama')->get(),
+            'institusi' => AkreditasiInstitusi::aktif(),
+        ]);
     }
 }

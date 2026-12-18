@@ -6,7 +6,11 @@ use App\Http\Requests\AkreditasiProdiRequest;
 use App\Models\AkreditasiInstitusi;
 use App\Models\AkreditasiProdi;
 use App\Models\Prodi;
+use App\Models\SpmiDokumen;
+use App\Models\SpmiStandar;
+use App\Services\AkreditasiPersiapanService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class AkreditasiProdiController extends Controller
@@ -16,16 +20,54 @@ class AkreditasiProdiController extends Controller
         $this->authorize('viewAny', AkreditasiProdi::class);
 
         $daftar = AkreditasiProdi::with('prodi')
-            ->get()
-            ->sortBy(fn (AkreditasiProdi $a) => $a->prodi?->nama ?? '')
-            ->values();
+            ->orderByDesc('masa_berlaku_akhir')
+            ->orderByDesc('id')
+            ->get();
+
+        $bisaKelola = (bool) (auth()->user()?->isAdminPmb() || auth()->user()?->isAdminSpmi());
 
         return view('pmb.akreditasi.index', [
             'daftar' => $daftar,
             'institusi' => AkreditasiInstitusi::aktif(),
-            'perluPerhatian' => $daftar->filter(fn (AkreditasiProdi $a) => in_array($a->status_kedaluwarsa, ['segera', 'kedaluwarsa'], true)),
+            'perluPerhatian' => $daftar->filter(fn (AkreditasiProdi $a) => in_array($a->status_peringatan, ['segera', 'kritis', 'kedaluwarsa'], true)),
             'prodiTanpaAkreditasi' => Prodi::whereDoesntHave('akreditasiProdi')->orderBy('nama')->get(),
             'batasBulan' => (int) config('pmb.akreditasi_peringatan_bulan', 6),
+            'bisaKelola' => $bisaKelola,
+            'jumlahRiwayat' => $daftar->count(),
+        ]);
+    }
+
+    public function daftarProdi(): View
+    {
+        $this->authorize('viewAny', AkreditasiProdi::class);
+
+        $prodi = Prodi::with('akreditasiTerbaru')
+            ->withCount('akreditasiProdi as jumlah_riwayat')
+            ->orderBy('nama')
+            ->get();
+
+        return view('pmb.akreditasi.prodi-index', [
+            'prodi' => $prodi,
+            'institusi' => AkreditasiInstitusi::aktif(),
+        ]);
+    }
+
+    public function show(Prodi $prodi, AkreditasiPersiapanService $persiapan): View
+    {
+        $this->authorize('viewAny', AkreditasiProdi::class);
+
+        $riwayat = $prodi->akreditasiProdi()
+            ->orderByDesc('masa_berlaku_akhir')
+            ->orderByDesc('id')
+            ->get();
+
+        return view('pmb.akreditasi.prodi-show', [
+            'prodi' => $prodi,
+            'riwayat' => $riwayat,
+            'persiapan' => $persiapan->ringkasan($prodi->id),
+            'dokumenMutu' => SpmiDokumen::where('prodi_id', $prodi->id)->orderByDesc('tahun')->orderByDesc('id')->get(),
+            'standar' => SpmiStandar::with('indikator')->orderBy('nomor_urut')->orderBy('kode')->get(),
+            'bisaKelola' => (bool) (auth()->user()?->isAdminPmb() || auth()->user()?->isAdminSpmi()),
         ]);
     }
 
@@ -34,8 +76,8 @@ class AkreditasiProdiController extends Controller
         $this->authorize('create', AkreditasiProdi::class);
 
         return view('pmb.akreditasi.form', [
-            'akreditasi' => new AkreditasiProdi,
-            'prodi' => Prodi::whereDoesntHave('akreditasiProdi')->orderBy('nama')->get(),
+            'akreditasi' => new AkreditasiProdi(['status' => 'aktif']),
+            'prodi' => Prodi::orderBy('nama')->get(),
         ]);
     }
 
@@ -43,7 +85,14 @@ class AkreditasiProdiController extends Controller
     {
         $this->authorize('create', AkreditasiProdi::class);
 
-        AkreditasiProdi::create($request->validated());
+        $data = $request->validated();
+        $data['status'] = $data['status'] ?? 'aktif';
+
+        if ($request->hasFile('file_sk')) {
+            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+        }
+
+        AkreditasiProdi::create($data);
 
         return redirect()->route('akreditasi.index')->with('sukses', 'Data akreditasi prodi ditambahkan.');
     }
@@ -62,7 +111,17 @@ class AkreditasiProdiController extends Controller
     {
         $this->authorize('update', $akreditasi);
 
-        $akreditasi->update($request->validated());
+        $data = $request->validated();
+        $data['status'] = $data['status'] ?? ($akreditasi->status ?: 'aktif');
+
+        if ($request->hasFile('file_sk')) {
+            if ($akreditasi->file_sk && Storage::disk('unggahan')->exists($akreditasi->file_sk)) {
+                Storage::disk('unggahan')->delete($akreditasi->file_sk);
+            }
+            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+        }
+
+        $akreditasi->update($data);
 
         return redirect()->route('akreditasi.index')->with('sukses', 'Data akreditasi prodi diperbarui.');
     }
@@ -70,6 +129,10 @@ class AkreditasiProdiController extends Controller
     public function destroy(AkreditasiProdi $akreditasi): RedirectResponse
     {
         $this->authorize('delete', $akreditasi);
+
+        if ($akreditasi->file_sk && Storage::disk('unggahan')->exists($akreditasi->file_sk)) {
+            Storage::disk('unggahan')->delete($akreditasi->file_sk);
+        }
 
         $akreditasi->delete();
 

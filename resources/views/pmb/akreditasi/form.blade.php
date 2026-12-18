@@ -4,7 +4,7 @@
 
 @section('konten')
     <div class="max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <form method="POST" action="{{ $akreditasi->exists ? route('akreditasi.prodi.update', $akreditasi) : route('akreditasi.prodi.store') }}" class="space-y-4">
+        <form method="POST" action="{{ $akreditasi->exists ? route('akreditasi.prodi.update', $akreditasi) : route('akreditasi.prodi.store') }}" enctype="multipart/form-data" class="space-y-4">
             @csrf
             @if ($akreditasi->exists)
                 @method('PUT')
@@ -20,9 +20,7 @@
                         <option value="{{ $p->id }}" @selected((string) old('prodi_id', $akreditasi->prodi_id) === (string) $p->id)>{{ $p->nama_lengkap }}</option>
                     @endforeach
                 </select>
-                @if ($prodi->isEmpty())
-                    <p class="mt-1 text-xs text-amber-700">Semua prodi sudah punya data akreditasi.</p>
-                @endif
+                <p class="mt-1 text-xs text-slate-500">Satu prodi dapat memiliki lebih dari satu riwayat akreditasi.</p>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -56,6 +54,26 @@
                     <label for="masa_berlaku_akhir" class="mb-1 block text-sm font-medium text-slate-700">Masa Berlaku Akhir</label>
                     <input id="masa_berlaku_akhir" name="masa_berlaku_akhir" type="date" required value="{{ old('masa_berlaku_akhir', $akreditasi->masa_berlaku_akhir?->toDateString()) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
+                <div>
+                    <label for="status" class="mb-1 block text-sm font-medium text-slate-700">Status Data</label>
+                    <select id="status" name="status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        @foreach (\App\Models\AkreditasiProdi::STATUS as $nilai => $label)
+                            <option value="{{ $nilai }}" @selected(old('status', $akreditasi->status ?? 'aktif') === $nilai)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="file_sk" class="mb-1 block text-sm font-medium text-slate-700">Berkas SK (PDF)</label>
+                    <input id="file_sk" name="file_sk" type="file" accept=".pdf" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    @if ($akreditasi->file_sk)
+                        <a href="{{ asset('uploads/'.$akreditasi->file_sk) }}" target="_blank" class="text-xs text-indigo-700 hover:underline">Lihat berkas saat ini</a>
+                    @endif
+                </div>
+            </div>
+
+            <div>
+                <label for="keterangan" class="mb-1 block text-sm font-medium text-slate-700">Keterangan</label>
+                <textarea id="keterangan" name="keterangan" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('keterangan', $akreditasi->keterangan) }}</textarea>
             </div>
 
             <div class="flex justify-end gap-3 pt-2">

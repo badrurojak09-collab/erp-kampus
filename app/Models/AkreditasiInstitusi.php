@@ -11,7 +11,7 @@ class AkreditasiInstitusi extends Model
 
     protected $table = 'akreditasi_institusi';
 
-    protected $fillable = ['peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir'];
+    protected $fillable = ['peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan'];
 
     protected function casts(): array
     {
@@ -23,6 +23,21 @@ class AkreditasiInstitusi extends Model
 
     public static function aktif(): self
     {
-        return static::query()->firstOrCreate(['id' => 1]);
+        $terbaru = static::query()
+            ->orderByDesc('masa_berlaku_akhir')
+            ->orderByDesc('id')
+            ->first();
+
+        return $terbaru ?? static::query()->create(['status' => 'aktif']);
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        return AkreditasiProdi::STATUS[$this->status] ?? (string) $this->status;
+    }
+
+    public function getUrlFileSkAttribute(): ?string
+    {
+        return $this->file_sk ? asset('uploads/'.$this->file_sk) : null;
     }
 }

@@ -34,6 +34,40 @@
         @endforeach
     </div>
 
+    @if ($widgetMutu)
+        <div class="mt-6">
+            <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan SPMI &amp; AMI</h2>
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Standar Mutu Aktif</p>
+                    <p class="mt-2 text-3xl font-bold text-indigo-600">{{ number_format($widgetMutu['standar_aktif'], 0, ',', '.') }}</p>
+                    <p class="text-xs text-slate-500">{{ $widgetMutu['dokumen_berlaku'] }} dokumen berlaku</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Siklus PPEPP Berjalan</p>
+                    <p class="mt-2 text-3xl font-bold text-emerald-600">{{ number_format($widgetMutu['siklus_berjalan'], 0, ',', '.') }}</p>
+                    <p class="text-xs text-slate-500">{{ $widgetMutu['temuan_terbuka'] }} temuan AMI terbuka</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Temuan AMI Selesai</p>
+                    <p class="mt-2 text-3xl font-bold text-amber-600">{{ number_format($widgetMutu['temuan_selesai'], 0, ',', '.') }}</p>
+                    <p class="text-xs text-slate-500">{{ $widgetMutu['akreditasi_hampir_habis'] }} akreditasi perlu perhatian</p>
+                </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Jadwal Mendatang</p>
+                    <p class="mt-2 text-3xl font-bold text-rose-600">{{ $widgetMutu['jadwal_audit']->count() + $widgetMutu['jadwal_rtm']->count() }}</p>
+                    <p class="text-xs text-slate-500">{{ $widgetMutu['jadwal_audit']->count() }} audit &middot; {{ $widgetMutu['jadwal_rtm']->count() }} RTM</p>
+                </div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2 text-sm">
+                <a href="{{ route('spmi.index') }}" class="rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white hover:bg-indigo-700">Buka Dasbor SPMI</a>
+                <a href="{{ route('spmi.laporan.index') }}" class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-100">Laporan Mutu</a>
+                <a href="{{ route('ami.temuan.index') }}" class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-100">Temuan AMI</a>
+                <a href="{{ route('akreditasi.prodi.index') }}" class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-100">Akreditasi Prodi</a>
+            </div>
+        </div>
+    @endif
+
     @if ($widgetMahasiswa)
         <div class="mt-6">
             <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan Saya</h2>

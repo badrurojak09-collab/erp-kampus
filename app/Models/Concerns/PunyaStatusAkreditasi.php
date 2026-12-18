@@ -33,6 +33,51 @@ trait PunyaStatusAkreditasi
         return self::STATUS_AKREDITASI[$this->status_kedaluwarsa] ?? $this->status_kedaluwarsa;
     }
 
+    /**
+     * Tingkat peringatan akreditasi: aman, segera (< 6 bulan), kritis (< 3 bulan),
+     * kedaluwarsa (sudah lewat), atau belum.
+     */
+    public function getStatusPeringatanAttribute(): string
+    {
+        if (! $this->masa_berlaku_akhir) {
+            return 'belum';
+        }
+
+        if ($this->masa_berlaku_akhir->lt(today())) {
+            return 'kedaluwarsa';
+        }
+
+        if ($this->masa_berlaku_akhir->lte(today()->addMonths(3))) {
+            return 'kritis';
+        }
+
+        $batas = today()->addMonths((int) config('pmb.akreditasi_peringatan_bulan', 6));
+
+        return $this->masa_berlaku_akhir->lte($batas) ? 'segera' : 'aman';
+    }
+
+    public function getLabelPeringatanAttribute(): string
+    {
+        return match ($this->status_peringatan) {
+            'kritis' => 'Kritis (kurang dari 3 bulan)',
+            'segera' => 'Segera Berakhir',
+            'kedaluwarsa' => 'Kedaluwarsa',
+            'belum' => 'Belum Ada Data',
+            default => 'Aman',
+        };
+    }
+
+    public function getKelasPeringatanAttribute(): string
+    {
+        return match ($this->status_peringatan) {
+            'aman' => 'bg-emerald-100 text-emerald-800',
+            'segera' => 'bg-amber-100 text-amber-800',
+            'kritis' => 'bg-orange-100 text-orange-800',
+            'kedaluwarsa' => 'bg-rose-100 text-rose-800',
+            default => 'bg-slate-100 text-slate-600',
+        };
+    }
+
     public function getSisaHariAttribute(): ?int
     {
         if (! $this->masa_berlaku_akhir) {

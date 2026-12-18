@@ -55,6 +55,7 @@ class DatabaseSeeder extends Seeder
             JalurPmbSeeder::class,
             AkreditasiSeeder::class,
             PendaftaranPmbSeeder::class,
+            SpmiSeeder::class,
         ]);
     }
 }

@@ -12,12 +12,17 @@ class SpmiDokumen extends Model
         'manual' => 'Manual',
         'standar' => 'Standar',
         'formulir' => 'Formulir',
+        'sop' => 'SOP',
+        'renstra' => 'Renstra',
         'laporan' => 'Laporan',
+        'lainnya' => 'Lainnya',
     ];
 
     public const STATUS = [
         'draf' => 'Draf',
         'berlaku' => 'Berlaku',
+        'revisi' => 'Revisi',
+        'kadaluarsa' => 'Kadaluarsa',
         'arsip' => 'Arsip',
     ];
 
@@ -26,10 +31,16 @@ class SpmiDokumen extends Model
     protected $fillable = [
         'prodi_id',
         'akreditasi_prodi_id',
+        'unit_kerja_id',
         'judul',
+        'kode',
         'jenis',
+        'versi',
         'tahun',
+        'tanggal_terbit',
         'status',
+        'pemilik',
+        'ringkasan',
         'keterangan',
         'file',
         'penyimpanan',
@@ -41,12 +52,18 @@ class SpmiDokumen extends Model
     {
         return [
             'tahun' => 'integer',
+            'tanggal_terbit' => 'date',
         ];
     }
 
     public function prodi(): BelongsTo
     {
         return $this->belongsTo(Prodi::class);
+    }
+
+    public function unitKerja(): BelongsTo
+    {
+        return $this->belongsTo(UnitKerja::class);
     }
 
     public function akreditasiProdi(): BelongsTo

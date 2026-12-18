@@ -16,7 +16,7 @@ Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING
 ## Fitur potongan ini
 
 1. Login, logout, dan ubah kata sandi.
-2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `pustakawan`, `admin_umum`, `admin_pmb`, `operator_prodi`, `dosen`, `mahasiswa`.
+2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `pustakawan`, `admin_umum`, `admin_pmb`, `admin_spmi`, `operator_prodi`, `dosen`, `mahasiswa`.
 3. CRUD master data dengan pencarian, pagination, dan konfirmasi hapus:
    - Fakultas
    - Program Studi
@@ -160,10 +160,11 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
   lulus yang tidak konfirmasi sampai tanggal selesai daftar ulang ditandai
   gugur.
 - Akreditasi: data akreditasi prodi (peringkat, lembaga, nomor SK, tanggal SK,
-  masa berlaku) dan akreditasi institusi. Sistem menandai **Segera Berakhir**
-  bila masa berlaku habis dalam 6 bulan, dan **Kedaluwarsa** bila sudah lewat.
-  Semua peran internal dapat melihat halaman Akreditasi (read-only); hanya
-  `super_admin` dan `admin_pmb` yang dapat mengubah.
+  masa berlaku, berkas SK) dan akreditasi institusi. Sistem menandai **Segera
+  Berakhir** bila masa berlaku habis dalam 6 bulan, **Kritis** bila kurang dari
+  3 bulan, dan **Kedaluwarsa** bila sudah lewat. Semua peran internal dapat
+  melihat halaman Akreditasi; pengelolaan penuh ada di modul SPMI & AMI
+  (potongan 8).
 - Laporan PDDikti: halaman ringkasan dan unduhan CSV data mahasiswa (NIM, nama,
   prodi, angkatan, status, tanggal masuk), dosen (NIDN, nama, prodi, status),
   dan prodi (nama, jenjang, akreditasi).
@@ -204,6 +205,42 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
   konfirmasi sebelum hapus data penting, halaman error 403/404/500 mandiri yang rapi
   (tidak bergantung database maupun layout).
 
+## Modul SPMI & AMI (potongan 8)
+
+- **Standar Mutu**: 8 Standar Nasional Pendidikan beserta indikator dan target,
+  kategori, unit penanggung jawab, tahun berlaku, dan status aktif. CRUD penuh.
+- **Dokumen Mutu**: kode, judul, jenis (kebijakan, manual, standar, formulir,
+  SOP, renstra, laporan, lainnya), versi, tahun, tanggal terbit, status (draf,
+  berlaku, revisi, kadaluarsa, arsip), pemilik, ringkasan, prodi/unit kerja,
+  unggah berkas lokal atau Google Drive, unduh, dan arsip.
+- **Siklus PPEPP**: siklus per tahun akademik dengan item per standar/indikator,
+  target, realisasi, capaian, analisis evaluasi, rekomendasi, tindakan koreksi,
+  pengendalian, tindak lanjut, verifikasi, dan tarik tindak lanjut menjadi
+  rencana peningkatan. Status siklus: direncanakan, berjalan, dievaluasi, selesai.
+- **AMI**: periode dan lingkup audit (prodi, unit kerja, standar), auditor
+  (termasuk ketua auditor), jadwal tugas audit, instrumen penilaian dengan
+  jawaban sesuai/sebagian/tidak sesuai/tidak berlaku dan bobot, temuan audit
+  (mayor/minor/observasi), tindakan koreksi, verifikasi ketua auditor yang
+  otomatis menutup temuan bila semua tindakan diterima, serta riwayat temuan.
+- **RTM**: jadwal, agenda, peserta, notulen, lampiran, keputusan/tindak lanjut
+  dengan penanggung jawab, tenggat, dan status. Tersedia cetak PDF dan ekspor CSV.
+- **Akreditasi**: riwayat lebih dari satu per prodi dan institusi, berkas SK,
+  status data, peringatan aman/segera/kritis/kedaluwarsa, daftar prodi dengan
+  status terbaru, serta persiapan reakreditasi berupa daftar Borang/LED dan
+  butir penilaian pemenuhan (ada/tidak, lampiran, catatan) dengan persentase
+  kelengkapan.
+- **Dasbor SPMI** dan **Laporan Mutu**: ringkasan standar, dokumen, siklus,
+  temuan, akreditasi, jadwal audit, dan RTM; laporan capaian, temuan, dan
+  akreditasi dalam PDF, CSV, dan XLSX.
+- **Hak akses**: `super_admin` dan `admin_spmi` mengelola penuh seluruh modul
+  SPMI & AMI. Peran admin lain hanya dapat melihat (read-only). Dosen dan
+  mahasiswa mendapat halaman **Informasi Mutu** dan ditolak (403) di halaman
+  admin SPMI. Menu SPMI & AMI hanya muncul untuk peran yang berhak.
+- **Data contoh**: 8 SNP beserta indikator, 6 dokumen mutu, 1 siklus PPEPP
+  berjalan, 2 periode AMI dengan auditor/jadwal/instrumen/temuan/tindakan,
+  1 RTM dengan tindak lanjut, riwayat akreditasi, borang/LED, dan butir
+  penilaian. Pengaturan sistem diisi nama **STMIK AL-FATH** bila masih default.
+
 Panduan singkat pemakaian per role ada di [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md).
 
 ## Hak akses
@@ -217,13 +254,17 @@ Panduan singkat pemakaian per role ada di [docs/PANDUAN-PENGGUNA.md](docs/PANDUA
 | `pustakawan` | Ya | Tidak | Tidak (modul perpustakaan penuh) |
 | `admin_umum` | Ya | Tidak | Tidak (inventaris, surat, pengumuman) |
 | `admin_pmb` | Ya | Tidak | Tidak (modul PMB dan akreditasi penuh) |
+| `admin_spmi` | Ya | Tidak | Tidak (modul SPMI, AMI, dan akreditasi penuh) |
 | `operator_prodi` | Ya | Ya | Tidak |
 | `dosen` | Ya | Tidak | Tidak |
 | `mahasiswa` | Ya | Tidak | Tidak |
 
-Semua peran internal dapat melihat menu Akreditasi (read-only). Pengelolaan PMB,
-ubah akreditasi, dan laporan PDDikti hanya untuk `super_admin` dan `admin_pmb`.
-Halaman publik `/pmb` dan `/pmb/status` dapat diakses tanpa login.
+Semua peran internal dapat melihat menu Akreditasi (read-only), sedangkan
+`super_admin`, `admin_pmb`, dan `admin_spmi` dapat mengelola akreditasi.
+Pengelolaan penuh SPMI & AMI hanya untuk `super_admin` dan `admin_spmi`; peran
+admin lain read-only. Dosen dan mahasiswa hanya melihat halaman **Informasi
+Mutu**. Pengelolaan PMB dan laporan PDDikti hanya untuk `super_admin` dan
+`admin_pmb`. Halaman publik `/pmb` dan `/pmb/status` dapat diakses tanpa login.
 
 ## Akun demo
 
@@ -238,6 +279,7 @@ Kata sandi semua akun: `Kampus123!`
 | Pustakawan | `pustakawan@kampus.test` |
 | Admin Umum | `umum@kampus.test` |
 | Admin PMB | `pmb@kampus.test` |
+| Admin SPMI & AMI | `spmi@kampus.test` |
 | Operator Prodi | `operator.prodi@kampus.test` |
 | Dosen | `dosen@kampus.test` |
 | Mahasiswa | `mahasiswa@kampus.test` |
@@ -330,13 +372,11 @@ Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
 - Manajemen pengguna dan reset kata sandi lewat email
 - Slip gaji, potongan pajak, BPJS, dan komponen penggajian lain (modul SDM
   hanya merekap honor mengajar)
-- Ekspor/impor berkas Excel (yang tersedia hanya CSV)
+- Impor berkas Excel (impor hanya CSV; ekspor XLSX tersedia di laporan mutu)
 - Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
 - Audit log
 - Penjadwalan otomatis dan pengelolaan ruang terpusat
 - Payment gateway PMB (biaya daftar ulang masih diverifikasi manual oleh admin PMB)
-- Riwayat lebih dari satu akreditasi per prodi (tabel menyimpan satu data aktif
-  per prodi; data lama diganti saat diperbarui)
 - Integrasi langsung ke API PDDikti (laporan hanya berupa unduhan CSV)
 - Antrean/notifikasi email otomatis untuk pengumuman atau tagihan
 
@@ -345,5 +385,5 @@ Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
 Beberapa keputusan bisnis sengaja dibiarkan seperti sekarang sampai ada arahan
 pemilik kampus: kuota pendaftar vs daya tampung lulus per prodi, persentase
 cadangan PMB (20%), kata sandi awal akun mahasiswa (tanggal lahir `DDMMYYYY`),
-satu akreditasi aktif per prodi, pembayaran daftar ulang manual oleh admin PMB,
+peringatan akreditasi berjenjang, pembayaran daftar ulang manual oleh admin PMB,
 serta format NIM dan nomor pendaftaran bawaan.

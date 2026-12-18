@@ -47,6 +47,21 @@ class Prodi extends Model
         return $this->hasOne(AkreditasiProdi::class);
     }
 
+    public function akreditasiTerbaru(): HasOne
+    {
+        return $this->hasOne(AkreditasiProdi::class)->latestOfMany('masa_berlaku_akhir');
+    }
+
+    public function borangAkreditasi(): HasMany
+    {
+        return $this->hasMany(AkreditasiBorang::class)->orderBy('id');
+    }
+
+    public function butirAkreditasi(): HasMany
+    {
+        return $this->hasMany(AkreditasiButir::class)->orderBy('id');
+    }
+
     public function kuotaPmb(): HasOne
     {
         return $this->hasOne(KuotaPmbProdi::class);

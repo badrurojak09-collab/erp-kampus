@@ -19,16 +19,16 @@ class AkreditasiProdiPolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdminPmb();
+        return $user->isAdminPmb() || $user->isAdminSpmi();
     }
 
     public function update(User $user, AkreditasiProdi $akreditasiProdi): bool
     {
-        return $user->isAdminPmb();
+        return $user->isAdminPmb() || $user->isAdminSpmi();
     }
 
     public function delete(User $user, AkreditasiProdi $akreditasiProdi): bool
     {
-        return $user->isAdminPmb();
+        return $user->isAdminPmb() || $user->isAdminSpmi();
     }
 }

@@ -21,7 +21,11 @@ hak akses. Kata sandi demo: `Kampus123!` (ganti setelah instalasi).
 
 - Kelola master data akademik dan **Impor Data** CSV.
 - Kurikulum, kelas kuliah, persetujuan/pemantauan KRS, pengaturan bobot nilai.
-- Akreditasi prodi dan institusi (juga bisa diubah admin PMB).
+- Akreditasi prodi dan institusi hanya bisa dilihat (read-only). Perubahan
+  dilakukan oleh super admin, admin PMB, atau admin SPMI.
+- Seluruh halaman SPMI & AMI (standar, dokumen, PPEPP, AMI, RTM, akreditasi,
+  laporan) dapat dilihat untuk pemantauan; tombol ubah hanya untuk super admin
+  dan admin SPMI.
 
 ## Admin Keuangan
 
@@ -38,10 +42,35 @@ hak akses. Kata sandi demo: `Kampus123!` (ganti setelah instalasi).
 - **Data Pegawai**: **Ekspor CSV** daftar pegawai.
 - Fakultas opsional di form unit kerja hanya muncul bila data fakultas sudah ada.
 
+## Admin SPMI & AMI
+
+- **Dasbor SPMI**: ringkasan standar aktif, dokumen berlaku, siklus PPEPP
+  berjalan, temuan AMI terbuka/selesai, akreditasi yang perlu perhatian, serta
+  jadwal audit dan RTM mendatang.
+- **Standar Mutu**: kelola standar, indikator, target, kategori, unit penanggung
+  jawab, dan status aktif.
+- **Dokumen Mutu**: unggah dan perbarui dokumen (kebijakan, manual, standar,
+  SOP, renstra, laporan), atur status (draf/berlaku/revisi/kadaluarsa/arsip),
+  unduh berkas, dan sinkronkan ke Google Drive bila diaktifkan.
+- **Siklus PPEPP**: buat siklus per tahun akademik, tambah item standar,
+  isi realisasi dan evaluasi, tindakan koreksi/pengendalian, verifikasi, lalu
+  tarik tindak lanjut menjadi rencana peningkatan. Cetak PDF siklus tersedia.
+- **AMI**: atur periode & lingkup, auditor, jadwal audit, instrumen penilaian,
+  temuan audit, tindakan koreksi, dan verifikasi ketua auditor. Temuan otomatis
+  selesai bila semua tindakan koreksi diterima; riwayat tercatat otomatis.
+- **Laporan AMI**: rekap periode, temuan, dan skor kesesuaian dalam PDF/CSV/XLSX.
+- **RTM**: jadwal, agenda, peserta, notulen, lampiran, keputusan/tindak lanjut,
+  cetak PDF, dan ekspor CSV.
+- **Akreditasi**: kelola riwayat akreditasi prodi dan institusi, berkas SK,
+  status peringatan (aman, segera, kritis, kedaluwarsa), daftar prodi, serta
+  persiapan reakreditasi berupa Borang/LED dan butir penilaian pemenuhan.
+- **Laporan Mutu**: laporan capaian, temuan, dan akreditasi dalam PDF, CSV, dan XLSX.
+
 ## Admin PMB
 
 - Gelombang, jalur masuk, data pendaftar, seleksi, pengaturan PMB, dan laporan
   PDDikti (CSV).
+- Akreditasi prodi dan institusi (juga dapat dikelola admin SPMI dan super admin).
 - Daftar ulang: verifikasi pembayaran agar sistem membuat NIM dan akun mahasiswa.
 - Halaman publik `/pmb` untuk pendaftaran dan `/pmb/status` untuk cek status/daftar ulang.
 
@@ -66,11 +95,15 @@ hak akses. Kata sandi demo: `Kampus123!` (ganti setelah instalasi).
 - Dasbor menampilkan kelas diampu, jadwal hari ini, dan honor mengajar.
 - Kelas kuliah, absensi, nilai, persetujuan KRS bimbingan, presensi/cuti/honor
   milik sendiri.
+- **Informasi Mutu**: melihat ringkasan standar, dokumen, dan akreditasi
+  (halaman admin SPMI tidak dapat diakses).
 
 ## Mahasiswa
 
 - Dasbor menampilkan jadwal hari ini, status KRS, tagihan belum lunas, dan pengumuman.
 - KRS, KHS (cetak), transkrip (cetak), tagihan, dan kuitansi milik sendiri.
+- **Informasi Mutu**: melihat informasi standar, dokumen, dan akreditasi
+  (halaman admin SPMI tidak dapat diakses).
 
 ## Catatan Umum
 

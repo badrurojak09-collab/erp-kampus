@@ -12,8 +12,18 @@ class AkreditasiInstitusiPolicy
         return true;
     }
 
+    public function create(User $user): bool
+    {
+        return $user->isAdminPmb() || $user->isAdminSpmi();
+    }
+
     public function update(User $user, AkreditasiInstitusi $akreditasiInstitusi): bool
     {
-        return $user->isAdminPmb();
+        return $user->isAdminPmb() || $user->isAdminSpmi();
+    }
+
+    public function delete(User $user, AkreditasiInstitusi $akreditasiInstitusi): bool
+    {
+        return $user->isAdminPmb() || $user->isAdminSpmi();
     }
 }

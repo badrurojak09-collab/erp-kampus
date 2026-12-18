@@ -63,7 +63,10 @@ class Batch7Test extends TestCase
             ->assertSee('Data Buku')
             ->assertSee('Inventaris Aset')
             ->assertSee('Surat Menyurat')
-            ->assertSee('Segera')
+            ->assertSee('Standar Mutu')
+            ->assertSee('Dokumen Mutu')
+            ->assertSee('Siklus PPEPP')
+            ->assertSee('Laporan Mutu')
             ->assertSee('SPMI')
             ->assertSee('AMI')
             ->assertSee('Akreditasi')
@@ -140,7 +143,10 @@ class Batch7Test extends TestCase
             ->assertDontSee('data-menu-modul="website"', false)
             ->assertDontSee('Pengaturan Sistem')
             ->assertDontSee('Backup Database')
-            ->assertDontSee('Sinkron PDDIKTI');
+            ->assertDontSee('Sinkron PDDIKTI')
+            ->assertSee('Informasi Mutu')
+            ->assertDontSee('Standar Mutu')
+            ->assertDontSee('Auditor');
 
         $dosen = $this->pengguna('dosen');
         $this->assertSame(['dasbor', 'siakad', 'sdm', 'penunjang', 'spmi', 'akun'], $this->modulKeys($dosen));
@@ -150,7 +156,8 @@ class Batch7Test extends TestCase
             ->assertOk()
             ->assertSee('Presensi Saya')
             ->assertSee('Honor Saya')
-            ->assertSee('Akreditasi')
+            ->assertSee('Informasi Mutu')
+            ->assertDontSee('Standar Mutu')
             ->assertDontSee('Gelombang PMB')
             ->assertDontSee('Data Pendaftar')
             ->assertDontSee('data-menu-modul="keuangan"', false)
@@ -164,6 +171,9 @@ class Batch7Test extends TestCase
             ->assertOk()
             ->assertSee('Impor Data')
             ->assertSee('Pengaturan Nilai')
+            ->assertSee('Standar Mutu')
+            ->assertSee('Dokumen Mutu')
+            ->assertSee('Akreditasi')
             ->assertDontSee('Pengaturan Sistem')
             ->assertDontSee('Konten Website')
             ->assertDontSee('Backup Database')
@@ -255,7 +265,18 @@ class Batch7Test extends TestCase
             'pengumuman.kelola.index',
             'pengumuman.index',
             'spmi.index',
+            'spmi.standar.index',
+            'spmi.dokumen.index',
+            'spmi.siklus.index',
+            'spmi.laporan.index',
             'ami.index',
+            'ami.periode.index',
+            'ami.auditor.index',
+            'ami.tugas.index',
+            'ami.instrumen.index',
+            'ami.temuan.index',
+            'ami.laporan.index',
+            'rtm.index',
             'akreditasi.index',
             'feeder.index',
             'pmb.laporan.index',

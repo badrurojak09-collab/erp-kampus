@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AmiTemuan;
+use App\Models\AmiTugas;
 use App\Models\Aset;
 use App\Models\Buku;
 use App\Models\Cuti;
@@ -16,6 +18,10 @@ use App\Models\Peminjaman;
 use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
 use App\Models\Prodi;
+use App\Models\Rtm;
+use App\Models\SpmiDokumen;
+use App\Models\SpmiSiklus;
+use App\Models\SpmiStandar;
 use App\Models\Surat;
 use App\Models\Tagihan;
 use App\Models\TahunAkademik;
@@ -77,7 +83,33 @@ class DashboardController extends Controller
             'widgetKeuangan' => $pengguna->isAdminKeuangan() ? $this->widgetKeuangan() : null,
             'widgetSdm' => $pengguna->isAdminSdm() ? $this->widgetSdm() : null,
             'widgetPmb' => $pengguna->isAdminPmb() ? $this->widgetPmb() : null,
+            'widgetMutu' => $pengguna->isAdminSpmi() ? $this->widgetMutu() : null,
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function widgetMutu(): array
+    {
+        $akreditasi = Prodi::with('akreditasiTerbaru')->get()
+            ->map(fn (Prodi $prodi) => $prodi->akreditasiTerbaru)
+            ->filter(fn ($item) => $item !== null && in_array($item->status_peringatan, ['segera', 'kritis', 'kedaluwarsa'], true));
+
+        return [
+            'standar_aktif' => SpmiStandar::where('is_aktif', true)->count(),
+            'dokumen_berlaku' => SpmiDokumen::where('status', 'berlaku')->count(),
+            'siklus_berjalan' => SpmiSiklus::where('status', 'berjalan')->count(),
+            'temuan_terbuka' => AmiTemuan::whereIn('status', ['terbuka', 'dalam_perbaikan'])->count(),
+            'temuan_selesai' => AmiTemuan::where('status', 'selesai')->count(),
+            'akreditasi_hampir_habis' => $akreditasi->count(),
+            'jadwal_audit' => AmiTugas::with(['auditor', 'periode'])
+                ->whereDate('tanggal', '>=', today())
+                ->orderBy('tanggal')
+                ->limit(3)
+                ->get(),
+            'jadwal_rtm' => Rtm::whereDate('tanggal', '>=', today())->orderBy('tanggal')->limit(3)->get(),
+        ];
     }
 
     /**
