@@ -27,6 +27,7 @@ class Dosen extends Model
     protected $table = 'dosen';
 
     protected $fillable = [
+        'feeder_id',
         'nidn',
         'nama',
         'email',

@@ -35,6 +35,7 @@ class Mahasiswa extends Model
     protected $table = 'mahasiswa';
 
     protected $fillable = [
+        'feeder_id',
         'nim',
         'nama',
         'prodi_id',

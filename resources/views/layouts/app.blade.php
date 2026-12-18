@@ -271,6 +271,10 @@
                    class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('backup.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
                     Backup Database
                 </a>
+                <a href="{{ route('feeder.index') }}"
+                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('feeder.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                    Sinkron PDDIKTI
+                </a>
             @endif
         </nav>
 

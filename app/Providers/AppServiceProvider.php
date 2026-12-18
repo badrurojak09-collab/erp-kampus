@@ -48,6 +48,8 @@ use App\Policies\SuratPolicy;
 use App\Policies\TagihanPolicy;
 use App\Policies\TarifTagihanPolicy;
 use App\Policies\UnitKerjaPolicy;
+use App\Services\Feeder\FeederClient;
+use App\Services\Feeder\FeederClientInterface;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -60,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(FeederClientInterface::class, FeederClient::class);
     }
 
     /**

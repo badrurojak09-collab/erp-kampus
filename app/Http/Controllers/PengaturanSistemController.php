@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PengaturanSistemRequest;
 use App\Models\PengaturanSistem;
 use App\Models\TahunAkademik;
+use App\Services\Feeder\FeederSyncService;
 use App\Services\GoogleDriveService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -33,7 +34,7 @@ class PengaturanSistemController extends Controller
         $pengaturan = PengaturanSistem::aktif();
         $this->authorize('update', $pengaturan);
 
-        $data = $request->safe()->except(['logo', 'hapus_logo', 'hapus_google_drive']);
+        $data = $request->safe()->except(['logo', 'hapus_logo', 'hapus_google_drive', 'hapus_feeder_password']);
 
         if ($request->boolean('hapus_google_drive')) {
             $data['google_drive_kredensial'] = null;
@@ -41,6 +42,14 @@ class PengaturanSistemController extends Controller
         } elseif (trim((string) ($data['google_drive_kredensial'] ?? '')) === '') {
             unset($data['google_drive_kredensial']);
         }
+
+        if ($request->boolean('hapus_feeder_password')) {
+            $data['feeder_password'] = null;
+        } elseif (array_key_exists('feeder_password', $data) && trim((string) $data['feeder_password']) === '') {
+            unset($data['feeder_password']);
+        }
+
+        $data['feeder_aktif'] = $request->boolean('feeder_aktif');
 
         foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari'] as $kolom) {
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
@@ -79,6 +88,19 @@ class PengaturanSistemController extends Controller
         $this->authorize('update', PengaturanSistem::aktif());
 
         $hasil = $drive->tesKoneksi();
+
+        if (request()->expectsJson()) {
+            return response()->json($hasil, $hasil['ok'] ? 200 : 422);
+        }
+
+        return back()->with($hasil['ok'] ? 'sukses' : 'gagal', $hasil['pesan']);
+    }
+
+    public function tesFeeder(FeederSyncService $feeder): RedirectResponse|JsonResponse
+    {
+        $this->authorize('update', PengaturanSistem::aktif());
+
+        $hasil = $feeder->tesKoneksi();
 
         if (request()->expectsJson()) {
             return response()->json($hasil, $hasil['ok'] ? 200 : 422);

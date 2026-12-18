@@ -45,6 +45,23 @@ class PengaturanSistemRequest extends FormRequest
             'google_drive_shared_drive_id' => ['nullable', 'string', 'max:100'],
             'hapus_google_drive' => ['nullable', 'boolean'],
             'tema_aksen' => ['nullable', Rule::in(array_keys((array) config('tema.pilihan', [])))],
+            'feeder_url' => [
+                'nullable',
+                'string',
+                'max:255',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $url = trim((string) $value);
+
+                    if ($url !== '' && ! preg_match('#^https?://.+#i', $url)) {
+                        $fail('URL endpoint Feeder harus diawali http:// atau https://.');
+                    }
+                },
+            ],
+            'feeder_kode_pt' => ['nullable', 'string', 'max:30'],
+            'feeder_username' => ['nullable', 'string', 'max:100'],
+            'feeder_password' => ['nullable', 'string', 'max:500'],
+            'feeder_aktif' => ['nullable', 'boolean'],
+            'hapus_feeder_password' => ['nullable', 'boolean'],
         ];
     }
 
@@ -74,6 +91,11 @@ class PengaturanSistemRequest extends FormRequest
             'google_drive_kredensial' => 'kunci service account Google Drive',
             'google_drive_shared_drive_id' => 'ID shared drive Google Drive',
             'tema_aksen' => 'tema tampilan',
+            'feeder_url' => 'URL endpoint Feeder',
+            'feeder_kode_pt' => 'kode PT',
+            'feeder_username' => 'username Feeder',
+            'feeder_password' => 'password Feeder',
+            'feeder_aktif' => 'status aktif Feeder',
         ];
     }
 }

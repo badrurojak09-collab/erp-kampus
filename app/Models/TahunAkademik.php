@@ -18,7 +18,7 @@ class TahunAkademik extends Model
 
     protected $table = 'tahun_akademik';
 
-    protected $fillable = ['tahun', 'semester', 'is_aktif', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_pertemuan'];
+    protected $fillable = ['feeder_id', 'tahun', 'semester', 'is_aktif', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_pertemuan'];
 
     protected function casts(): array
     {

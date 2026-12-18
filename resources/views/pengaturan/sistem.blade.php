@@ -181,6 +181,64 @@
                 </div>
             </div>
 
+            <div class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">PDDIKTI Feeder</h2>
+                <p class="mb-3 text-xs text-slate-500">
+                    Kredensial Feeder diisi sendiri oleh tiap kampus. Password disimpan terenkripsi di database dan tidak ditampilkan ulang. Hanya super admin yang dapat mengubah bagian ini.
+                </p>
+
+                <div class="mb-3 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+                    <p><span class="font-medium text-slate-800">Status:</span> {{ $pengaturan->feederTerisi() ? 'Terkonfigurasi' : 'Belum dikonfigurasi' }} &middot; {{ $pengaturan->feeder_aktif ? 'Aktif' : 'Nonaktif' }}</p>
+                    @if ($pengaturan->feederTerisi())
+                        <p class="mt-1"><span class="font-medium text-slate-800">Username:</span> {{ $pengaturan->feeder_username }}</p>
+                        <p class="mt-1"><span class="font-medium text-slate-800">Password:</span> tersimpan terenkripsi</p>
+                    @endif
+                    <p class="mt-1"><span class="font-medium text-slate-800">Format endpoint (asumsi Feeder 3.x):</span> <code>{{ config('feeder.default_url') }}</code></p>
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="sm:col-span-2">
+                        <label for="feeder_url" class="mb-1 block text-sm font-medium text-slate-700">URL Endpoint Feeder</label>
+                        <input id="feeder_url" name="feeder_url" type="text" maxlength="255" spellcheck="false"
+                               placeholder="http://alamat-server:8082/ws/live2.php"
+                               value="{{ old('feeder_url', $pengaturan->feeder_url) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Bila hanya mengisi alamat host, aplikasi menambahkan <code>/ws/live2.php</code> otomatis.</p>
+                    </div>
+                    <div>
+                        <label for="feeder_kode_pt" class="mb-1 block text-sm font-medium text-slate-700">Kode Perguruan Tinggi</label>
+                        <input id="feeder_kode_pt" name="feeder_kode_pt" type="text" maxlength="30"
+                               value="{{ old('feeder_kode_pt', $pengaturan->feeder_kode_pt) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="feeder_username" class="mb-1 block text-sm font-medium text-slate-700">Username Feeder</label>
+                        <input id="feeder_username" name="feeder_username" type="text" maxlength="100" autocomplete="off"
+                               value="{{ old('feeder_username', $pengaturan->feeder_username) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="feeder_password" class="mb-1 block text-sm font-medium text-slate-700">Password Feeder</label>
+                        <input id="feeder_password" name="feeder_password" type="password" maxlength="500" autocomplete="new-password"
+                               placeholder="{{ $pengaturan->feederPasswordTerisi() ? 'Sudah tersimpan. Isi hanya bila ingin mengganti password.' : 'Isi password Feeder' }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Kosongkan saat menyimpan agar password lama tetap dipakai.</p>
+                        @if ($pengaturan->feederPasswordTerisi())
+                            <label class="mt-2 flex items-center gap-2 text-sm text-slate-600">
+                                <input type="checkbox" name="hapus_feeder_password" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600">
+                                Hapus password Feeder
+                            </label>
+                        @endif
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="flex items-center gap-2 text-sm text-slate-600">
+                            <input type="checkbox" name="feeder_aktif" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600" @checked(old('feeder_aktif', $pengaturan->feeder_aktif))>
+                            Aktifkan sinkronisasi PDDIKTI Feeder
+                        </label>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex justify-end pt-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
             </div>
@@ -195,6 +253,11 @@
                 @csrf
                 <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkronkan Dokumen ke Google Drive</button>
             </form>
+            <form method="POST" action="{{ route('pengaturan-sistem.feeder.tes') }}">
+                @csrf
+                <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Tes Koneksi Feeder</button>
+            </form>
+            <a href="{{ route('feeder.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Buka Sinkron PDDIKTI</a>
         </div>
     </div>
 @endsection

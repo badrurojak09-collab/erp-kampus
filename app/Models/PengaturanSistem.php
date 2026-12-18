@@ -39,6 +39,11 @@ class PengaturanSistem extends Model
         'google_drive_kredensial',
         'google_drive_shared_drive_id',
         'tema_aksen',
+        'feeder_url',
+        'feeder_kode_pt',
+        'feeder_username',
+        'feeder_password',
+        'feeder_aktif',
     ];
 
     protected function casts(): array
@@ -50,6 +55,8 @@ class PengaturanSistem extends Model
             'sosial_media' => 'array',
             'keunggulan' => 'array',
             'google_drive_kredensial' => 'encrypted',
+            'feeder_password' => 'encrypted',
+            'feeder_aktif' => 'boolean',
         ];
     }
 
@@ -151,6 +158,17 @@ class PengaturanSistem extends Model
     public function googleDriveSharedDriveId(): string
     {
         return trim((string) ($this->google_drive_shared_drive_id ?: config('google_drive.shared_drive_id')));
+    }
+
+    public function feederTerisi(): bool
+    {
+        return trim((string) $this->feeder_username) !== ''
+            && trim((string) $this->feeder_password) !== '';
+    }
+
+    public function feederPasswordTerisi(): bool
+    {
+        return trim((string) $this->feeder_password) !== '';
     }
 
     public function getFotoUrlAttribute(): ?string

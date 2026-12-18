@@ -12,7 +12,7 @@ class KrsItem extends Model
 
     protected $table = 'krs_item';
 
-    protected $fillable = ['krs_id', 'kelas_id', 'sks'];
+    protected $fillable = ['feeder_id', 'krs_id', 'kelas_id', 'sks'];
 
     protected function casts(): array
     {

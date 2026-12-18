@@ -22,7 +22,7 @@ class MataKuliah extends Model
 
     protected $table = 'mata_kuliah';
 
-    protected $fillable = ['kode', 'nama', 'sks', 'semester', 'prodi_id', 'kurikulum_id', 'jenis'];
+    protected $fillable = ['feeder_id', 'kode', 'nama', 'sks', 'semester', 'prodi_id', 'kurikulum_id', 'jenis'];
 
     protected function casts(): array
     {

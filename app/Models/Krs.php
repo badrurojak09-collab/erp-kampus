@@ -21,6 +21,7 @@ class Krs extends Model
     protected $table = 'krs';
 
     protected $fillable = [
+        'feeder_id',
         'mahasiswa_id',
         'tahun_akademik_id',
         'status',

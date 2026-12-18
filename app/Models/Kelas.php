@@ -36,6 +36,7 @@ class Kelas extends Model
     protected $table = 'kelas';
 
     protected $fillable = [
+        'feeder_id',
         'mata_kuliah_id',
         'tahun_akademik_id',
         'dosen_id',

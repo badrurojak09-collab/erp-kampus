@@ -20,7 +20,7 @@ class Prodi extends Model
 
     protected $table = 'prodi';
 
-    protected $fillable = ['fakultas_id', 'kode_prodi', 'nama', 'jenjang'];
+    protected $fillable = ['feeder_id', 'fakultas_id', 'kode_prodi', 'nama', 'jenjang'];
 
     public function fakultas(): BelongsTo
     {
