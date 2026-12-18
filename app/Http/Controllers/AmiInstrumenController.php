@@ -151,7 +151,8 @@ class AmiInstrumenController extends Controller
             'prodi_id' => ['nullable', 'integer', 'exists:prodi,id'],
             'pertanyaan' => ['required', 'string', 'max:3000'],
             'bobot' => ['nullable', 'numeric', 'min:0.01', 'max:999.99'],
-            'jawaban' => ['nullable', Rule::in(array_keys(AmiInstrumen::JAWABAN))],
+            'jawaban' => ['nullable', Rule::in(array_keys(AmiInstrumen::opsiJawaban()))],
+            'dasar_hukum' => ['nullable', 'string', 'max:2000'],
             'temuan' => ['nullable', 'string', 'max:3000'],
             'catatan' => ['nullable', 'string', 'max:3000'],
         ], [], [

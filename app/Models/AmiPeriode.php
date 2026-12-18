@@ -64,7 +64,7 @@ class AmiPeriode extends Model
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_ami', $this->status, self::STATUS);
     }
 
     /**

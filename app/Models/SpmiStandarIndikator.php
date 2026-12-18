@@ -10,7 +10,7 @@ class SpmiStandarIndikator extends Model
 {
     protected $table = 'spmi_standar_indikator';
 
-    protected $fillable = ['standar_id', 'kode', 'pernyataan', 'target', 'satuan'];
+    protected $fillable = ['standar_id', 'kode', 'pernyataan', 'target', 'satuan', 'dasar_hukum'];
 
     public function standar(): BelongsTo
     {

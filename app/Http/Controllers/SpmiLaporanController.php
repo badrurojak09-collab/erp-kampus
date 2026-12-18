@@ -234,6 +234,7 @@ class SpmiLaporanController extends Controller
                 return [
                     'kode' => $standar?->kode ?? '-',
                     'nama' => $standar?->nama ?? '-',
+                    'dasar_hukum' => $standar?->dasar_hukum ?? '-',
                     'jumlah' => $grup->count(),
                     'total_target' => $totalTarget,
                     'total_realisasi' => $totalRealisasi,
@@ -319,6 +320,7 @@ class SpmiLaporanController extends Controller
                 'tanggal_sk' => $institusi->tanggal_sk?->format('d/m/Y') ?? '-',
                 'masa_berlaku_akhir' => $institusi->masa_berlaku_akhir?->format('d/m/Y') ?? '-',
                 'label' => $institusi->label_peringatan,
+                'dasar_hukum' => $institusi->dasar_hukum ?? '-',
                 'sisa' => $institusi->sisa_hari,
             ];
         }
@@ -335,6 +337,7 @@ class SpmiLaporanController extends Controller
                     'tanggal_sk' => '-',
                     'masa_berlaku_akhir' => '-',
                     'label' => 'Belum Ada Data',
+                    'dasar_hukum' => '-',
                     'sisa' => null,
                 ];
 
@@ -349,6 +352,7 @@ class SpmiLaporanController extends Controller
                 'tanggal_sk' => $akreditasi->tanggal_sk?->format('d/m/Y') ?? '-',
                 'masa_berlaku_akhir' => $akreditasi->masa_berlaku_akhir?->format('d/m/Y') ?? '-',
                 'label' => $akreditasi->label_peringatan,
+                'dasar_hukum' => $akreditasi->dasar_hukum ?? '-',
                 'sisa' => $akreditasi->sisa_hari,
             ];
         }

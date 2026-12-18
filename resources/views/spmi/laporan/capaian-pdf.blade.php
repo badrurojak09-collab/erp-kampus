@@ -19,6 +19,7 @@
                 <th class="py-2 text-right">Capaian</th>
                 <th class="py-2 text-right">Tercapai</th>
                 <th class="py-2 text-right">Belum</th>
+                <th class="py-2">Dasar Hukum / Rujukan</th>
             </tr>
         </thead>
         <tbody>
@@ -32,9 +33,10 @@
                     <td class="py-1.5 text-right">{{ $item['persentase'] !== null ? number_format($item['persentase'], 1, ',', '.').'%' : '-' }}</td>
                     <td class="py-1.5 text-right">{{ $item['tercapai'] }}</td>
                     <td class="py-1.5 text-right">{{ $item['belum'] }}</td>
+                    <td class="py-1.5">{{ $item['dasar_hukum'] ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="py-4 text-center text-slate-500">Belum ada data capaian.</td></tr>
+                <tr><td colspan="9" class="py-4 text-center text-slate-500">Belum ada data capaian.</td></tr>
             @endforelse
         </tbody>
     </table>

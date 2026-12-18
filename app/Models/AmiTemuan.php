@@ -82,13 +82,29 @@ class AmiTemuan extends Model
         return $this->hasMany(AmiTemuanRiwayat::class, 'temuan_id')->orderByDesc('id');
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiKategori(): array
+    {
+        return MasterMutu::opsi('kategori_temuan', self::KATEGORI);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiStatus(): array
+    {
+        return MasterMutu::opsi('status_temuan', self::STATUS);
+    }
+
     public function getLabelKategoriAttribute(): string
     {
-        return self::KATEGORI[$this->kategori] ?? $this->kategori;
+        return MasterMutu::label('kategori_temuan', $this->kategori, self::KATEGORI);
     }
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_temuan', $this->status, self::STATUS);
     }
 }

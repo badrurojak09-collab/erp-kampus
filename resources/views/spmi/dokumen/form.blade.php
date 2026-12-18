@@ -27,7 +27,7 @@
                 <div>
                     <label for="jenis" class="mb-1 block text-sm font-medium text-slate-700">Jenis</label>
                     <select id="jenis" name="jenis" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        @foreach (\App\Models\SpmiDokumen::JENIS as $nilai => $label)
+                        @foreach (\App\Models\SpmiDokumen::opsiJenis() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected(old('jenis', $dokumen->jenis) === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -39,7 +39,7 @@
                 <div>
                     <label for="status" class="mb-1 block text-sm font-medium text-slate-700">Status</label>
                     <select id="status" name="status" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        @foreach (\App\Models\SpmiDokumen::STATUS as $nilai => $label)
+                        @foreach (\App\Models\SpmiDokumen::opsiStatus() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected(old('status', $dokumen->status) === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -85,6 +85,11 @@
             <div>
                 <label for="ringkasan" class="mb-1 block text-sm font-medium text-slate-700">Ringkasan</label>
                 <textarea id="ringkasan" name="ringkasan" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('ringkasan', $dokumen->ringkasan) }}</textarea>
+            </div>
+
+            <div>
+                <label for="dasar_hukum" class="mb-1 block text-sm font-medium text-slate-700">Dasar Hukum / Rujukan</label>
+                <textarea id="dasar_hukum" name="dasar_hukum" rows="2" placeholder="contoh: Permendiktisaintek 39/2025; Pedoman SPMI 2026" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('dasar_hukum', $dokumen->dasar_hukum) }}</textarea>
             </div>
 
             <div>

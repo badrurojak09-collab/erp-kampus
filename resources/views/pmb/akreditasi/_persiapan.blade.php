@@ -33,13 +33,14 @@
                         <input type="hidden" name="prodi_id" value="{{ $prodiId }}">
                         <input name="nama" type="text" required value="{{ $borang->nama }}" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <select name="jenis" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                            @foreach (\App\Models\AkreditasiBorang::JENIS as $nilai => $label)
+                            @foreach (\App\Models\AkreditasiBorang::opsiJenis() as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected($borang->jenis === $nilai)>{{ $label }}</option>
                             @endforeach
                         </select>
                         <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Simpan</button>
-                        <input name="keterangan" type="text" value="{{ $borang->keterangan }}" placeholder="Keterangan" class="sm:col-span-4 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="keterangan" type="text" value="{{ $borang->keterangan }}" placeholder="Keterangan" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="dasar_hukum" type="text" value="{{ $borang->dasar_hukum }}" placeholder="Dasar hukum / rujukan" class="sm:col-span-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <div class="sm:col-span-2 flex items-center justify-between gap-2 text-xs">
                             @if ($borang->file)
                                 <a href="{{ $borang->url_file }}" target="_blank" class="text-indigo-700 hover:underline">Lihat berkas</a>
@@ -56,6 +57,7 @@
                 @else
                     <p class="text-sm font-medium text-slate-800">{{ $borang->nama }} <span class="text-xs font-normal text-slate-500">({{ $borang->label_jenis }})</span></p>
                     <p class="text-xs text-slate-500">{{ $borang->keterangan ?: '-' }}</p>
+                    @if ($borang->dasar_hukum)<p class="text-xs text-slate-500">Rujukan: {{ $borang->dasar_hukum }}</p>@endif
                     @if ($borang->file)
                         <a href="{{ $borang->url_file }}" target="_blank" class="text-xs text-indigo-700 hover:underline">Lihat berkas</a>
                     @else
@@ -74,13 +76,14 @@
             <input type="hidden" name="prodi_id" value="{{ $prodiId }}">
             <input name="nama" type="text" maxlength="150" required placeholder="Nama dokumen (Borang/LED)" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
             <select name="jenis" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                @foreach (\App\Models\AkreditasiBorang::JENIS as $nilai => $label)
+                @foreach (\App\Models\AkreditasiBorang::opsiJenis() as $nilai => $label)
                     <option value="{{ $nilai }}">{{ $label }}</option>
                 @endforeach
             </select>
             <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
             <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah</button>
-            <input name="keterangan" type="text" placeholder="Keterangan (opsional)" class="sm:col-span-5 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="keterangan" type="text" placeholder="Keterangan (opsional)" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="dasar_hukum" type="text" placeholder="Dasar hukum / rujukan (opsional)" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
         </form>
     @endif
 </div>

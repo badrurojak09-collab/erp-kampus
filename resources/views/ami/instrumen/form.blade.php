@@ -79,7 +79,7 @@
                     <label for="jawaban" class="mb-1 block text-sm font-medium text-slate-700">Jawaban</label>
                     <select id="jawaban" name="jawaban" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Belum diisi</option>
-                        @foreach (\App\Models\AmiInstrumen::JAWABAN as $nilai => $label)
+                        @foreach (\App\Models\AmiInstrumen::opsiJawaban() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected(old('jawaban', $instrumen->jawaban) === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -94,6 +94,11 @@
             <div>
                 <label for="catatan" class="mb-1 block text-sm font-medium text-slate-700">Catatan</label>
                 <textarea id="catatan" name="catatan" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('catatan', $instrumen->catatan) }}</textarea>
+            </div>
+
+            <div>
+                <label for="dasar_hukum" class="mb-1 block text-sm font-medium text-slate-700">Dasar Hukum / Rujukan</label>
+                <input id="dasar_hukum" name="dasar_hukum" type="text" maxlength="2000" placeholder="contoh: Pedoman SPMI 2026; IAPS 5.1" value="{{ old('dasar_hukum', $instrumen->dasar_hukum) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             </div>
 
             <div class="flex gap-2 pt-2">

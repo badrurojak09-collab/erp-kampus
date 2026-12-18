@@ -267,6 +267,10 @@ class MenuNavigasi
                 ['label' => 'RTM', 'rute' => 'rtm.index', 'aktif' => ['rtm.*']],
                 ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']],
                 ['label' => 'Laporan Mutu', 'rute' => 'spmi.laporan.index', 'aktif' => ['spmi.laporan.*']],
+                ['label' => 'Master Data Mutu', 'rute' => 'spmi.master.index', 'aktif' => ['spmi.master.*']],
+                ['label' => 'Templat Mutu', 'rute' => 'spmi.templat.index', 'aktif' => ['spmi.templat.*']],
+                ['label' => 'Checklist AMI', 'rute' => 'ami.checklist.index', 'aktif' => ['ami.checklist.*']],
+                ['label' => 'Impor & Ekspor Mutu', 'rute' => 'spmi.impor.index', 'aktif' => ['spmi.impor.*', 'spmi.ekspor.*']],
             ];
         } elseif ($pengguna->isDosen() || $pengguna->isMahasiswa()) {
             $spmi = [

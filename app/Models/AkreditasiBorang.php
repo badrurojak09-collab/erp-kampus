@@ -15,16 +15,24 @@ class AkreditasiBorang extends Model
 
     protected $table = 'akreditasi_borang';
 
-    protected $fillable = ['prodi_id', 'nama', 'jenis', 'file', 'keterangan'];
+    protected $fillable = ['prodi_id', 'nama', 'jenis', 'file', 'keterangan', 'dasar_hukum'];
 
     public function prodi(): BelongsTo
     {
         return $this->belongsTo(Prodi::class);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiJenis(): array
+    {
+        return MasterMutu::opsi('jenis_borang', self::JENIS);
+    }
+
     public function getLabelJenisAttribute(): string
     {
-        return self::JENIS[$this->jenis] ?? $this->jenis;
+        return MasterMutu::label('jenis_borang', $this->jenis, self::JENIS);
     }
 
     public function getUrlFileAttribute(): ?string

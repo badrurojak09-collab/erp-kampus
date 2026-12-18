@@ -23,7 +23,7 @@ class AkreditasiButir extends Model
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_butir_akreditasi', $this->status, self::STATUS);
     }
 
     public function getUrlLampiranAttribute(): ?string

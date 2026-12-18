@@ -4,18 +4,23 @@ use App\Http\Controllers\AkreditasiInstitusiController;
 use App\Http\Controllers\AkreditasiPersiapanController;
 use App\Http\Controllers\AkreditasiProdiController;
 use App\Http\Controllers\AmiAuditorController;
+use App\Http\Controllers\AmiChecklistController;
 use App\Http\Controllers\AmiController;
 use App\Http\Controllers\AmiInstrumenController;
 use App\Http\Controllers\AmiLaporanController;
 use App\Http\Controllers\AmiPeriodeController;
 use App\Http\Controllers\AmiTemuanController;
 use App\Http\Controllers\AmiTugasController;
+use App\Http\Controllers\MasterMutuController;
 use App\Http\Controllers\RtmController;
 use App\Http\Controllers\SpmiController;
 use App\Http\Controllers\SpmiDokumenController;
+use App\Http\Controllers\SpmiEksporRingkasController;
+use App\Http\Controllers\SpmiImporEksporController;
 use App\Http\Controllers\SpmiLaporanController;
 use App\Http\Controllers\SpmiSiklusController;
 use App\Http\Controllers\SpmiStandarController;
+use App\Http\Controllers\SpmiTemplatController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -185,4 +190,44 @@ Route::middleware('auth')->group(function () {
     Route::post('akreditasi/butir', [AkreditasiPersiapanController::class, 'butirStore'])->name('akreditasi.butir.store');
     Route::put('akreditasi/butir/{butir}', [AkreditasiPersiapanController::class, 'butirUpdate'])->name('akreditasi.butir.update');
     Route::delete('akreditasi/butir/{butir}', [AkreditasiPersiapanController::class, 'butirDestroy'])->name('akreditasi.butir.destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
+| SPMI & AMI fleksibel: master data acuan, templat, checklist builder,
+| impor/ekspor, dan ekspor ringkas. Baca: staf mutu. Ubah: admin SPMI.
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')->group(function () {
+    Route::get('spmi/master', [MasterMutuController::class, 'index'])->name('spmi.master.index');
+    Route::get('spmi/master/create', [MasterMutuController::class, 'create'])->name('spmi.master.create');
+    Route::post('spmi/master', [MasterMutuController::class, 'store'])->name('spmi.master.store');
+    Route::get('spmi/master/{master}/edit', [MasterMutuController::class, 'edit'])->name('spmi.master.edit');
+    Route::put('spmi/master/{master}', [MasterMutuController::class, 'update'])->name('spmi.master.update');
+    Route::delete('spmi/master/{master}', [MasterMutuController::class, 'destroy'])->name('spmi.master.destroy');
+
+    Route::get('spmi/templat', [SpmiTemplatController::class, 'index'])->name('spmi.templat.index');
+    Route::get('spmi/templat/create', [SpmiTemplatController::class, 'create'])->name('spmi.templat.create');
+    Route::post('spmi/templat', [SpmiTemplatController::class, 'store'])->name('spmi.templat.store');
+    Route::post('spmi/templat/simpan-standar', [SpmiTemplatController::class, 'simpanStandar'])->name('spmi.templat.simpan-standar');
+    Route::post('spmi/templat/simpan-checklist', [SpmiTemplatController::class, 'simpanChecklist'])->name('spmi.templat.simpan-checklist');
+    Route::post('spmi/templat/{templat}/muat', [SpmiTemplatController::class, 'muat'])->name('spmi.templat.muat');
+    Route::delete('spmi/templat/{templat}', [SpmiTemplatController::class, 'destroy'])->name('spmi.templat.destroy');
+
+    Route::get('ami/checklist', [AmiChecklistController::class, 'index'])->name('ami.checklist.index');
+    Route::get('ami/checklist/create', [AmiChecklistController::class, 'create'])->name('ami.checklist.create');
+    Route::post('ami/checklist', [AmiChecklistController::class, 'store'])->name('ami.checklist.store');
+    Route::post('ami/checklist/salin', [AmiChecklistController::class, 'salin'])->name('ami.checklist.salin');
+    Route::post('ami/checklist/dari-templat', [AmiChecklistController::class, 'dariTemplat'])->name('ami.checklist.dari-templat');
+    Route::get('ami/checklist/{butir}/edit', [AmiChecklistController::class, 'edit'])->name('ami.checklist.edit');
+    Route::put('ami/checklist/{butir}', [AmiChecklistController::class, 'update'])->name('ami.checklist.update');
+    Route::delete('ami/checklist/{butir}', [AmiChecklistController::class, 'destroy'])->name('ami.checklist.destroy');
+
+    Route::get('spmi/impor', [SpmiImporEksporController::class, 'index'])->name('spmi.impor.index');
+    Route::get('spmi/ekspor/{jenis}/{format}', [SpmiImporEksporController::class, 'ekspor'])->name('spmi.ekspor');
+    Route::get('spmi/impor/templat/{jenis}/{format}', [SpmiImporEksporController::class, 'templat'])->name('spmi.impor.templat');
+    Route::post('spmi/impor/{jenis}', [SpmiImporEksporController::class, 'impor'])->name('spmi.impor.proses');
+
+    Route::get('spmi/ekspor-ringkas/csv', [SpmiEksporRingkasController::class, 'csv'])->name('spmi.ekspor-ringkas.csv');
+    Route::get('spmi/ekspor-ringkas/json', [SpmiEksporRingkasController::class, 'json'])->name('spmi.ekspor-ringkas.json');
 });

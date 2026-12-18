@@ -65,6 +65,32 @@ hak akses. Kata sandi demo: `Kampus123!` (ganti setelah instalasi).
   status peringatan (aman, segera, kritis, kedaluwarsa), daftar prodi, serta
   persiapan reakreditasi berupa Borang/LED dan butir penilaian pemenuhan.
 - **Laporan Mutu**: laporan capaian, temuan, dan akreditasi dalam PDF, CSV, dan XLSX.
+- **Master Data Mutu**: kelola acuan yang dipakai seluruh modul SPMI & AMI
+  (kelompok standar, peringkat/lembaga akreditasi, jenis dokumen, kategori
+  temuan, pilihan jawaban checklist beserta nilai, jenis borang/LED, status
+  akreditasi). Isi urutan, aktif/nonaktif, catatan, dan dasar hukum. Perubahan
+  langsung dipakai di form dan label tanpa ubah kode.
+- **Rujukan aturan**: isi kolom **Dasar Hukum / Rujukan** di standar, indikator,
+  dokumen, instrumen AMI, borang, akreditasi, checklist, dan master data.
+  Contoh: `Permendiktisaintek 39/2025`, `Pedoman SPMI 2026`, `IAPS 5.1`,
+  `LAM-SAMA 4/2025`. Rujukan tampil di daftar/detail dan PDF laporan.
+- **Templat Mutu**: pilih templat siap pakai lalu klik **Muat templat**.
+  Data yang sudah ada tidak ditimpa; sistem melaporkan jumlah ditambah dan
+  dilewati. Untuk checklist pilih periode tujuan (atau bank), untuk borang
+  pilih prodi (atau institusi). Anda juga dapat menyimpan templat dari data
+  standar/checklist kampus, membuat templat manual, dan menghapus templat.
+- **Checklist AMI**: buat butir pertanyaan per standar/indikator dengan jenis
+  jawaban pilihan (dari master), skala, angka, atau teks; atur bobot, wajib
+  bukti, urutan, dan aktif. Salin butir antar periode atau ambil dari templat.
+  Instrumen AMI lama tetap dapat dipakai.
+- **Impor & Ekspor Mutu**: unduh templat XLSX/CSV/JSON, ekspor data standar,
+  checklist, borang, dan master acuan, lalu unggah kembali. Hasil impor
+  menampilkan jumlah berhasil/gagal dan alasan per baris. Tersedia juga
+  **Ekspor Ringkas** CSV/JSON untuk pelaporan internal dan persiapan
+  sinkronisasi (belum API resmi PDDikti).
+
+Admin lain (misalnya admin akademik) dapat melihat menu Master Data Mutu,
+Templat Mutu, Checklist AMI, dan Impor & Ekspor Mutu dalam mode baca saja.
 
 ## Admin PMB
 

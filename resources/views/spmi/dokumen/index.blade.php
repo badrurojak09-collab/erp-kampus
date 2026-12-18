@@ -14,7 +14,7 @@
                     <label for="jenis" class="mb-1 block text-xs font-medium text-slate-500">Jenis</label>
                     <select id="jenis" name="jenis" class="w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Semua</option>
-                        @foreach (\App\Models\SpmiDokumen::JENIS as $nilai => $label)
+                        @foreach (\App\Models\SpmiDokumen::opsiJenis() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected($filter['jenis'] === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -23,7 +23,7 @@
                     <label for="status" class="mb-1 block text-xs font-medium text-slate-500">Status</label>
                     <select id="status" name="status" class="w-36 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Semua</option>
-                        @foreach (\App\Models\SpmiDokumen::STATUS as $nilai => $label)
+                        @foreach (\App\Models\SpmiDokumen::opsiStatus() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected($filter['status'] === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -68,6 +68,9 @@
                                     <p class="font-medium text-slate-800">{{ $item->judul }}</p>
                                     @if ($item->ringkasan)
                                         <p class="mt-0.5 text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($item->ringkasan, 90) }}</p>
+                                    @endif
+                                    @if ($item->dasar_hukum)
+                                        <p class="mt-0.5 text-xs text-slate-500">Rujukan: {{ $item->dasar_hukum }}</p>
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->label_jenis }}</td>

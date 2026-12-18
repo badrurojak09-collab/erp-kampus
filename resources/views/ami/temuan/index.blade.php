@@ -23,7 +23,7 @@
                     <label for="kategori" class="mb-1 block text-xs font-medium text-slate-500">Kategori</label>
                     <select id="kategori" name="kategori" class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Semua</option>
-                        @foreach (\App\Models\AmiTemuan::KATEGORI as $nilai => $label)
+                        @foreach (\App\Models\AmiTemuan::opsiKategori() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected($filter['kategori'] === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -32,7 +32,7 @@
                     <label for="status" class="mb-1 block text-xs font-medium text-slate-500">Status</label>
                     <select id="status" name="status" class="w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Semua</option>
-                        @foreach (\App\Models\AmiTemuan::STATUS as $nilai => $label)
+                        @foreach (\App\Models\AmiTemuan::opsiStatus() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected($filter['status'] === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>

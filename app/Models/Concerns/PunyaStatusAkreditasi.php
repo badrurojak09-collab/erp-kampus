@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Models\MasterMutu;
 use Illuminate\Database\Eloquent\Builder;
 
 trait PunyaStatusAkreditasi
@@ -30,7 +31,7 @@ trait PunyaStatusAkreditasi
 
     public function getLabelStatusKedaluwarsaAttribute(): string
     {
-        return self::STATUS_AKREDITASI[$this->status_kedaluwarsa] ?? $this->status_kedaluwarsa;
+        return MasterMutu::label('peringatan_akreditasi', $this->status_kedaluwarsa, self::STATUS_AKREDITASI);
     }
 
     /**
@@ -58,13 +59,15 @@ trait PunyaStatusAkreditasi
 
     public function getLabelPeringatanAttribute(): string
     {
-        return match ($this->status_peringatan) {
+        $bawaan = [
+            'aman' => 'Aman',
             'kritis' => 'Kritis (kurang dari 3 bulan)',
             'segera' => 'Segera Berakhir',
             'kedaluwarsa' => 'Kedaluwarsa',
             'belum' => 'Belum Ada Data',
-            default => 'Aman',
-        };
+        ];
+
+        return MasterMutu::label('peringatan_akreditasi', $this->status_peringatan, $bawaan);
     }
 
     public function getKelasPeringatanAttribute(): string

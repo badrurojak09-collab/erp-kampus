@@ -97,6 +97,7 @@ class SpmiStandarController extends Controller
             'pernyataan' => ['required', 'string', 'max:2000'],
             'target' => ['nullable', 'string', 'max:100'],
             'satuan' => ['nullable', 'string', 'max:50'],
+            'dasar_hukum' => ['nullable', 'string', 'max:2000'],
         ], [], [
             'pernyataan' => 'pernyataan indikator',
             'target' => 'target',
@@ -130,8 +131,9 @@ class SpmiStandarController extends Controller
             'kode' => ['required', 'string', 'max:30', Rule::unique('spmi_standar', 'kode')->ignore($standar?->id)],
             'nomor_urut' => ['nullable', 'integer', 'min:0', 'max:999'],
             'nama' => ['required', 'string', 'max:150'],
-            'kategori' => ['required', Rule::in(array_keys(SpmiStandar::KATEGORI))],
+            'kategori' => ['required', Rule::in(array_keys(SpmiStandar::opsiKategori()))],
             'pernyataan' => ['required', 'string', 'max:5000'],
+            'dasar_hukum' => ['nullable', 'string', 'max:2000'],
             'penanggung_jawab_unit_id' => ['nullable', 'integer', 'exists:unit_kerja,id'],
             'tahun_berlaku' => ['nullable', 'integer', 'min:2000', 'max:2100'],
         ]);

@@ -31,8 +31,8 @@
                         <label for="peringkat" class="mb-1 block text-sm font-medium text-slate-700">Peringkat</label>
                         <select id="peringkat" name="peringkat" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                             <option value="">- Pilih peringkat -</option>
-                            @foreach (\App\Models\AkreditasiProdi::PERINGKAT as $nilai)
-                                <option value="{{ $nilai }}" @selected(old('peringkat', $institusi->peringkat) === $nilai)>{{ $nilai }}</option>
+                            @foreach (\App\Models\AkreditasiProdi::opsiPeringkat() as $nilai => $label)
+                                <option value="{{ $nilai }}" @selected(old('peringkat', $institusi->peringkat) === (string) $nilai)>{{ $label }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -40,7 +40,7 @@
                         <label for="lembaga" class="mb-1 block text-sm font-medium text-slate-700">Lembaga</label>
                         <input id="lembaga" name="lembaga" type="text" list="daftar-lembaga-institusi" maxlength="50" required value="{{ old('lembaga', $institusi->lembaga) }}" placeholder="BAN-PT" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <datalist id="daftar-lembaga-institusi">
-                            @foreach (\App\Models\AkreditasiProdi::LEMBAGA as $lembaga)
+                            @foreach (\App\Models\AkreditasiProdi::opsiLembaga() as $lembaga)
                                 <option value="{{ $lembaga }}"></option>
                             @endforeach
                         </datalist>
@@ -60,7 +60,7 @@
                     <div>
                         <label for="status" class="mb-1 block text-sm font-medium text-slate-700">Status Data</label>
                         <select id="status" name="status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                            @foreach (\App\Models\AkreditasiProdi::STATUS as $nilai => $label)
+                            @foreach (\App\Models\AkreditasiProdi::opsiStatus() as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected(old('status', $institusi->status ?? 'aktif') === $nilai)>{{ $label }}</option>
                             @endforeach
                         </select>
@@ -72,6 +72,10 @@
                             <a href="{{ asset('uploads/'.$institusi->file_sk) }}" target="_blank" class="text-xs text-indigo-700 hover:underline">Lihat berkas saat ini</a>
                         @endif
                     </div>
+                </div>
+                <div>
+                    <label for="dasar_hukum" class="mb-1 block text-sm font-medium text-slate-700">Dasar Hukum / Rujukan</label>
+                    <textarea id="dasar_hukum" name="dasar_hukum" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('dasar_hukum', $institusi->dasar_hukum) }}</textarea>
                 </div>
                 <div>
                     <label for="keterangan" class="mb-1 block text-sm font-medium text-slate-700">Keterangan</label>

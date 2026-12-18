@@ -11,7 +11,7 @@ class AkreditasiInstitusi extends Model
 
     protected $table = 'akreditasi_institusi';
 
-    protected $fillable = ['peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan'];
+    protected $fillable = ['peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan', 'dasar_hukum'];
 
     protected function casts(): array
     {
@@ -33,7 +33,7 @@ class AkreditasiInstitusi extends Model
 
     public function getLabelStatusAttribute(): string
     {
-        return AkreditasiProdi::STATUS[$this->status] ?? (string) $this->status;
+        return MasterMutu::label('status_akreditasi', $this->status, AkreditasiProdi::STATUS);
     }
 
     public function getUrlFileSkAttribute(): ?string

@@ -37,7 +37,7 @@
                     <label for="jawaban" class="mb-1 block text-xs font-medium text-slate-500">Jawaban</label>
                     <select id="jawaban" name="jawaban" class="w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Semua</option>
-                        @foreach (\App\Models\AmiInstrumen::JAWABAN as $nilai => $label)
+                        @foreach (\App\Models\AmiInstrumen::opsiJawaban() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected($filter['jawaban'] === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -94,6 +94,7 @@
                                 <td class="px-5 py-3 text-slate-600">{{ $item->unitKerja?->nama ?? $item->prodi?->nama_lengkap ?? 'Umum' }}</td>
                                 <td class="px-5 py-3 text-slate-700">
                                     {{ $item->pertanyaan }}
+                                    @if ($item->dasar_hukum)<span class="mt-1 block text-xs text-slate-500">Rujukan: {{ $item->dasar_hukum }}</span>@endif
                                     @if ($item->temuan)<span class="mt-1 block text-xs text-rose-700">Temuan: {{ $item->temuan }}</span>@endif
                                 </td>
                                 <td class="px-5 py-3 text-right text-slate-600">{{ number_format((float) $item->bobot, 2, ',', '.') }}</td>

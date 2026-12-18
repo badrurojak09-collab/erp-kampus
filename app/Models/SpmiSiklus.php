@@ -55,7 +55,7 @@ class SpmiSiklus extends Model
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_siklus', $this->status, self::STATUS);
     }
 
     public function getPersentaseProgresAttribute(): int

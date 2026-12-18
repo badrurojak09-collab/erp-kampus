@@ -29,6 +29,7 @@ class SpmiStandar extends Model
         'nama',
         'kategori',
         'pernyataan',
+        'dasar_hukum',
         'penanggung_jawab_unit_id',
         'tahun_berlaku',
         'is_aktif',
@@ -63,8 +64,16 @@ class SpmiStandar extends Model
         return $query->where('is_aktif', true);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiKategori(): array
+    {
+        return MasterMutu::opsi('kelompok_standar', self::KATEGORI);
+    }
+
     public function getLabelKategoriAttribute(): string
     {
-        return self::KATEGORI[$this->kategori] ?? $this->kategori;
+        return MasterMutu::label('kelompok_standar', $this->kategori, self::KATEGORI);
     }
 }

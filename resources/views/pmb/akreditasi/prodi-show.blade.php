@@ -34,6 +34,9 @@
                     ({{ $akreditasiTerbaru->sisa_hari >= 0 ? 'sisa '.$akreditasiTerbaru->sisa_hari.' hari' : 'lewat '.abs($akreditasiTerbaru->sisa_hari).' hari' }})
                 @endif
             </p>
+            @if ($akreditasiTerbaru->dasar_hukum)
+                <p class="mt-1 text-xs text-slate-500">Rujukan: {{ $akreditasiTerbaru->dasar_hukum }}</p>
+            @endif
             @if ($akreditasiTerbaru->file_sk)
                 <a href="{{ asset('uploads/'.$akreditasiTerbaru->file_sk) }}" target="_blank" class="mt-2 inline-block text-sm font-medium text-indigo-700 hover:underline">Unduh SK terbaru</a>
             @endif

@@ -40,7 +40,7 @@ class AkreditasiProdi extends Model
         'riwayat' => 'Riwayat',
     ];
 
-    protected $fillable = ['prodi_id', 'peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan'];
+    protected $fillable = ['prodi_id', 'peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan', 'dasar_hukum'];
 
     protected function casts(): array
     {
@@ -60,9 +60,37 @@ class AkreditasiProdi extends Model
         return $this->hasMany(SpmiDokumen::class);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiPeringkat(): array
+    {
+        $bawaan = array_combine(self::PERINGKAT, self::PERINGKAT);
+
+        return MasterMutu::opsi('peringkat_akreditasi', $bawaan);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiLembaga(): array
+    {
+        $bawaan = array_combine(self::LEMBAGA, self::LEMBAGA);
+
+        return MasterMutu::opsi('lembaga_akreditasi', $bawaan);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiStatus(): array
+    {
+        return MasterMutu::opsi('status_akreditasi', self::STATUS);
+    }
+
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? (string) $this->status;
+        return MasterMutu::label('status_akreditasi', $this->status, self::STATUS);
     }
 
     public function getUrlFileSkAttribute(): ?string

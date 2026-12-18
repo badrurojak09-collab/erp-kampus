@@ -243,6 +243,42 @@ Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
 
 Panduan singkat pemakaian per role ada di [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md).
 
+## Modul SPMI & AMI fleksibel (potongan 9)
+
+- **Master Data Mutu** (`spmi.master.index`): CRUD acuan untuk kelompok standar
+  (8 SNP Dikti + kategori lama), peringkat dan lembaga akreditasi, jenis/status
+  dokumen, kategori/status temuan, pilihan jawaban checklist AMI beserta nilai,
+  jenis borang/LED, status akreditasi, dan status alur lain. Setiap data punya
+  urutan, aktif/nonaktif, catatan, dan dasar hukum. Enum lama di model membaca
+  master lebih dulu dengan fallback aman; data lama di-backfill oleh migrasi.
+- **Rujukan aturan**: kolom `dasar_hukum` (teks bebas) di standar, indikator,
+  dokumen, instrumen AMI, borang, akreditasi prodi/institusi, checklist, dan
+  master data. Tampil di form, daftar/detail, serta PDF laporan capaian dan
+  akreditasi.
+- **Templat Mutu** (`spmi.templat.index`): 6 templat bawaan (8 SNP Dikti +
+  indikator, checklist AMI generik, kerangka borang IAPS 5.1 dan IAPT 4.1,
+  peringkat akreditasi terbaru, lembaga BAN-PT + LAM umum). Tombol **Muat
+  templat** menambah data yang belum ada dan melewati yang sudah ada tanpa
+  menimpa, lalu melaporkan jumlah ditambah/dilewati. Admin dapat menyimpan
+  templat dari data standar/checklist sendiri, membuat templat manual (JSON),
+  dan menghapus templat.
+- **Checklist AMI** (`ami.checklist.index`): butir pertanyaan bebas per
+  standar/indikator dengan jenis jawaban pilihan (dari master), skala, angka,
+  atau teks; bobot, wajib bukti, urutan, aktif, dan dasar hukum. Butir dapat
+  disimpan di bank atau periode, disalin antar periode, dan diambil dari
+  templat. Instrumen AMI lama tetap berjalan.
+- **Impor & Ekspor Mutu** (`spmi.impor.index`): unduh templat dan ekspor data
+  standar+indikator, checklist, borang, dan master acuan dalam XLSX, CSV, dan
+  JSON (OpenSpout). Impor memvalidasi per baris dan menampilkan laporan
+  berhasil/gagal beserta alasan tiap baris.
+- **Ekspor Ringkas SPMI**: CSV/JSON berisi institusi, standar, dokumen, siklus,
+  AMI, akreditasi, checklist, dan master acuan untuk pelaporan internal serta
+  persiapan sinkronisasi. Ini belum merupakan API resmi PDDikti.
+- **Hak akses**: `super_admin` dan `admin_spmi` mengelola; peran admin lain
+  hanya membaca; dosen dan mahasiswa tetap 403 di halaman admin SPMI.
+- **Data contoh**: master acuan awal, 6 templat bawaan, 4 butir checklist AMI
+  pada periode aktif, dan rujukan aturan pada data SPMI/akreditasi contoh.
+
 ## Hak akses
 
 | Peran | Dasbor | Lihat master data | Ubah master data |
@@ -372,12 +408,12 @@ Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
 - Manajemen pengguna dan reset kata sandi lewat email
 - Slip gaji, potongan pajak, BPJS, dan komponen penggajian lain (modul SDM
   hanya merekap honor mengajar)
-- Impor berkas Excel (impor hanya CSV; ekspor XLSX tersedia di laporan mutu)
+- Impor XLSX untuk data akademik/SDM (impor tersebut masih CSV; modul SPMI & AMI sudah mendukung XLSX, CSV, dan JSON)
 - Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
 - Audit log
 - Penjadwalan otomatis dan pengelolaan ruang terpusat
 - Payment gateway PMB (biaya daftar ulang masih diverifikasi manual oleh admin PMB)
-- Integrasi langsung ke API PDDikti (laporan hanya berupa unduhan CSV)
+- Integrasi langsung ke API PDDikti (laporan berupa unduhan CSV; ekspor ringkas SPMI/AMI hanya untuk persiapan, belum API resmi)
 - Antrean/notifikasi email otomatis untuk pengumuman atau tagihan
 
 ## Keputusan yang masih terbuka

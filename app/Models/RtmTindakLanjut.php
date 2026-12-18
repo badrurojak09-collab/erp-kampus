@@ -37,6 +37,6 @@ class RtmTindakLanjut extends Model
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_rtm', $this->status, self::STATUS);
     }
 }

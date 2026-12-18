@@ -32,7 +32,7 @@
                 <div>
                     <label for="kategori" class="mb-1 block text-sm font-medium text-slate-700">Kategori (SNP Dikti)</label>
                     <select id="kategori" name="kategori" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                        @foreach (\App\Models\SpmiStandar::KATEGORI as $nilai => $label)
+                        @foreach (\App\Models\SpmiStandar::opsiKategori() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected(old('kategori', $standar->kategori) === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -51,6 +51,11 @@
             <div>
                 <label for="pernyataan" class="mb-1 block text-sm font-medium text-slate-700">Pernyataan Standar</label>
                 <textarea id="pernyataan" name="pernyataan" rows="5" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('pernyataan', $standar->pernyataan) }}</textarea>
+            </div>
+
+            <div>
+                <label for="dasar_hukum" class="mb-1 block text-sm font-medium text-slate-700">Dasar Hukum / Rujukan</label>
+                <textarea id="dasar_hukum" name="dasar_hukum" rows="2" placeholder="contoh: Permendiktisaintek 39/2025; Pedoman SPMI 2026; IAPS 5.1" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('dasar_hukum', $standar->dasar_hukum) }}</textarea>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">

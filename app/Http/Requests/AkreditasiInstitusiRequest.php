@@ -16,14 +16,15 @@ class AkreditasiInstitusiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'peringkat' => ['required', Rule::in(AkreditasiProdi::PERINGKAT)],
+            'peringkat' => ['required', Rule::in(array_keys(AkreditasiProdi::opsiPeringkat()))],
             'lembaga' => ['required', 'string', 'max:50'],
             'nomor_sk' => ['required', 'string', 'max:100'],
             'tanggal_sk' => ['required', 'date'],
             'masa_berlaku_akhir' => ['required', 'date', 'after:tanggal_sk'],
             'file_sk' => ['nullable', 'file', 'mimes:pdf', 'max:8192'],
-            'status' => ['nullable', Rule::in(array_keys(AkreditasiProdi::STATUS))],
+            'status' => ['nullable', Rule::in(array_keys(AkreditasiProdi::opsiStatus()))],
             'keterangan' => ['nullable', 'string', 'max:2000'],
+            'dasar_hukum' => ['nullable', 'string', 'max:2000'],
         ];
     }
 

@@ -49,6 +49,6 @@ class AmiAudit extends Model
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_audit', $this->status, self::STATUS);
     }
 }

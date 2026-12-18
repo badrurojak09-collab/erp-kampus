@@ -18,6 +18,7 @@
                 <th class="py-2">Tanggal SK</th>
                 <th class="py-2">Masa Berlaku</th>
                 <th class="py-2">Status</th>
+                <th class="py-2">Dasar Hukum / Rujukan</th>
             </tr>
         </thead>
         <tbody>
@@ -30,9 +31,10 @@
                     <td class="py-1.5">{{ $item['tanggal_sk'] }}</td>
                     <td class="py-1.5">{{ $item['masa_berlaku_akhir'] }}</td>
                     <td class="py-1.5">{{ $item['label'] }}</td>
+                    <td class="py-1.5">{{ $item['dasar_hukum'] ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="py-4 text-center text-slate-500">Belum ada data akreditasi.</td></tr>
+                <tr><td colspan="8" class="py-4 text-center text-slate-500">Belum ada data akreditasi.</td></tr>
             @endforelse
         </tbody>
     </table>

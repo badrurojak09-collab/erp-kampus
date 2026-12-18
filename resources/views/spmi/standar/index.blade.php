@@ -14,7 +14,7 @@
                     <label for="kategori" class="mb-1 block text-xs font-medium text-slate-500">Kategori</label>
                     <select id="kategori" name="kategori" class="w-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                         <option value="">Semua</option>
-                        @foreach (\App\Models\SpmiStandar::KATEGORI as $nilai => $label)
+                        @foreach (\App\Models\SpmiStandar::opsiKategori() as $nilai => $label)
                             <option value="{{ $nilai }}" @selected($filter['kategori'] === $nilai)>{{ $label }}</option>
                         @endforeach
                     </select>
@@ -35,6 +35,7 @@
                             <p class="text-xs font-semibold uppercase tracking-wide text-indigo-600">{{ $item->kode }} &middot; {{ $item->label_kategori }}</p>
                             <h2 class="mt-1 text-base font-semibold text-slate-900">{{ $item->nama }}</h2>
                             <p class="mt-2 text-sm text-slate-600">{{ $item->pernyataan }}</p>
+                            @if ($item->dasar_hukum)<p class="mt-1 text-xs text-slate-500">Rujukan: {{ $item->dasar_hukum }}</p>@endif
                             <p class="mt-2 text-xs text-slate-500">
                                 Penanggung jawab: {{ $item->unitKerja?->nama ?? '-' }} &middot;
                                 Tahun berlaku: {{ $item->tahun_berlaku ?? '-' }} &middot;
@@ -63,7 +64,7 @@
                                             @if ($indikator->kode)<span class="font-mono text-xs text-slate-500">{{ $indikator->kode }}</span> @endif
                                             {{ $indikator->pernyataan }}
                                         </p>
-                                        <p class="text-xs text-slate-500">Target: {{ $indikator->target ?? '-' }} {{ $indikator->satuan ?? '' }}</p>
+                                        <p class="text-xs text-slate-500">Target: {{ $indikator->target ?? '-' }} {{ $indikator->satuan ?? '' }}@if ($indikator->dasar_hukum) &middot; Rujukan: {{ $indikator->dasar_hukum }}@endif</p>
                                     </div>
                                     @if ($bisaKelola)
                                         <form method="POST" action="{{ route('spmi.standar.indikator.destroy', [$item, $indikator]) }}" onsubmit="return confirm('Hapus indikator ini?')">
@@ -87,6 +88,8 @@
                                     <input name="target" type="text" maxlength="100" placeholder="Target" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                                     <button type="submit" class="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Tambah</button>
                                 </div>
+                                <input name="dasar_hukum" type="text" maxlength="2000" placeholder="Dasar hukum / rujukan indikator (opsional)" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                <input name="satuan" type="text" maxlength="50" placeholder="Satuan" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
                             </form>
                         @endif
                     </div>

@@ -112,9 +112,10 @@ class AkreditasiPersiapanController extends Controller
         return $request->validate([
             'prodi_id' => ['nullable', 'integer', 'exists:prodi,id'],
             'nama' => ['required', 'string', 'max:150'],
-            'jenis' => ['required', Rule::in(array_keys(AkreditasiBorang::JENIS))],
+            'jenis' => ['required', Rule::in(array_keys(AkreditasiBorang::opsiJenis()))],
             'file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx', 'max:8192'],
             'keterangan' => ['nullable', 'string', 'max:3000'],
+            'dasar_hukum' => ['nullable', 'string', 'max:2000'],
         ], [], [
             'nama' => 'nama dokumen',
             'jenis' => 'jenis dokumen',

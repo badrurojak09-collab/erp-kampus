@@ -25,6 +25,9 @@ class AmiInstrumen extends Model
         'pertanyaan',
         'bobot',
         'jawaban',
+        'jenis_jawaban',
+        'checklist_butir_id',
+        'dasar_hukum',
         'temuan',
         'catatan',
     ];
@@ -61,17 +64,31 @@ class AmiInstrumen extends Model
         return $this->belongsTo(Prodi::class);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiJawaban(): array
+    {
+        return MasterMutu::opsi('jawaban_ami', self::JAWABAN);
+    }
+
     public function getLabelJawabanAttribute(): string
     {
-        return $this->jawaban ? (self::JAWABAN[$this->jawaban] ?? $this->jawaban) : 'Belum Diisi';
+        return $this->jawaban ? MasterMutu::label('jawaban_ami', $this->jawaban, self::JAWABAN) : 'Belum Diisi';
     }
 
     /**
-     * Nilai kesesuaian: sesuai = 1, sebagian = 0,5, tidak sesuai = 0.
+     * Nilai kesesuaian dari master jawaban atau fallback bawaan.
      * Jawaban tidak berlaku atau kosong tidak dihitung.
      */
     public function getNilaiAttribute(): ?float
     {
+        $nilaiMaster = MasterMutu::nilai('jawaban_ami', $this->jawaban);
+
+        if ($nilaiMaster !== null) {
+            return $nilaiMaster;
+        }
+
         return match ($this->jawaban) {
             'sesuai' => 1.0,
             'sebagian' => 0.5,

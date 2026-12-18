@@ -41,6 +41,7 @@ class SpmiDokumen extends Model
         'status',
         'pemilik',
         'ringkasan',
+        'dasar_hukum',
         'keterangan',
         'file',
         'penyimpanan',
@@ -71,14 +72,30 @@ class SpmiDokumen extends Model
         return $this->belongsTo(AkreditasiProdi::class);
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiJenis(): array
+    {
+        return MasterMutu::opsi('jenis_dokumen', self::JENIS);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function opsiStatus(): array
+    {
+        return MasterMutu::opsi('status_dokumen', self::STATUS);
+    }
+
     public function getLabelJenisAttribute(): string
     {
-        return self::JENIS[$this->jenis] ?? $this->jenis;
+        return MasterMutu::label('jenis_dokumen', $this->jenis, self::JENIS);
     }
 
     public function getLabelStatusAttribute(): string
     {
-        return self::STATUS[$this->status] ?? $this->status;
+        return MasterMutu::label('status_dokumen', $this->status, self::STATUS);
     }
 
     public function getUrlFileAttribute(): ?string
