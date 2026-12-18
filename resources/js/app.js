@@ -1,3 +1,20 @@
+const siapkanGrupMenu = () => {
+    document.querySelectorAll('[data-menu-group-toggle]').forEach((tombol) => {
+        tombol.addEventListener('click', () => {
+            const panel = document.getElementById(tombol.getAttribute('aria-controls'));
+
+            if (!panel) {
+                return;
+            }
+
+            const terbuka = tombol.getAttribute('aria-expanded') === 'true';
+
+            tombol.setAttribute('aria-expanded', terbuka ? 'false' : 'true');
+            panel.classList.toggle('hidden', terbuka);
+        });
+    });
+};
+
 const siapkanMenu = () => {
     const sidebar = document.getElementById('menu-samping');
     const latar = document.getElementById('menu-latar');
@@ -62,8 +79,13 @@ const siapkanMenu = () => {
     aturMenu(false);
 };
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', siapkanMenu);
-} else {
+const mulai = () => {
+    siapkanGrupMenu();
     siapkanMenu();
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mulai);
+} else {
+    mulai();
 }

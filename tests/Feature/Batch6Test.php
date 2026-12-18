@@ -262,11 +262,11 @@ class Batch6Test extends TestCase
             ->assertOk()
             ->assertSeeInOrder([
                 'Menu utama',
+                'Sinkron PDDIKTI',
+                'Konten Website',
                 'Ubah Kata Sandi',
                 'Pengaturan Sistem',
-                'Konten Website',
                 'Backup Database',
-                'Sinkron PDDIKTI',
             ])
             ->assertSee(route('feeder.index'), false);
     }

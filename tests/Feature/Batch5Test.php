@@ -116,9 +116,9 @@ class Batch5Test extends TestCase
             ->assertSee('lg:translate-x-0', false)
             ->assertSeeInOrder([
                 'Menu utama',
+                'Konten Website',
                 'Ubah Kata Sandi',
                 'Pengaturan Sistem',
-                'Konten Website',
                 'Backup Database',
             ])
             ->assertSee(route('password.edit'), false)

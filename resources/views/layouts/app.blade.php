@@ -1,150 +1,9 @@
 @php
     $pengguna = auth()->user();
     $sistem = \App\Models\PengaturanSistem::aktif();
-    $menuMaster = [];
-
-    if (\App\Models\Fakultas::ada()) {
-        $menuMaster[] = ['label' => 'Fakultas', 'rute' => 'fakultas.index', 'aktif' => 'fakultas.*'];
-    }
-
-    $menuMaster = array_merge($menuMaster, [
-        ['label' => 'Program Studi', 'rute' => 'prodi.index', 'aktif' => 'prodi.*'],
-        ['label' => 'Tahun Akademik', 'rute' => 'tahun-akademik.index', 'aktif' => 'tahun-akademik.*'],
-        ['label' => 'Mahasiswa', 'rute' => 'mahasiswa.index', 'aktif' => 'mahasiswa.*'],
-        ['label' => 'Dosen', 'rute' => 'dosen.index', 'aktif' => 'dosen.*'],
-        ['label' => 'Mata Kuliah', 'rute' => 'mata-kuliah.index', 'aktif' => 'mata-kuliah.*'],
-    ]);
-
-    if ($pengguna->hasRole('super_admin') || $pengguna->hasRole('admin_akademik')) {
-        $menuMaster[] = ['label' => 'Impor Data', 'rute' => 'master.impor.index', 'aktif' => 'master.impor.*'];
-    }
-
-    $menuSiakad = [];
-
-    if ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi()) {
-        $menuSiakad[] = ['label' => 'Kurikulum', 'rute' => 'kurikulum.index', 'aktif' => ['kurikulum.*']];
-        $menuSiakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*']];
-        $menuSiakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
-        $menuSiakad[] = ['label' => 'Pemantauan KRS', 'rute' => 'pemantauan-krs.index', 'aktif' => ['pemantauan-krs.*']];
-    }
-
-    if ($pengguna->isDosen()) {
-        $menuSiakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*']];
-        $menuSiakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
-    }
-
-    if ($pengguna->isMahasiswa()) {
-        $menuSiakad[] = ['label' => 'Kartu Rencana Studi', 'rute' => 'krs.index', 'aktif' => ['krs.*']];
-        $menuSiakad[] = ['label' => 'Kartu Hasil Studi', 'rute' => 'khs.index', 'aktif' => ['khs.*']];
-        $menuSiakad[] = ['label' => 'Transkrip Akademik', 'rute' => 'transkrip.index', 'aktif' => ['transkrip.*']];
-    }
-
-    if ($pengguna->isAdminAkademik()) {
-        $menuSiakad[] = ['label' => 'Pengaturan Nilai', 'rute' => 'pengaturan-nilai.index', 'aktif' => ['pengaturan-nilai.*']];
-
-    }
-
-    $menuKeuangan = [];
-
-    if ($pengguna->isAdminKeuangan()) {
-        $menuKeuangan[] = ['label' => 'Jenis Tagihan', 'rute' => 'keuangan.jenis-tagihan.index', 'aktif' => ['keuangan.jenis-tagihan.*']];
-        $menuKeuangan[] = ['label' => 'Tarif Tagihan', 'rute' => 'keuangan.tarif.index', 'aktif' => ['keuangan.tarif.*']];
-        $menuKeuangan[] = ['label' => 'Beasiswa', 'rute' => 'keuangan.beasiswa.index', 'aktif' => ['keuangan.beasiswa.*']];
-        $menuKeuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
-        $menuKeuangan[] = ['label' => 'Verifikasi Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
-        $menuKeuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
-        $menuKeuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
-        $menuKeuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];
-    } elseif ($pengguna->isOperatorProdi()) {
-        $menuKeuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
-        $menuKeuangan[] = ['label' => 'Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
-        $menuKeuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
-        $menuKeuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
-        $menuKeuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];
-    }
-
-    if ($pengguna->isMahasiswa()) {
-        $menuKeuangan[] = ['label' => 'Tagihan Saya', 'rute' => 'keuangan.tagihan-saya.index', 'aktif' => ['keuangan.tagihan-saya.*']];
-        $menuKeuangan[] = ['label' => 'Kuitansi Saya', 'rute' => 'keuangan.kuitansi-saya.index', 'aktif' => ['keuangan.kuitansi-saya.*']];
-    }
-
-    $menuSdm = [];
-
-    if ($pengguna->isAdminSdm()) {
-        $menuSdm[] = ['label' => 'Unit Kerja', 'rute' => 'sdm.unit-kerja.index', 'aktif' => ['sdm.unit-kerja.*']];
-        $menuSdm[] = ['label' => 'Jabatan', 'rute' => 'sdm.jabatan.index', 'aktif' => ['sdm.jabatan.*']];
-        $menuSdm[] = ['label' => 'Data Pegawai', 'rute' => 'sdm.pegawai.index', 'aktif' => ['sdm.pegawai.*', 'sdm.riwayat-*']];
-        $menuSdm[] = ['label' => 'Presensi', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
-        $menuSdm[] = ['label' => 'Cuti', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*', 'sdm.jenis-cuti.*', 'sdm.saldo-cuti.*']];
-        $menuSdm[] = ['label' => 'Honor Mengajar', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
-    } elseif ($pengguna->isOperatorProdi()) {
-        $menuSdm[] = ['label' => 'Data Pegawai', 'rute' => 'sdm.pegawai.index', 'aktif' => ['sdm.pegawai.*']];
-        $menuSdm[] = ['label' => 'Presensi', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
-        $menuSdm[] = ['label' => 'Cuti', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*']];
-        $menuSdm[] = ['label' => 'Honor Mengajar', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
-    } elseif ($pengguna->isDosen()) {
-        $menuSdm[] = ['label' => 'Presensi Saya', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
-        $menuSdm[] = ['label' => 'Cuti Saya', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*']];
-        $menuSdm[] = ['label' => 'Honor Saya', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
-    }
-
-    $menuPenunjang = [];
-
-    if ($pengguna->hasRole('super_admin')) {
-        $menuPenunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.pengaturan.*']];
-        $menuPenunjang[] = ['label' => 'Anggota Perpustakaan', 'rute' => 'perpustakaan.anggota.index', 'aktif' => ['perpustakaan.anggota.*']];
-        $menuPenunjang[] = ['label' => 'Peminjaman', 'rute' => 'perpustakaan.peminjaman.index', 'aktif' => ['perpustakaan.peminjaman.*']];
-        $menuPenunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
-        $menuPenunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
-        $menuPenunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
-        $menuPenunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy', 'surat.pengajuan.*', 'surat.cetak', 'surat.pdf']];
-        $menuPenunjang[] = ['label' => 'Pengajuan Surat', 'rute' => 'surat.pengajuan.index', 'aktif' => ['surat.pengajuan.*']];
-        $menuPenunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
-        $menuPenunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
-        $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
-    } elseif ($pengguna->hasRole('pustakawan')) {
-        $menuPenunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.pengaturan.*']];
-        $menuPenunjang[] = ['label' => 'Anggota Perpustakaan', 'rute' => 'perpustakaan.anggota.index', 'aktif' => ['perpustakaan.anggota.*']];
-        $menuPenunjang[] = ['label' => 'Peminjaman', 'rute' => 'perpustakaan.peminjaman.index', 'aktif' => ['perpustakaan.peminjaman.*']];
-        $menuPenunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
-        $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
-    } elseif ($pengguna->hasRole('admin_umum')) {
-        $menuPenunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
-        $menuPenunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
-        $menuPenunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy', 'surat.pengajuan.*', 'surat.cetak', 'surat.pdf']];
-        $menuPenunjang[] = ['label' => 'Pengajuan Surat', 'rute' => 'surat.pengajuan.index', 'aktif' => ['surat.pengajuan.*']];
-        $menuPenunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
-        $menuPenunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
-        $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
-    } else {
-        $menuPenunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
-
-        if ($pengguna->isMahasiswa() || $pengguna->isDosen()) {
-            $menuPenunjang[] = ['label' => 'Pinjaman Saya', 'rute' => 'perpustakaan.pinjaman-saya.index', 'aktif' => ['perpustakaan.pinjaman-saya.*']];
-        }
-
-        if ($pengguna->isMahasiswa()) {
-            $menuPenunjang[] = ['label' => 'Surat Keterangan', 'rute' => 'surat-saya.index', 'aktif' => ['surat-saya.*']];
-        }
-
-        $menuPenunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
-    }
+    $menuModul = \App\Support\MenuNavigasi::untuk($pengguna);
+    $modulAktif = \App\Support\MenuNavigasi::aktif($menuModul);
     $temaAktif = \App\Models\PengaturanSistem::temaAktif($sistem);
-    $menuPmb = [];
-
-    if ($pengguna->isAdminPmb()) {
-        $menuPmb[] = ['label' => 'Gelombang PMB', 'rute' => 'pmb.gelombang.index', 'aktif' => ['pmb.gelombang.*']];
-        $menuPmb[] = ['label' => 'Jalur Masuk', 'rute' => 'pmb.jalur.index', 'aktif' => ['pmb.jalur.*']];
-        $menuPmb[] = ['label' => 'Data Pendaftar', 'rute' => 'pmb.pendaftaran.index', 'aktif' => ['pmb.pendaftaran.*']];
-        $menuPmb[] = ['label' => 'Seleksi', 'rute' => 'pmb.seleksi.index', 'aktif' => ['pmb.seleksi.*']];
-        $menuPmb[] = ['label' => 'Pengaturan PMB', 'rute' => 'pmb.pengaturan.edit', 'aktif' => ['pmb.pengaturan.*']];
-        $menuPmb[] = ['label' => 'Laporan PDDikti', 'rute' => 'pmb.laporan.index', 'aktif' => ['pmb.laporan.*']];
-        $menuPmb[] = ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']];
-        $menuPmb[] = ['label' => 'SPMI', 'rute' => 'spmi.index', 'aktif' => ['spmi.*']];
-        $menuPmb[] = ['label' => 'AMI', 'rute' => 'ami.index', 'aktif' => ['ami.*']];
-    } else {
-        $menuPmb[] = ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.index']];
-    }
 @endphp
 <!DOCTYPE html>
 <html lang="id" data-tema="{{ $temaAktif['kunci'] }}">
@@ -181,101 +40,50 @@
             </button>
         </div>
 
-        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm">
-            <a href="{{ route('dashboard') }}"
-               class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('dashboard') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                Dasbor
-            </a>
-
-            @if ($pengguna->bisaMelihatMasterData())
-                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">Master Data</p>
-
-                @foreach ($menuMaster as $menu)
-                    <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $menu['label'] }}
+        <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4 text-sm" aria-label="Navigasi modul">
+            @foreach ($menuModul as $modul)
+                @if ($modul['langsung'])
+                    @php
+                        $itemTunggal = $modul['items'][0];
+                    @endphp
+                    <a href="{{ route($itemTunggal['rute']) }}"
+                       class="app-menu-link flex items-center gap-2.5 rounded-xl px-3 py-2.5 {{ request()->routeIs($itemTunggal['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                        @include('partials.menu-ikon', ['ikon' => $modul['ikon']])
+                        <span>{{ $itemTunggal['label'] }}</span>
                     </a>
-                @endforeach
-            @endif
-
-            @if ($menuSiakad !== [])
-                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">SIAKAD</p>
-
-                @foreach ($menuSiakad as $menu)
-                    <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $menu['label'] }}
-                    </a>
-                @endforeach
-            @endif
-
-            @if ($menuSdm !== [])
-                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">SDM</p>
-
-                @foreach ($menuSdm as $menu)
-                    <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $menu['label'] }}
-                    </a>
-                @endforeach
-            @endif
-
-            @if ($menuPenunjang !== [])
-                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">PENUNJANG</p>
-
-                @foreach ($menuPenunjang as $menu)
-                    <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $menu['label'] }}
-                    </a>
-                @endforeach
-            @endif
-
-            @if ($menuKeuangan !== [])
-                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">KEUANGAN</p>
-
-                @foreach ($menuKeuangan as $menu)
-                    <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $menu['label'] }}
-                    </a>
-                @endforeach
-            @endif
-
-            @if ($menuPmb !== [])
-                <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">PMB &amp; AKREDITASI</p>
-
-                @foreach ($menuPmb as $menu)
-                    <a href="{{ route($menu['rute']) }}"
-                       class="block rounded-xl px-3 py-2.5 {{ request()->routeIs($menu['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                        {{ $menu['label'] }}
-                    </a>
-                @endforeach
-            @endif
-
-            <p class="px-3 pb-1 pt-4 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">Akun</p>
-            <a href="{{ route('password.edit') }}"
-               class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('password.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                Ubah Kata Sandi
-            </a>
-            @if ($pengguna->hasRole('super_admin'))
-                <a href="{{ route('pengaturan-sistem.edit') }}"
-                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('pengaturan-sistem.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Pengaturan Sistem
-                </a>
-                <a href="{{ route('konten-website.edit') }}"
-                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('konten-website.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Konten Website
-                </a>
-                <a href="{{ route('backup.index') }}"
-                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('backup.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Backup Database
-                </a>
-                <a href="{{ route('feeder.index') }}"
-                   class="block rounded-xl px-3 py-2.5 {{ request()->routeIs('feeder.*') ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Sinkron PDDIKTI
-                </a>
-            @endif
+                @else
+                    @php
+                        $grupAktif = false;
+                        foreach ($modul['items'] as $item) {
+                            if (request()->routeIs($item['aktif'])) {
+                                $grupAktif = true;
+                                break;
+                            }
+                        }
+                    @endphp
+                    <div class="app-menu-group" data-menu-modul="{{ $modul['kunci'] }}">
+                        <button type="button" data-menu-group-toggle aria-controls="menu-grup-{{ $modul['kunci'] }}" aria-expanded="{{ $grupAktif ? 'true' : 'false' }}"
+                                class="app-menu-toggle flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left {{ $grupAktif ? 'bg-indigo-50 font-semibold text-indigo-700' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900' }}">
+                            @include('partials.menu-ikon', ['ikon' => $modul['ikon']])
+                            <span class="min-w-0 flex-1 truncate">{{ $modul['label'] }}</span>
+                            @if ($modul['segera'])
+                                <span class="app-menu-badge">Segera</span>
+                            @endif
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="app-menu-chevron h-4 w-4 shrink-0" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/>
+                            </svg>
+                        </button>
+                        <div id="menu-grup-{{ $modul['kunci'] }}" class="app-menu-panel mt-1 space-y-0.5{{ $grupAktif ? '' : ' hidden' }}">
+                            @foreach ($modul['items'] as $item)
+                                <a href="{{ route($item['rute']) }}"@if (! empty($item['baru_tab'])) target="_blank" rel="noopener"@endif
+                                   class="app-menu-link block rounded-xl py-2 pl-10 pr-3 {{ request()->routeIs($item['aktif']) ? 'bg-indigo-600 font-semibold text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                                    {{ $item['label'] }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+            @endforeach
         </nav>
 
         <div class="border-t border-slate-200 px-5 py-4 text-xs">
@@ -296,7 +104,11 @@
                         <span>Menu</span>
                     </button>
                     <div class="min-w-0">
-                        <p class="text-[0.68rem] font-medium uppercase tracking-[0.14em] text-slate-500">{{ $sistem->label_jenis }}</p>
+                        <p class="truncate text-[0.68rem] font-medium uppercase tracking-[0.14em] text-slate-500">
+                            {{ $modulAktif['label'] ?? $sistem->label_jenis }}
+                            <span class="text-slate-400">&middot;</span>
+                            <span class="normal-case tracking-normal">{{ $sistem->label_jenis }}</span>
+                        </p>
                         <h1 class="truncate text-base font-semibold text-slate-900 sm:text-lg">@yield('judul', 'Dasbor')</h1>
                     </div>
                 </div>

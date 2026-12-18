@@ -1,0 +1,328 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Fakultas;
+use App\Models\User;
+
+/**
+ * Susunan modul menu sidebar/drawer berdasarkan fungsi halaman.
+ * Satu halaman hanya muncul di satu modul.
+ */
+class MenuNavigasi
+{
+    /**
+     * @var array<string, array<int, string>>
+     */
+    private const IKON = [
+        'dasbor' => [
+            'M3 10.5 12 3l9 7.5',
+            'M5.25 9.75V21h13.5V9.75',
+        ],
+        'master' => [
+            'M4 6c0-1.66 3.58-3 8-3s8 1.34 8 3-3.58 3-8 3-8-1.34-8-3Z',
+            'M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6',
+            'M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6',
+        ],
+        'siakad' => [
+            'M22 10 12 5 2 10l10 5 10-5Z',
+            'M6 12.5V17c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5',
+        ],
+        'keuangan' => [
+            'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z',
+            'M16 12h5',
+            'M7 12h.01',
+        ],
+        'sdm' => [
+            'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2',
+            'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+            'M22 21v-2a4 4 0 0 0-3-3.87',
+            'M16 3.13a4 4 0 0 1 0 7.75',
+        ],
+        'pmb' => [
+            'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9',
+            'M13.73 21a2 2 0 0 1-3.46 0',
+        ],
+        'penunjang' => [
+            'M4 19.5A2.5 2.5 0 0 1 6.5 17H20',
+            'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z',
+        ],
+        'spmi' => [
+            'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z',
+            'm9 12 2 2 4-4',
+        ],
+        'pddikti' => [
+            'M12 16V4',
+            'm7 9 5-5 5 5',
+            'M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3',
+        ],
+        'website' => [
+            'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z',
+            'M3 12h18',
+            'M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9Z',
+        ],
+        'akun' => [
+            'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2',
+            'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+        ],
+    ];
+
+    /**
+     * @return array<int, array{
+     *     kunci:string,
+     *     label:string,
+     *     ikon:array<int, string>,
+     *     segera:bool,
+     *     langsung:bool,
+     *     items:array<int, array{label:string, rute:string, aktif:string|array<int, string>, baru_tab?:bool}>
+     * }>
+     */
+    public static function untuk(User $pengguna): array
+    {
+        $modul = [];
+
+        $modul[] = self::modul('dasbor', 'Dasbor', [
+            ['label' => 'Dasbor', 'rute' => 'dashboard', 'aktif' => 'dashboard'],
+        ], ['langsung' => true]);
+
+        $master = [];
+
+        if ($pengguna->bisaMelihatMasterData()) {
+            if (Fakultas::ada()) {
+                $master[] = ['label' => 'Fakultas', 'rute' => 'fakultas.index', 'aktif' => 'fakultas.*'];
+            }
+
+            $master = array_merge($master, [
+                ['label' => 'Program Studi', 'rute' => 'prodi.index', 'aktif' => 'prodi.*'],
+                ['label' => 'Tahun Akademik', 'rute' => 'tahun-akademik.index', 'aktif' => 'tahun-akademik.*'],
+                ['label' => 'Mahasiswa', 'rute' => 'mahasiswa.index', 'aktif' => 'mahasiswa.*'],
+                ['label' => 'Dosen', 'rute' => 'dosen.index', 'aktif' => 'dosen.*'],
+                ['label' => 'Mata Kuliah', 'rute' => 'mata-kuliah.index', 'aktif' => 'mata-kuliah.*'],
+            ]);
+
+            if ($pengguna->isAdminAkademik()) {
+                $master[] = ['label' => 'Impor Data', 'rute' => 'master.impor.index', 'aktif' => 'master.impor.*'];
+            }
+        }
+
+        if ($master !== []) {
+            $modul[] = self::modul('master', 'Master Data', $master);
+        }
+
+        $siakad = [];
+
+        if ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi()) {
+            $siakad[] = ['label' => 'Kurikulum', 'rute' => 'kurikulum.index', 'aktif' => ['kurikulum.*']];
+            $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*']];
+            $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+            $siakad[] = ['label' => 'Pemantauan KRS', 'rute' => 'pemantauan-krs.index', 'aktif' => ['pemantauan-krs.*']];
+        }
+
+        if ($pengguna->isDosen()) {
+            $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*']];
+            $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+        }
+
+        if ($pengguna->isMahasiswa()) {
+            $siakad[] = ['label' => 'Kartu Rencana Studi', 'rute' => 'krs.index', 'aktif' => ['krs.*']];
+            $siakad[] = ['label' => 'Kartu Hasil Studi', 'rute' => 'khs.index', 'aktif' => ['khs.*']];
+            $siakad[] = ['label' => 'Transkrip Akademik', 'rute' => 'transkrip.index', 'aktif' => ['transkrip.*']];
+        }
+
+        if ($pengguna->isAdminAkademik()) {
+            $siakad[] = ['label' => 'Pengaturan Nilai', 'rute' => 'pengaturan-nilai.index', 'aktif' => ['pengaturan-nilai.*']];
+        }
+
+        if ($siakad !== []) {
+            $modul[] = self::modul('siakad', 'SIAKAD', $siakad);
+        }
+
+        $keuangan = [];
+
+        if ($pengguna->isAdminKeuangan()) {
+            $keuangan[] = ['label' => 'Jenis Tagihan', 'rute' => 'keuangan.jenis-tagihan.index', 'aktif' => ['keuangan.jenis-tagihan.*']];
+            $keuangan[] = ['label' => 'Tarif Tagihan', 'rute' => 'keuangan.tarif.index', 'aktif' => ['keuangan.tarif.*']];
+            $keuangan[] = ['label' => 'Beasiswa', 'rute' => 'keuangan.beasiswa.index', 'aktif' => ['keuangan.beasiswa.*']];
+            $keuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
+            $keuangan[] = ['label' => 'Verifikasi Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
+            $keuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
+            $keuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
+            $keuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];
+        } elseif ($pengguna->isOperatorProdi()) {
+            $keuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
+            $keuangan[] = ['label' => 'Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
+            $keuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
+            $keuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
+            $keuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];
+        }
+
+        if ($pengguna->isMahasiswa()) {
+            $keuangan[] = ['label' => 'Tagihan Saya', 'rute' => 'keuangan.tagihan-saya.index', 'aktif' => ['keuangan.tagihan-saya.*']];
+            $keuangan[] = ['label' => 'Kuitansi Saya', 'rute' => 'keuangan.kuitansi-saya.index', 'aktif' => ['keuangan.kuitansi-saya.*']];
+        }
+
+        if ($keuangan !== []) {
+            $modul[] = self::modul('keuangan', 'Keuangan', $keuangan);
+        }
+
+        $sdm = [];
+
+        if ($pengguna->isAdminSdm()) {
+            $sdm[] = ['label' => 'Unit Kerja', 'rute' => 'sdm.unit-kerja.index', 'aktif' => ['sdm.unit-kerja.*']];
+            $sdm[] = ['label' => 'Jabatan', 'rute' => 'sdm.jabatan.index', 'aktif' => ['sdm.jabatan.*']];
+            $sdm[] = ['label' => 'Data Pegawai', 'rute' => 'sdm.pegawai.index', 'aktif' => ['sdm.pegawai.*', 'sdm.riwayat-*']];
+            $sdm[] = ['label' => 'Presensi', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
+            $sdm[] = ['label' => 'Cuti', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*', 'sdm.jenis-cuti.*', 'sdm.saldo-cuti.*']];
+            $sdm[] = ['label' => 'Honor Mengajar', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
+        } elseif ($pengguna->isOperatorProdi()) {
+            $sdm[] = ['label' => 'Data Pegawai', 'rute' => 'sdm.pegawai.index', 'aktif' => ['sdm.pegawai.*']];
+            $sdm[] = ['label' => 'Presensi', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
+            $sdm[] = ['label' => 'Cuti', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*']];
+            $sdm[] = ['label' => 'Honor Mengajar', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
+        } elseif ($pengguna->isDosen()) {
+            $sdm[] = ['label' => 'Presensi Saya', 'rute' => 'sdm.presensi.index', 'aktif' => ['sdm.presensi.*']];
+            $sdm[] = ['label' => 'Cuti Saya', 'rute' => 'sdm.cuti.index', 'aktif' => ['sdm.cuti.*']];
+            $sdm[] = ['label' => 'Honor Saya', 'rute' => 'sdm.honor.index', 'aktif' => ['sdm.honor.*']];
+        }
+
+        if ($sdm !== []) {
+            $modul[] = self::modul('sdm', 'SDM', $sdm);
+        }
+
+        $pmb = [];
+
+        if ($pengguna->isAdminPmb()) {
+            $pmb[] = ['label' => 'Gelombang PMB', 'rute' => 'pmb.gelombang.index', 'aktif' => ['pmb.gelombang.*']];
+            $pmb[] = ['label' => 'Jalur Masuk', 'rute' => 'pmb.jalur.index', 'aktif' => ['pmb.jalur.*']];
+            $pmb[] = ['label' => 'Data Pendaftar', 'rute' => 'pmb.pendaftaran.index', 'aktif' => ['pmb.pendaftaran.*']];
+            $pmb[] = ['label' => 'Seleksi', 'rute' => 'pmb.seleksi.index', 'aktif' => ['pmb.seleksi.*']];
+            $pmb[] = ['label' => 'Pengaturan PMB', 'rute' => 'pmb.pengaturan.edit', 'aktif' => ['pmb.pengaturan.*']];
+        }
+
+        if ($pmb !== []) {
+            $modul[] = self::modul('pmb', 'PMB', $pmb);
+        }
+
+        $penunjang = [];
+
+        if ($pengguna->hasRole('super_admin')) {
+            $penunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.pengaturan.*']];
+            $penunjang[] = ['label' => 'Anggota Perpustakaan', 'rute' => 'perpustakaan.anggota.index', 'aktif' => ['perpustakaan.anggota.*']];
+            $penunjang[] = ['label' => 'Peminjaman', 'rute' => 'perpustakaan.peminjaman.index', 'aktif' => ['perpustakaan.peminjaman.*']];
+            $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
+            $penunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
+            $penunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
+            $penunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy', 'surat.pengajuan.*', 'surat.cetak', 'surat.pdf']];
+            $penunjang[] = ['label' => 'Pengajuan Surat', 'rute' => 'surat.pengajuan.index', 'aktif' => ['surat.pengajuan.*']];
+            $penunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
+            $penunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
+            $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
+        } elseif ($pengguna->hasRole('pustakawan')) {
+            $penunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.pengaturan.*']];
+            $penunjang[] = ['label' => 'Anggota Perpustakaan', 'rute' => 'perpustakaan.anggota.index', 'aktif' => ['perpustakaan.anggota.*']];
+            $penunjang[] = ['label' => 'Peminjaman', 'rute' => 'perpustakaan.peminjaman.index', 'aktif' => ['perpustakaan.peminjaman.*']];
+            $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
+            $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
+        } elseif ($pengguna->hasRole('admin_umum')) {
+            $penunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
+            $penunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
+            $penunjang[] = ['label' => 'Surat Menyurat', 'rute' => 'surat.index', 'aktif' => ['surat.index', 'surat.create', 'surat.store', 'surat.show', 'surat.edit', 'surat.update', 'surat.destroy', 'surat.pengajuan.*', 'surat.cetak', 'surat.pdf']];
+            $penunjang[] = ['label' => 'Pengajuan Surat', 'rute' => 'surat.pengajuan.index', 'aktif' => ['surat.pengajuan.*']];
+            $penunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
+            $penunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
+            $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
+        } else {
+            $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
+
+            if ($pengguna->isMahasiswa() || $pengguna->isDosen()) {
+                $penunjang[] = ['label' => 'Pinjaman Saya', 'rute' => 'perpustakaan.pinjaman-saya.index', 'aktif' => ['perpustakaan.pinjaman-saya.*']];
+            }
+
+            if ($pengguna->isMahasiswa()) {
+                $penunjang[] = ['label' => 'Surat Keterangan', 'rute' => 'surat-saya.index', 'aktif' => ['surat-saya.*']];
+            }
+
+            $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
+        }
+
+        if ($penunjang !== []) {
+            $modul[] = self::modul('penunjang', 'Penunjang', $penunjang);
+        }
+
+        $modul[] = self::modul('spmi', 'SPMI & AMI', [
+            ['label' => 'SPMI', 'rute' => 'spmi.index', 'aktif' => ['spmi.*']],
+            ['label' => 'AMI', 'rute' => 'ami.index', 'aktif' => ['ami.*']],
+            ['label' => 'Akreditasi', 'rute' => 'akreditasi.index', 'aktif' => ['akreditasi.*']],
+        ], ['segera' => true]);
+
+        $pddikti = [];
+
+        if ($pengguna->hasRole('super_admin')) {
+            $pddikti[] = ['label' => 'Sinkron PDDIKTI', 'rute' => 'feeder.index', 'aktif' => ['feeder.*']];
+        }
+
+        if ($pengguna->isAdminPmb()) {
+            $pddikti[] = ['label' => 'Laporan PDDikti', 'rute' => 'pmb.laporan.index', 'aktif' => ['pmb.laporan.*']];
+        }
+
+        if ($pddikti !== []) {
+            $modul[] = self::modul('pddikti', 'PDDIKTI', $pddikti);
+        }
+
+        if ($pengguna->hasRole('super_admin')) {
+            $modul[] = self::modul('website', 'Website', [
+                ['label' => 'Konten Website', 'rute' => 'konten-website.edit', 'aktif' => ['konten-website.*']],
+                ['label' => 'Landing Page', 'rute' => 'beranda', 'aktif' => ['beranda'], 'baru_tab' => true],
+            ]);
+        }
+
+        $akun = [
+            ['label' => 'Ubah Kata Sandi', 'rute' => 'password.edit', 'aktif' => ['password.*']],
+        ];
+
+        if ($pengguna->hasRole('super_admin')) {
+            $akun[] = ['label' => 'Pengaturan Sistem', 'rute' => 'pengaturan-sistem.edit', 'aktif' => ['pengaturan-sistem.*']];
+            $akun[] = ['label' => 'Backup Database', 'rute' => 'backup.index', 'aktif' => ['backup.*']];
+        }
+
+        $modul[] = self::modul('akun', 'Akun', $akun);
+
+        return $modul;
+    }
+
+    /**
+     * Modul yang memuat halaman aktif saat ini.
+     *
+     * @param  array<int, array<string, mixed>>  $modul
+     * @return array<string, mixed>|null
+     */
+    public static function aktif(array $modul): ?array
+    {
+        foreach ($modul as $grup) {
+            foreach ($grup['items'] as $item) {
+                if (request()->routeIs($item['aktif'])) {
+                    return $grup;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $items
+     * @param  array<string, mixed>  $tambahan
+     * @return array<string, mixed>
+     */
+    private static function modul(string $kunci, string $label, array $items, array $tambahan = []): array
+    {
+        return array_merge([
+            'kunci' => $kunci,
+            'label' => $label,
+            'ikon' => self::IKON[$kunci] ?? [],
+            'segera' => false,
+            'langsung' => false,
+            'items' => array_map(fn (array $item) => array_merge(['baru_tab' => false], $item), $items),
+        ], $tambahan);
+    }
+}

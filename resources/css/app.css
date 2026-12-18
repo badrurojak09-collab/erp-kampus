@@ -144,6 +144,30 @@
         pointer-events: none;
     }
 
+    .app-menu-ikon {
+        color: currentColor;
+        opacity: 0.85;
+    }
+
+    .app-menu-chevron {
+        transition: transform 0.18s ease;
+    }
+
+    .app-menu-toggle[aria-expanded='true'] .app-menu-chevron {
+        transform: rotate(180deg);
+    }
+
+    .app-menu-badge {
+        border-radius: 9999px;
+        border: 1px solid var(--tema-utama-lembut);
+        background-color: var(--tema-utama-lembut);
+        color: var(--tema-utama-gelap);
+        padding: 0.1rem 0.45rem;
+        font-size: 0.625rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
     .tema-kartu {
         border: 1px solid var(--tema-garis);
         background-color: var(--tema-permukaan);
