@@ -1,310 +1,213 @@
 # ERP Kampus
 
-Aplikasi ERP kampus untuk kampus di Indonesia, mencakup master data akademik,
-SIAKAD, keuangan, SDM, penunjang, PMB, dan akreditasi. Mendukung universitas,
-sekolah tinggi, politeknik, dan akademi (fakultas opsional).
+ERP kampus untuk perguruan tinggi di Indonesia: universitas, sekolah tinggi,
+politeknik, dan akademi (fakultas opsional). Mencakup master data akademik,
+SIAKAD, keuangan, SDM, PMB, penunjang, SPMI & AMI, PDDIKTI Feeder, dan website
+kampus dinamis.
 
-- Laravel 13 (PHP 8.3+)
-- Blade + Tailwind CSS 4
-- MySQL 8
-- Peran memakai `spatie/laravel-permission`
-- Siap untuk shared hosting cPanel tanpa Redis, Horizon, Octane, websocket, Docker,
-  atau worker permanen
+Repo: <https://github.com/badrurojak09-collab/erp-kampus>
 
-Panduan deploy ada di [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING.md).
+## Ringkasan
 
-## Fitur potongan ini
+- **Tampilan**: tema krem/ivory dengan aksen hijau hutan (bawaan), 5 pilihan
+  warna aksen yang diatur dari Pengaturan Sistem, responsif untuk HP, tablet,
+  laptop, dan PC. Tabel bergulir horizontal dengan header tetap terbaca dan
+  petunjuk geser di layar kecil.
+- **Stack sederhana**: Laravel + Blade + Tailwind CSS 4. Tanpa Livewire,
+  Filament, atau SPA. Semua antarmuka dan pesan validasi berbahasa Indonesia,
+  zona waktu `Asia/Jakarta`, locale `id`.
+- **Siap shared hosting cPanel**: tanpa Redis, Horizon, Octane, websocket,
+  Docker, atau worker permanen. Session, cache, dan queue memakai database.
+  Penjadwalan dan antrean memakai cron `schedule:run` dan
+  `queue:work --stop-when-empty`.
+- **Aset Vite sudah di-build dan di-commit** di `public/build`, jadi server
+  tidak perlu Node.js. Setelah mengubah tampilan, jalankan `npm run build` di
+  komputer/cloud lalu commit folder `public/build`.
 
-1. Login, logout, dan ubah kata sandi.
-2. Peran: `super_admin`, `admin_akademik`, `admin_keuangan`, `admin_sdm`, `pustakawan`, `admin_umum`, `admin_pmb`, `admin_spmi`, `operator_prodi`, `dosen`, `mahasiswa`.
-3. CRUD master data dengan pencarian, pagination, dan konfirmasi hapus:
-   - Fakultas
-   - Program Studi
-   - Tahun Akademik
-   - Mahasiswa
-   - Dosen
-   - Mata Kuliah
-4. Dasbor: jumlah mahasiswa aktif, dosen aktif, program studi, mata kuliah, dan
-   5 mahasiswa terbaru.
-5. Seluruh antarmuka dan pesan validasi dalam Bahasa Indonesia.
-   Zona waktu `Asia/Jakarta`, locale `id`, tanggal format Indonesia.
-6. Data contoh: 2 fakultas, 4 prodi, 2 tahun akademik, 8 dosen, 20 mahasiswa,
-   20 mata kuliah, dan 1 pengguna per peran.
+Dokumentasi lain:
 
-## Modul SIAKAD (potongan 2)
+- [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md) — panduan singkat per peran.
+- [docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING.md) — panduan deploy cPanel.
 
-- Kurikulum per prodi, mata kuliah prasyarat lebih dari satu, dan bobot SKS.
-- Kelas kuliah per tahun akademik dengan dosen, ruang, jadwal, dan kapasitas.
-  Jadwal dosen dan ruang yang bentrok ditolak saat validasi.
-- KRS mahasiswa dengan aturan batas SKS (berdasarkan IPK), prasyarat lulus,
-  kelas penuh, bentrok jadwal, dan satu mata kuliah satu kali.
-  Status: draf, diajukan, disetujui, ditolak.
-- Persetujuan KRS oleh dosen wali, dengan alasan penolakan.
-- Absensi 16 pertemuan (hadir, sakit, izin, alfa) dan rekap persentase kehadiran.
-- Nilai per komponen (Tugas, UTS, UAS, Praktik) dengan bobot total 100%,
-  nilai akhir dan huruf mutu otomatis, IPS/IPK otomatis, batas nilai dapat diatur.
-- KHS dan transkrip dalam tampilan siap cetak (print browser, tanpa pustaka PDF).
-- Otorisasi: operator prodi hanya prodi sendiri, dosen hanya kelas yang diampu,
-  mahasiswa hanya KRS dan nilai miliknya.
+## Modul
 
-Batas SKS dan predikat kelulusan diatur di `config/siakad.php`.
+Menu di sidebar muncul sesuai hak akses pengguna.
 
-## Modul Keuangan (potongan 3)
+### Dasbor
 
-- Jenis tagihan (SPP/UKT, uang gedung, praktikum, SKS, wisuda, denda, lainnya)
-  dengan aturan denda persen atau nominal.
-- Tarif per prodi dan angkatan, ditambah tarif khusus per mahasiswa.
-- Generate tagihan massal per tahun akademik, jenis, prodi, dan angkatan.
-  Tagihan dobel dicegah dengan kunci unik periode. Proses memakai chunk dan
-  satu transaksi database.
-- Tagihan mahasiswa: rincian, potongan, denda otomatis setelah jatuh tempo,
-  status belum bayar/sebagian/lunas.
-- Pembayaran transfer, tunai, virtual account, atau e-wallet. Bisa dicicil
-  beberapa kali, diverifikasi admin keuangan, dan otomatis memperbarui status.
-- Kuitansi bernomor urut per tahun, siap cetak lewat browser. Mahasiswa dapat
-  membuka kuitansi miliknya.
-- Beasiswa dan keringanan dalam bentuk persen atau nominal, terikat tahun
-  akademik, otomatis memotong tagihan.
-- Daftar tunggakan per mahasiswa dan per prodi. Tunggakan memblokir pengajuan
-  KRS. Admin keuangan dapat memberi override dengan alasan tercatat.
-- Laporan penerimaan per bulan, prodi, dan jenis tagihan, total tunggakan,
-  tagihan jatuh tempo, dengan filter periode dan ekspor CSV.
+- Ringkasan sesuai peran: mahasiswa (jadwal hari ini, status KRS, tagihan belum
+  lunas, pengumuman), dosen (kelas diampu, jadwal, honor), admin keuangan
+  (tunggakan, pembayaran terbaru), admin SDM (presensi hari ini, cuti menunggu),
+  admin PMB (pendaftar per gelombang), serta ringkasan akademik, penunjang,
+  SPMI, dan mutu.
 
-Jatuh tempo bawaan dan prefix kuitansi diatur di `config/keuangan.php`.
+### Master Data
 
-## Modul SDM dan Presensi (potongan 4)
+- Fakultas (menu disembunyikan otomatis bila belum ada data fakultas),
+  Program Studi, Tahun Akademik, Mahasiswa, Dosen, Mata Kuliah.
+- Ekspor CSV/XLSX daftar mahasiswa.
+- **Impor Data** CSV untuk mahasiswa, dosen, dan mata kuliah (unduh templat,
+  validasi per baris, laporan baris gagal).
 
-- Satu tabel `pegawai` untuk dosen dan tenaga kependidikan: NIP/NIDN, jenis
-  kelamin, tanggal lahir, alamat, telepon, email, status kepegawaian
-  (tetap/kontrak/honorer), tanggal masuk, unit kerja, dan satu jabatan utama.
-- Tabel `dosen` dari potongan 1 tetap menjadi sumber data akademik. Relasi ke
-  kelas, KRS, dan honor tidak berubah. Tabel `pegawai` ditautkan lewat kolom
-  `dosen.pegawai_id` yang boleh kosong, jadi data dosen lama tetap sah tanpa
-  migrasi data paksa.
-- CRUD unit kerja (fakultas, prodi, bagian) dan jabatan.
-- Riwayat jabatan (jabatan, unit, tanggal mulai/selesai) dan riwayat pendidikan
-  (jenjang, jurusan, institusi, tahun lulus) per pegawai.
-- Presensi harian: jam masuk, jam pulang, status hadir/telat/izin/sakit/cuti/
-  dinas luar/alfa. Pengisian massal per tanggal oleh admin SDM, rekap bulanan
-  dengan jumlah telat dan alfa.
-- Cuti: jenis cuti (tahunan, sakit, melahirkan, besar, izin), saldo per tahun,
-  pengajuan dengan tanggal dan alasan, persetujuan atau penolakan dengan alasan.
-  Saldo terpotong otomatis saat disetujui, dalam satu transaksi dengan kunci baris.
-  Jenis cuti tanpa saldo (izin) tidak memotong saldo.
-- Honor mengajar: jam mengajar per semester dihitung dari kelas pada modul
-  SIAKAD (jam per minggu x 16 pertemuan). Tarif per jam atau per SKS diatur
-  admin, lengkap dengan riwayat tarif. Rekap honor per dosen per semester dan
-  per bulan (honor semester dibagi 6 bulan).
-- Modul ini hanya rekap honor mengajar, bukan slip gaji lengkap. Potongan pajak,
-  BPJS, tunjangan, dan komponen penggajian lain tidak dihitung.
+### SIAKAD
 
-Jumlah pertemuan dan bulan per semester diatur di `config/sdm.php`.
+- Kurikulum per prodi dengan prasyarat dan bobot SKS.
+- Kelas kuliah per tahun akademik (dosen, ruang, jadwal, kapasitas, validasi
+  bentrok).
+- KRS mahasiswa dengan batas SKS berdasarkan IPK, prasyarat, kelas penuh,
+  bentrok jadwal; status draf, diajukan, disetujui, ditolak.
+- Persetujuan KRS oleh dosen wali dan pemantauan KRS oleh admin/operator prodi.
+- Absensi pertemuan dan nilai per komponen (tugas, UTS, UAS, praktik), nilai
+  akhir/huruf mutu, IPS/IPK otomatis.
+- KHS, transkrip, dan cetak/PDF; pengaturan batas nilai.
 
-## Modul Penunjang (potongan 5)
+### Keuangan
 
-- Perpustakaan:
-  - Data buku (judul, pengarang, penerbit, tahun, ISBN, kategori, jumlah salinan,
-    stok tersedia) dengan pencarian judul, pengarang, dan ISBN.
-  - Anggota perpustakaan dari mahasiswa, dosen, atau pegawai.
-  - Peminjaman dan pengembalian oleh pustakawan. Stok salinan berkurang saat
-    dipinjam dan bertambah saat dikembalikan. Satu anggota tidak dapat meminjam
-    melebihi batas pinjam. Denda keterlambatan dihitung otomatis per hari.
-  - Denda per hari, batas pinjam, dan lama pinjam diatur pustakawan di menu
-    **Perpustakaan > Pengaturan**. Nilai awalnya ada di `config/perpustakaan.php`.
-  - Katalog buku dapat dilihat semua pengguna. Dosen dan mahasiswa dapat melihat
-    pinjaman miliknya sendiri. Hanya pustakawan dan super admin yang memproses
-    peminjaman.
-- Inventaris aset: CRUD aset kampus (kode, nama, kategori, lokasi, penanggung
-  jawab, tanggal dan harga perolehan, kondisi baik/rusak ringan/rusak berat,
-  status tersedia/dipakai/dihapuskan), mutasi lokasi dan penanggung jawab dengan
-  riwayat, serta laporan jumlah dan nilai aset per kategori.
-- Surat menyurat: surat masuk dan surat keluar dengan pencarian dan filter jenis,
-  sifat, serta status. Surat keluar mendapat nomor otomatis berurutan per kode
-  surat per tahun (contoh `001/UND/2026`). Berkas scan PDF/JPG/PNG dapat diunggah
-  (opsional, disimpan di `public/uploads/surat`). Template surat keterangan aktif
-  kuliah dan surat keterangan lulus mengambil data dari SIAKAD dan siap dicetak
-  lewat browser.
-- Pengumuman internal dengan target semua pengguna, peran tertentu, atau program
-  studi tertentu. Hanya pengumuman berstatus terbit yang berada dalam periode
-  tanggal yang tampil. Pengumuman aktif yang cocok dengan target muncul di
-  dasbor dan halaman Pengumuman tiap pengguna.
-- Dasbor menambah ringkasan penunjang: jumlah buku, pinjaman aktif, pinjaman
-  terlambat, jumlah aset aktif per kondisi, surat bulan ini, dan pengumuman aktif.
+- Jenis tagihan, tarif per prodi/angkatan, tarif khusus, dan beasiswa/keringanan.
+- Generate tagihan massal, rincian tagihan, potongan, denda otomatis, status
+  belum bayar/sebagian/lunas.
+- Pencatatan dan verifikasi pembayaran (transfer, tunai, virtual account,
+  e-wallet), cicilan, kuitansi bernomor urut dengan cetak/PDF.
+- Tunggakan per mahasiswa/prodi, blokir KRS, dan override dengan alasan.
+- Laporan penerimaan, pembayaran, tunggakan: filter periode/prodi/jenis,
+  cetak/PDF, CSV, dan XLSX.
+- Mahasiswa dapat melihat **Tagihan Saya** dan **Kuitansi Saya**.
 
-## Modul PMB dan Akreditasi (potongan 6)
+### SDM
 
-- Pendaftaran online publik di `/pmb` (tanpa login): data calon, NIK, NISN,
-  jenis kelamin, tanggal lahir, asal dan jurusan sekolah, kota, orang tua,
-  alamat, email, telepon, pilihan prodi 1 dan 2, serta lampiran opsional ijazah,
-  rapor, dan foto (PDF/JPG/PNG, maksimal 2 MB per berkas sesuai
-  `config/pmb.php`).
-- Gelombang pendaftaran (tanggal buka, tanggal tutup, kuota pendaftar, daya
-  tampung lulus per prodi) dan jalur masuk (reguler, prestasi, beasiswa,
-  transfer) dengan biaya pendaftaran masing-masing. Pendaftaran otomatis ditolak
-  bila gelombang belum buka, sudah tutup, nonaktif, atau kuota penuh.
-- Nomor pendaftaran otomatis berurutan per tahun dan gelombang, contoh
-  `PMB-2026-01-0001`. Calon mengecek status di `/pmb/status` dengan nomor
-  pendaftaran dan tanggal lahir, tanpa login.
-- Seleksi: admin PMB memverifikasi pendaftar, mengisi skor rapor dan skor tes,
-  sistem menghitung skor akhir dengan bobot yang diatur di menu **Pengaturan
-  PMB**, membuat peringkat per prodi pilihan pertama, lalu menetapkan lulus,
-  cadangan, atau tidak lulus. Kuota lulus memakai daya tampung per prodi;
-  cadangan otomatis 20% dari daya tampung (minimal 1). Status juga bisa diubah
-  manual di halaman detail pendaftar. Hasil tampil di halaman cek status.
-- Daftar ulang: calon lulus konfirmasi lewat halaman cek status dalam periode
-  daftar ulang, lalu admin PMB memverifikasi pembayaran biaya daftar ulang.
-  Sistem otomatis membuat NIM (format `{tahun}{kode_prodi}{urut}` contoh
-  `2026TI001`, diatur di `config/pmb.php`), akun mahasiswa (email pendaftar,
-  kata sandi awal tanggal lahir format `DDMMYYYY`, peran `mahasiswa`), dan data
-  di tabel `mahasiswa` lengkap dengan prodi, angkatan, dan tanggal masuk. Calon
-  lulus yang tidak konfirmasi sampai tanggal selesai daftar ulang ditandai
-  gugur.
-- Akreditasi: data akreditasi prodi (peringkat, lembaga, nomor SK, tanggal SK,
-  masa berlaku, berkas SK) dan akreditasi institusi. Sistem menandai **Segera
-  Berakhir** bila masa berlaku habis dalam 6 bulan, **Kritis** bila kurang dari
-  3 bulan, dan **Kedaluwarsa** bila sudah lewat. Semua peran internal dapat
-  melihat halaman Akreditasi; pengelolaan penuh ada di modul SPMI & AMI
-  (potongan 8).
-- Laporan PDDikti: halaman ringkasan dan unduhan CSV data mahasiswa (NIM, nama,
-  prodi, angkatan, status, tanggal masuk), dosen (NIDN, nama, prodi, status),
-  dan prodi (nama, jenjang, akreditasi).
-- Data contoh PMB: 3 gelombang, 4 jalur, 14 calon dengan semua status (baru,
-  terverifikasi, lulus, cadangan, tidak lulus, daftar ulang, gugur), akreditasi
-  4 prodi (satu mendekati kedaluwarsa), dan akreditasi institusi. Seeder juga
-  menambah 1 mahasiswa hasil daftar ulang.
+- Unit kerja, jabatan, data pegawai (dosen dan tenaga kependidikan), riwayat
+  jabatan dan pendidikan.
+- Presensi harian dan rekap bulanan; cuti dengan jenis, saldo, pengajuan,
+  persetujuan/penolakan, dan rekomendasi.
+- Honor mengajar per semester/bulan, tarif honor dan riwayatnya, cetak/PDF,
+  CSV/XLSX. Modul ini hanya rekap honor, bukan slip gaji lengkap.
 
-## Modul Penyelesaian (potongan 7)
+### PMB
 
-- Fakultas opsional: prodi boleh langsung di bawah institusi (`fakultas_id`
-  nullable). Menu dan istilah fakultas disembunyikan otomatis bila belum ada data
-  fakultas. Halaman, filter, rekap, dan cetak tetap berjalan tanpa fakultas.
-- Pengaturan sistem (super admin): nama institusi, jenis perguruan tinggi
-  (universitas/sekolah tinggi/politeknik/akademi), alamat, telepon, email, logo
-  opsional (`public/uploads/sistem`), format NIM, tahun akademik aktif, dan
-  default denda perpustakaan. Nilai dipakai di judul halaman, sidebar,
-  halaman login, kop surat/cetak, format NIM PMB, dan denda default perpustakaan.
-- Dasbor per role: mahasiswa (jadwal hari ini, status KRS, tagihan belum lunas,
-  pengumuman), dosen (kelas diampu, jadwal, honor mengajar), admin keuangan
-  (tunggakan, pembayaran terbaru), admin SDM (presensi hari ini, cuti menunggu
-  persetujuan), admin PMB (jumlah pendaftar per gelombang). Ringkasan lama tetap ada.
-- Cetak/PDF lewat tampilan cetak browser (`window.print()`): KHS, transkrip,
-  kuitansi, surat keterangan, laporan keuangan, dan laporan honor. Semua memakai
-  kop institusi dari pengaturan sistem.
-- Ekspor CSV: pembayaran dan tunggakan (laporan keuangan, filter periode/prodi/
-  jenis), honor per dosen (filter tahun/prodi), rekap presensi (filter bulan/unit/
-  prodi), daftar mahasiswa (filter prodi/status/kata kunci), dan daftar pegawai
-  (filter prodi/unit/status). Operator prodi dibatasi ke prodinya sendiri.
-- Backup database: `php artisan backup:database` membuat arsip `.sql.gz` ke
-  folder `BACKUP_PATH` (default `storage/backups`), mendukung MySQL dan SQLite.
-  Halaman **Backup Database** untuk super admin berisi daftar arsip, tombol buat,
-  dan unduh. Retensi arsip diatur `BACKUP_RETENSI_HARI` (default 30 hari, 0 = simpan semua).
-- Impor data CSV untuk mahasiswa, dosen, dan mata kuliah: unduh templat, unggah,
-  validasi per baris, dan laporan baris gagal tanpa membatalkan baris lain.
-  Hanya `super_admin` dan `admin_akademik`.
-- Keamanan dan kenyamanan: login dibatasi 5 percobaan gagal per email+IP,
-  konfirmasi sebelum hapus data penting, halaman error 403/404/500 mandiri yang rapi
-  (tidak bergantung database maupun layout).
+- Halaman publik `/pmb` untuk pendaftaran dan `/pmb/status` untuk cek status
+  serta konfirmasi daftar ulang (tanpa login).
+- Gelombang pendaftaran, jalur masuk, data pendaftar, verifikasi, skor seleksi,
+  peringkat per prodi, penetapan lulus/cadangan/tidak lulus.
+- Daftar ulang otomatis membuat NIM, akun mahasiswa, dan data mahasiswa.
+- Pengaturan PMB (bobot skor, periode dan biaya daftar ulang).
 
-## Modul SPMI & AMI (potongan 8)
+### Penunjang
 
-- **Standar Mutu**: 8 Standar Nasional Pendidikan beserta indikator dan target,
-  kategori, unit penanggung jawab, tahun berlaku, dan status aktif. CRUD penuh.
-- **Dokumen Mutu**: kode, judul, jenis (kebijakan, manual, standar, formulir,
-  SOP, renstra, laporan, lainnya), versi, tahun, tanggal terbit, status (draf,
-  berlaku, revisi, kadaluarsa, arsip), pemilik, ringkasan, prodi/unit kerja,
-  unggah berkas lokal atau Google Drive, unduh, dan arsip.
-- **Siklus PPEPP**: siklus per tahun akademik dengan item per standar/indikator,
-  target, realisasi, capaian, analisis evaluasi, rekomendasi, tindakan koreksi,
-  pengendalian, tindak lanjut, verifikasi, dan tarik tindak lanjut menjadi
-  rencana peningkatan. Status siklus: direncanakan, berjalan, dievaluasi, selesai.
-- **AMI**: periode dan lingkup audit (prodi, unit kerja, standar), auditor
-  (termasuk ketua auditor), jadwal tugas audit, instrumen penilaian dengan
-  jawaban sesuai/sebagian/tidak sesuai/tidak berlaku dan bobot, temuan audit
-  (mayor/minor/observasi), tindakan koreksi, verifikasi ketua auditor yang
-  otomatis menutup temuan bila semua tindakan diterima, serta riwayat temuan.
-- **RTM**: jadwal, agenda, peserta, notulen, lampiran, keputusan/tindak lanjut
-  dengan penanggung jawab, tenggat, dan status. Tersedia cetak PDF dan ekspor CSV.
-- **Akreditasi**: riwayat lebih dari satu per prodi dan institusi, berkas SK,
-  status data, peringatan aman/segera/kritis/kedaluwarsa, daftar prodi dengan
-  status terbaru, serta persiapan reakreditasi berupa daftar Borang/LED dan
-  butir penilaian pemenuhan (ada/tidak, lampiran, catatan) dengan persentase
-  kelengkapan.
-- **Dasbor SPMI** dan **Laporan Mutu**: ringkasan standar, dokumen, siklus,
-  temuan, akreditasi, jadwal audit, dan RTM; laporan capaian, temuan, dan
-  akreditasi dalam PDF, CSV, dan XLSX.
-- **Hak akses**: `super_admin` dan `admin_spmi` mengelola penuh seluruh modul
-  SPMI & AMI. Peran admin lain hanya dapat melihat (read-only). Dosen dan
-  mahasiswa mendapat halaman **Informasi Mutu** dan ditolak (403) di halaman
-  admin SPMI. Menu SPMI & AMI hanya muncul untuk peran yang berhak.
-- **Data contoh**: 8 SNP beserta indikator, 6 dokumen mutu, 1 siklus PPEPP
-  berjalan, 2 periode AMI dengan auditor/jadwal/instrumen/temuan/tindakan,
-  1 RTM dengan tindak lanjut, riwayat akreditasi, borang/LED, dan butir
-  penilaian. Pengaturan sistem diisi nama **STMIK AL-FATH** bila masih default.
+- **Perpustakaan**: data buku, anggota (termasuk sinkron mahasiswa aktif),
+  peminjaman/pengembalian dengan stok dan denda keterlambatan, pengaturan
+  perpustakaan, katalog umum, serta pinjaman saya untuk dosen dan mahasiswa.
+- **Inventaris aset**: CRUD aset, mutasi lokasi/penanggung jawab, riwayat, dan
+  laporan jumlah/nilai aset per kategori.
+- **Surat menyurat**: surat masuk/keluar, nomor otomatis, scan opsional,
+  template surat keterangan aktif kuliah dan lulus, pengajuan surat oleh
+  mahasiswa, verifikasi surat publik lewat QR/token, cetak/PDF, dan sinkron
+  Google Drive.
+- **Pengumuman**: target semua pengguna/peran/prodi, periode tayang, tampil di
+  dasbor dan halaman pengumuman.
 
-Panduan singkat pemakaian per role ada di [docs/PANDUAN-PENGGUNA.md](docs/PANDUAN-PENGGUNA.md).
+### SPMI & AMI
 
-## Modul SPMI & AMI fleksibel (potongan 9)
+- **Dasbor SPMI**, **Standar Mutu** (8 SNP + indikator), **Dokumen Mutu**
+  (unggah lokal atau Google Drive), **Siklus PPEPP** dan cetak PDF, **AMI**
+  (periode & lingkup, auditor, jadwal audit, instrumen, temuan, tindakan
+  koreksi, verifikasi), **Laporan AMI**, **RTM** (jadwal, notulen, tindak
+  lanjut, PDF/CSV), **Akreditasi** (prodi dan institusi, riwayat, berkas SK,
+  peringatan masa berlaku, borang/LED dan butir penilaian pemenuhan).
+- **Laporan Mutu**: capaian, temuan, dan akreditasi dalam PDF, CSV, dan XLSX.
+- **Master Data Mutu**: acuan yang dapat diedit (kelompok standar, peringkat
+  dan lembaga akreditasi, jenis/status dokumen, kategori/status temuan,
+  jawaban checklist beserta nilai, jenis borang/LED, status akreditasi, status
+  alur lain) dengan urutan, aktif/nonaktif, catatan, dan dasar hukum.
+- **Templat Mutu**: 6 templat bawaan (8 SNP Dikti, checklist AMI generik,
+  kerangka borang IAPS 5.1 dan IAPT 4.1, peringkat akreditasi, lembaga
+  BAN-PT/LAM), simpan templat dari data sendiri, dan muat templat tanpa
+  menimpa data yang sudah ada.
+- **Checklist AMI**: builder butir pertanyaan per standar/indikator dengan
+  jenis jawaban (pilihan dari master, skala, angka, teks), bobot, wajib bukti,
+  salin antar periode, dan ambil dari templat.
+- **Impor & Ekspor Mutu**: templat, ekspor, dan impor XLSX/CSV/JSON untuk
+  standar+indikator, checklist, borang, dan master acuan dengan laporan per
+  baris.
+- **Ekspor Ringkas SPMI** (CSV/JSON) untuk pelaporan internal dan persiapan
+  sinkronisasi. Ini **belum** API resmi PDDIKTI.
+- **Informasi Mutu** untuk dosen dan mahasiswa (ringkasan standar, dokumen,
+  akreditasi). Halaman admin SPMI ditolak (403) untuk keduanya.
+- Rujukan aturan (`dasar_hukum`) tersedia di standar, indikator, dokumen,
+  instrumen AMI, borang, akreditasi, checklist, dan master data, serta tampil
+  di daftar/detail dan PDF laporan.
 
-- **Master Data Mutu** (`spmi.master.index`): CRUD acuan untuk kelompok standar
-  (8 SNP Dikti + kategori lama), peringkat dan lembaga akreditasi, jenis/status
-  dokumen, kategori/status temuan, pilihan jawaban checklist AMI beserta nilai,
-  jenis borang/LED, status akreditasi, dan status alur lain. Setiap data punya
-  urutan, aktif/nonaktif, catatan, dan dasar hukum. Enum lama di model membaca
-  master lebih dulu dengan fallback aman; data lama di-backfill oleh migrasi.
-- **Rujukan aturan**: kolom `dasar_hukum` (teks bebas) di standar, indikator,
-  dokumen, instrumen AMI, borang, akreditasi prodi/institusi, checklist, dan
-  master data. Tampil di form, daftar/detail, serta PDF laporan capaian dan
-  akreditasi.
-- **Templat Mutu** (`spmi.templat.index`): 6 templat bawaan (8 SNP Dikti +
-  indikator, checklist AMI generik, kerangka borang IAPS 5.1 dan IAPT 4.1,
-  peringkat akreditasi terbaru, lembaga BAN-PT + LAM umum). Tombol **Muat
-  templat** menambah data yang belum ada dan melewati yang sudah ada tanpa
-  menimpa, lalu melaporkan jumlah ditambah/dilewati. Admin dapat menyimpan
-  templat dari data standar/checklist sendiri, membuat templat manual (JSON),
-  dan menghapus templat.
-- **Checklist AMI** (`ami.checklist.index`): butir pertanyaan bebas per
-  standar/indikator dengan jenis jawaban pilihan (dari master), skala, angka,
-  atau teks; bobot, wajib bukti, urutan, aktif, dan dasar hukum. Butir dapat
-  disimpan di bank atau periode, disalin antar periode, dan diambil dari
-  templat. Instrumen AMI lama tetap berjalan.
-- **Impor & Ekspor Mutu** (`spmi.impor.index`): unduh templat dan ekspor data
-  standar+indikator, checklist, borang, dan master acuan dalam XLSX, CSV, dan
-  JSON (OpenSpout). Impor memvalidasi per baris dan menampilkan laporan
-  berhasil/gagal beserta alasan tiap baris.
-- **Ekspor Ringkas SPMI**: CSV/JSON berisi institusi, standar, dokumen, siklus,
-  AMI, akreditasi, checklist, dan master acuan untuk pelaporan internal serta
-  persiapan sinkronisasi. Ini belum merupakan API resmi PDDikti.
-- **Hak akses**: `super_admin` dan `admin_spmi` mengelola; peran admin lain
-  hanya membaca; dosen dan mahasiswa tetap 403 di halaman admin SPMI.
-- **Data contoh**: master acuan awal, 6 templat bawaan, 4 butir checklist AMI
-  pada periode aktif, dan rujukan aturan pada data SPMI/akreditasi contoh.
+### PDDIKTI Feeder
 
-## Hak akses
+- Halaman **Sinkron PDDIKTI** (`/sinkron-pddikti`) khusus `super_admin`:
+  pilih modul (prodi, mahasiswa, dosen, mata kuliah, kelas, KRS, nilai,
+  lulusan), satu tombol **Sinkron Sekarang**, tombol **Lanjutkan Sinkron**
+  untuk sisa data (chunk default 25 item per modul), riwayat dan log per
+  modul, serta **Mapping ID Feeder** manual.
+- URL endpoint, kode PT, username, dan password Feeder diisi di **Pengaturan
+  Sistem** (password disimpan terenkripsi). Tersedia tombol **Tes Koneksi
+  Feeder** dan opsi aktif/nonaktif.
+- **Laporan PDDikti** untuk `admin_pmb`: unduh CSV data mahasiswa, dosen, dan
+  prodi sebagai cadangan sebelum sinkron Feeder berjalan.
 
-| Peran | Dasbor | Lihat master data | Ubah master data |
-| --- | --- | --- | --- |
-| `super_admin` | Ya | Ya | Ya |
-| `admin_akademik` | Ya | Ya | Ya |
-| `admin_keuangan` | Ya | Tidak | Tidak (modul keuangan penuh) |
-| `admin_sdm` | Ya | Ya | Ya (modul SDM penuh) |
-| `pustakawan` | Ya | Tidak | Tidak (modul perpustakaan penuh) |
-| `admin_umum` | Ya | Tidak | Tidak (inventaris, surat, pengumuman) |
-| `admin_pmb` | Ya | Tidak | Tidak (modul PMB dan akreditasi penuh) |
-| `admin_spmi` | Ya | Tidak | Tidak (modul SPMI, AMI, dan akreditasi penuh) |
-| `operator_prodi` | Ya | Ya | Tidak |
-| `dosen` | Ya | Tidak | Tidak |
-| `mahasiswa` | Ya | Tidak | Tidak |
+### Website
 
-Semua peran internal dapat melihat menu Akreditasi (read-only), sedangkan
-`super_admin`, `admin_pmb`, dan `admin_spmi` dapat mengelola akreditasi.
-Pengelolaan penuh SPMI & AMI hanya untuk `super_admin` dan `admin_spmi`; peran
-admin lain read-only. Dosen dan mahasiswa hanya melihat halaman **Informasi
-Mutu**. Pengelolaan PMB dan laporan PDDikti hanya untuk `super_admin` dan
-`admin_pmb`. Halaman publik `/pmb` dan `/pmb/status` dapat diakses tanpa login.
+- Landing page dinamis di `/`: identitas, sambutan, visi/misi, sejarah,
+  keunggulan, program studi, foto, dan pengumuman terbaru.
+- Menu **Konten Website** untuk super admin mengubah konten, logo, foto, dan
+  sosial media tanpa mengubah kode.
 
-## Akun demo
+### Akun & Pengaturan Sistem
 
-Kata sandi semua akun: `Kampus123!`
+- **Ubah Kata Sandi** untuk semua pengguna.
+- **Pengaturan Sistem** (super admin): nama institusi, jenis perguruan tinggi
+  (universitas/sekolah tinggi/politeknik/akademi), alamat, telepon, email,
+  logo, tema warna aksen, tahun akademik aktif, format NIM, default denda
+  perpustakaan, default pertemuan per semester, batas cuti melahirkan,
+  kredensial Google Drive (service account JSON + shared drive ID), serta
+  kredensial PDDIKTI Feeder.
+- **Backup Database** (super admin): buat arsip `.sql.gz`, daftar arsip,
+  unduh; didukung perintah `php artisan backup:database` untuk cron.
+
+## Teknologi
+
+- Laravel 13 (`laravel/framework` ^13.17; terpasang 13.46.0), PHP 8.3 atau
+  lebih baru (diuji di PHP 8.4).
+- Blade + Tailwind CSS 4 + Vite 8.
+- MySQL 8 atau MariaDB 10.6+ untuk produksi; SQLite in-memory untuk pengujian.
+- `spatie/laravel-permission` untuk peran dan hak akses.
+- `dompdf/dompdf` untuk PDF (surat, kuitansi, KHS, transkrip, laporan
+  keuangan, honor, RTM, AMI, SPMI) dan `bacon/bacon-qr-code` untuk QR
+  verifikasi surat.
+- `openspout/openspout` untuk ekspor/impor XLSX pada modul SPMI & AMI
+  (modul lain memakai CSV).
+- Google Drive lewat service account (JSON) dan REST API Google, tanpa SDK
+  berat; kunci disimpan terenkripsi di database.
+
+## Peran pengguna
+
+| Peran | Fokus akses |
+| --- | --- |
+| `super_admin` | Semua modul, Pengaturan Sistem, Website, PDDIKTI Feeder, Backup Database, pengelolaan SPMI & AMI |
+| `admin_akademik` | Master data penuh, impor data, SIAKAD penuh; SPMI/akreditasi baca saja |
+| `operator_prodi` | Lihat master data; data akademik, keuangan, SDM, honor, presensi sebatas prodinya |
+| `dosen` | Kelas diampu, absensi, nilai, persetujuan KRS, presensi/cuti/honor sendiri, Informasi Mutu |
+| `mahasiswa` | KRS, KHS, transkrip, tagihan/kuitansi sendiri, surat keterangan, pinjaman perpustakaan, Informasi Mutu |
+| `admin_keuangan` | Modul keuangan penuh |
+| `admin_sdm` | Modul SDM penuh |
+| `pustakawan` | Modul perpustakaan penuh |
+| `admin_umum` | Inventaris aset, surat menyurat, pengumuman |
+| `admin_pmb` | Modul PMB, akreditasi, laporan PDDikti CSV |
+| `admin_spmi` | Modul SPMI, AMI, RTM, akreditasi, dan semua fitur mutu fleksibel |
+
+Semua peran internal dapat melihat halaman Akreditasi (baca saja). Pengelolaan
+penuh SPMI & AMI hanya `super_admin` dan `admin_spmi`; peran admin lain hanya
+membaca. Pengelolaan PMB dan laporan PDDikti hanya `super_admin` dan
+`admin_pmb`. Halaman publik `/`, `/pmb`, `/pmb/status`, `/login`, dan
+verifikasi surat dapat diakses tanpa login.
+
+### Akun demo
+
+Kata sandi semua akun: `Kampus123!` (ganti setelah instalasi).
 
 | Peran | Email |
 | --- | --- |
@@ -320,29 +223,24 @@ Kata sandi semua akun: `Kampus123!`
 | Dosen | `dosen@kampus.test` |
 | Mahasiswa | `mahasiswa@kampus.test` |
 
-Akun dosen terhubung ke data dosen NIDN `0512038501` dan ke data pegawai dengan NIP yang sama.
-Akun mahasiswa terhubung ke data mahasiswa NIM `2023TI001`.
+Akun dosen terhubung ke data dosen NIDN `0512038501` dan pegawai dengan NIP
+yang sama. Akun mahasiswa terhubung ke data mahasiswa NIM `2023TI001`.
 
-Ganti kata sandi akun demo setelah aplikasi dipasang di server.
+## Instalasi lokal
 
-## Menjalankan secara lokal
-
-Prasyarat: PHP 8.4+, Composer, MySQL 8, Node.js 20+ (hanya untuk membangun aset).
+Prasyarat: PHP 8.3+, Composer, MySQL 8/MariaDB (atau SQLite untuk uji cepat),
+Node.js 20+ (hanya untuk build aset).
 
 ```bash
-# 1. Dependensi PHP
 composer install
+npm ci
+npm run build          # atau npm run dev saat mengembangkan tampilan
 
-# 2. Dependensi frontend dan build aset
-npm install
-npm run build
-
-# 3. Siapkan environment
 cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan `.env` untuk lokal:
+Sesuaikan `.env` lokal:
 
 ```dotenv
 APP_ENV=local
@@ -355,9 +253,13 @@ DB_PORT=3306
 DB_DATABASE=erp_kampus
 DB_USERNAME=root
 DB_PASSWORD=
+
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=database
 ```
 
-Buat database `erp_kampus` di MySQL, lalu:
+Buat database `erp_kampus`, lalu:
 
 ```bash
 php artisan migrate:fresh --seed
@@ -366,60 +268,149 @@ php artisan serve
 
 Buka `http://localhost:8000`.
 
-Untuk pengembangan tampilan, jalankan `npm run dev` di terminal terpisah.
+## Deploy ke shared hosting cPanel
 
-## Pengujian
+Ringkasan langkah (detail lengkap ada di
+[docs/DEPLOY-SHARED-HOSTING.md](docs/DEPLOY-SHARED-HOSTING.md)):
+
+1. Di komputer/cloud: `composer install --no-dev --optimize-autoloader` lalu
+   `npm ci && npm run build`. Folder `public/build` wajib ikut diunggah;
+   server tidak perlu Node.js.
+2. Unggah dan ekstrak proyek di luar `public_html` (misalnya
+   `/home/namaUser/erp-kampus`). Jangan sertakan `.git`, `node_modules`, dan
+   `.env` lokal.
+3. Buat database MySQL di cPanel, salin `.env.example` menjadi `.env`, isi
+   kredensial database, lalu:
+   ```bash
+   php artisan key:generate --force
+   php artisan migrate --seed --force
+   ```
+   Jangan pakai `migrate:fresh` di server produksi. Bila hanya butuh akun
+   dasar: `php artisan db:seed --class=PeranDanPenggunaSeeder --force`.
+4. Arahkan document root ke folder `public` (disarankan symlink
+   `public_html -> erp-kampus/public`). Bila tidak bisa, salin **isi** `public`
+   (`.htaccess`, `index.php`, `favicon.ico`, `robots.txt`, `build/`, `uploads/`)
+   ke `public_html` dan sesuaikan path `vendor/autoload.php` serta
+   `bootstrap/app.php` di `index.php`. Setiap kali aset berubah, salin ulang
+   `public/build` ke `public_html/build`.
+5. Pastikan `storage`, `bootstrap/cache`, `public/uploads`, dan folder backup
+   dapat ditulis (775).
+6. Tambahkan cron di cPanel:
+   ```bash
+   * * * * * cd /home/namaUser/erp-kampus && php artisan schedule:run >> /dev/null 2>&1
+   * * * * * cd /home/namaUser/erp-kampus && php artisan queue:work --stop-when-empty --tries=3 --max-time=50 >> storage/logs/queue.log 2>&1
+   0 2 * * * cd /home/namaUser/erp-kampus && php artisan backup:database >> storage/logs/backup.log 2>&1
+   ```
+7. Setelah mengubah `.env` atau kode:
+   ```bash
+   php artisan optimize:clear
+   php artisan optimize
+   ```
+
+Catatan hosting:
+
+- **PHP CGI**: bila muncul error saat menjalankan artisan di cPanel (misalnya
+  argumen/opsi tidak terbaca), jalankan dengan
+  `php -d register_argc_argv=1 artisan <perintah>`.
+- **`git pull` dan `composer.lock`**: bila `composer.lock` bentrok saat pull di
+  server (misalnya server pernah commit/reset lock berbeda), pulihkan dulu lock
+  ke versi remote sebelum pull:
+  ```bash
+  git checkout -- composer.lock
+  git pull
+  composer install --no-dev --optimize-autoloader
+  ```
+  Jangan commit perubahan `composer.lock` yang dibuat di server.
+- **Cron dan antrean**: tidak ada worker permanen; `queue:work` berhenti sendiri
+  setelah antrean kosong.
+
+## Pengujian dan seeder
 
 ```bash
 php artisan test
+php artisan test --compact
+vendor/bin/pint           # format kode PHP
 ```
 
-Pengujian memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak perlu database terpisah.
-Migrasi tetap kompatibel dengan MySQL 8.
+Pengujian memakai SQLite in-memory (lihat `phpunit.xml`) dan tidak memerlukan
+database terpisah. Migrasi tetap kompatibel dengan MySQL 8. Total 43 seeder
+di `database/seeders` dijalankan berurutan lewat `DatabaseSeeder`.
 
-## Struktur penting
+Seeder dapat dijalankan terpisah, misalnya:
+
+```bash
+php artisan db:seed --class=PeranDanPenggunaSeeder
+php artisan db:seed --class=SpmiSeeder
+php artisan db:seed --class=SpmiFleksibelSeeder
+php artisan migrate:fresh --seed          # reset total, khusus lokal/uji
+```
+
+Jangan menjalankan `db:seed` berulang di data produksi tanpa memeriksa seeder
+karena beberapa seeder membuat data contoh.
+
+## Struktur folder penting
 
 | Lokasi | Isi |
 | --- | --- |
-| `app/Http/Controllers` | Controller halaman dan CRUD |
-| `app/Http/Requests` | Validasi lewat FormRequest |
-| `app/Models` | Model Eloquent dengan relasi dan soft delete |
-| `database/migrations` | Skema tabel dengan foreign key |
-| `database/seeders` | Data contoh Indonesia |
-| `resources/views` | Tampilan Blade |
-| `lang/id` | Pesan validasi dan autentikasi Bahasa Indonesia |
+| `routes/web.php` | Rute inti: beranda, login, master data, pengaturan, feeder, website, backup |
+| `routes/siakad.php`, `keuangan.php`, `sdm.php`, `penunjang.php`, `pmb.php`, `spmi.php` | Rute per modul |
+| `app/Http/Controllers` | Controller halaman, CRUD, ekspor/impor, cetak/PDF |
+| `app/Services` | Logika bisnis: penilaian, keuangan, PMB, Feeder, Google Drive, PDF, QR |
+| `app/Models` | Model Eloquent, relasi, soft delete |
+| `app/Support/MenuNavigasi.php` | Susunan menu sidebar per peran |
+| `database/migrations` | Skema tabel dan foreign key |
+| `database/seeders` | Data contoh Indonesia (43 seeder) |
+| `resources/views` | Tampilan Blade per modul |
+| `resources/css/app.css`, `resources/js/app.js` | Gaya dan interaksi ringan (menu, tabel gulir) |
+| `public/build` | Hasil build Vite yang di-commit |
+| `config/feeder.php`, `google_drive.php`, `tema.php`, `sistem.php`, `backup.php` | Konfigurasi integrasi dan tampilan |
 | `docs/DEPLOY-SHARED-HOSTING.md` | Panduan deploy cPanel |
+| `docs/PANDUAN-PENGGUNA.md` | Panduan singkat pemakaian per peran |
 
-## Aset frontend untuk hosting
+## Upload berkas dan backup
 
-Hasil build Vite disimpan di `public/build` dan ikut di-commit. Server tidak perlu
-Node.js atau Vite. Setelah mengubah tampilan, jalankan `npm run build` lalu commit
-folder `public/build`.
+- Disk `unggahan` (`config/filesystems.php`) menyimpan berkas langsung ke
+  `public/uploads`, tanpa perlu `php artisan storage:link`. Subfolder:
+  `pmb/{tahun}` (lampiran PMB), `surat` (scan surat), `sistem` (logo),
+  `konten` (foto website). Pastikan `public/uploads` dapat ditulis.
+- Dokumen SPMI dan scan surat dapat disimpan ke lokal atau Google Drive
+  (service account JSON + ID shared drive di Pengaturan Sistem). Bila Google
+  Drive belum dikonfigurasi atau gagal, berkas tetap memakai penyimpanan lokal.
+- Backup database: `php artisan backup:database` membuat `.sql.gz` di
+  `BACKUP_PATH` (default `storage/backups`); retensi diatur
+  `BACKUP_RETENSI_HARI` (default 30 hari, `0` = simpan semua).
 
-## Upload berkas
+## Status saat ini
 
-Disk `unggahan` di `config/filesystems.php` menyimpan berkas ke `public/uploads`.
-Disk ini tidak memerlukan `php artisan storage:link`, cocok untuk shared hosting.
-Lampiran PMB disimpan di `public/uploads/pmb/{tahun}`, scan surat di
-`public/uploads/surat`. Pastikan folder `public/uploads` dapat ditulis.
-
-## Belum termasuk
-
-- Manajemen pengguna dan reset kata sandi lewat email
-- Slip gaji, potongan pajak, BPJS, dan komponen penggajian lain (modul SDM
-  hanya merekap honor mengajar)
-- Impor XLSX untuk data akademik/SDM (impor tersebut masih CSV; modul SPMI & AMI sudah mendukung XLSX, CSV, dan JSON)
-- Payment gateway otomatis (pembayaran masih dicatat manual oleh admin keuangan)
-- Audit log
-- Penjadwalan otomatis dan pengelolaan ruang terpusat
-- Payment gateway PMB (biaya daftar ulang masih diverifikasi manual oleh admin PMB)
-- Integrasi langsung ke API PDDikti (laporan berupa unduhan CSV; ekspor ringkas SPMI/AMI hanya untuk persiapan, belum API resmi)
-- Antrean/notifikasi email otomatis untuk pengumuman atau tagihan
+- **PDDIKTI Feeder 3.x belum diuji dengan akun Feeder asli.** Format endpoint
+  (`ws/live2.php`, JSON POST, `act=GetToken` dan method per data) serta nama
+  method di `config/feeder.php` masih asumsi. Saat mencoba di kampus, cek dulu
+  dengan tombol **Tes Koneksi Feeder**, lalu sesuaikan nama method di
+  `config/feeder.php` bila berbeda. Laporan CSV PDDikti di menu PMB tetap
+  tersedia sebagai cadangan.
+- **Uji migrasi di server MySQL sudah dijalankan** (termasuk perbaikan migrasi
+  batch 8 agar aman diulang). Pengujian otomatis di repo memakai SQLite
+  in-memory.
+- **Poles tampilan tabel mobile sudah dilakukan**: tabel bergulir horizontal
+  dengan header tidak terpotong, sel dapat turun baris, tombol aksi tidak
+  menumpuk, filter/form membungkus rapi, dan halaman cetak dapat digulir di HP.
+- **Modul perpustakaan belum lengkap**: baru mencakup data buku, anggota,
+  peminjaman/pengembalian, denda keterlambatan, pengaturan, katalog, dan
+  pinjaman saya. Belum ada reservasi buku, barcode/RFID, pembayaran denda
+  terintegrasi ke keuangan, atau laporan perpustakaan lanjutan.
+- **E-learning/LMS belum ada di kode saat ini.** Belum ada modul kelas daring,
+  materi, tugas, kuis, atau forum. LMS hanya disebut sebagai contoh isi standar
+  mutu, bukan fitur aplikasi.
+- Belum termasuk: manajemen pengguna dan reset kata sandi lewat email, slip
+  gaji/pajak/BPJS, payment gateway otomatis (keuangan dan daftar ulang PMB
+  masih diverifikasi manual), audit log, penjadwalan otomatis dan pengelolaan
+  ruang terpusat, integrasi API PDDikti resmi (laporan masih CSV dan ekspor
+  ringkas SPMI, bukan API), serta antrean/notifikasi email otomatis.
 
 ## Keputusan yang masih terbuka
 
-Beberapa keputusan bisnis sengaja dibiarkan seperti sekarang sampai ada arahan
-pemilik kampus: kuota pendaftar vs daya tampung lulus per prodi, persentase
-cadangan PMB (20%), kata sandi awal akun mahasiswa (tanggal lahir `DDMMYYYY`),
-peringatan akreditasi berjenjang, pembayaran daftar ulang manual oleh admin PMB,
-serta format NIM dan nomor pendaftaran bawaan.
+Beberapa keputusan bisnis dibiarkan seperti sekarang sampai ada arahan pemilik
+kampus: kuota pendaftar vs daya tampung lulus per prodi, persentase cadangan PMB
+(20%), kata sandi awal akun mahasiswa (tanggal lahir `DDMMYYYY`), peringatan
+akreditasi berjenjang, pembayaran daftar ulang manual oleh admin PMB, serta
+format NIM dan nomor pendaftaran bawaan.
