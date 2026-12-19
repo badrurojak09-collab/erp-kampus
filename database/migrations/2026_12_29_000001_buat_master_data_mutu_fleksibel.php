@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('spmi_master_acuan', function (Blueprint $table) {
+        $this->buatTabel('spmi_master_acuan', function (Blueprint $table) {
             $table->id();
             $table->string('jenis', 40);
             $table->string('kode', 60);
@@ -26,7 +26,7 @@ return new class extends Migration
             $table->index(['jenis', 'urutan']);
         });
 
-        Schema::create('spmi_templat', function (Blueprint $table) {
+        $this->buatTabel('spmi_templat', function (Blueprint $table) {
             $table->id();
             $table->string('nama', 150);
             $table->string('jenis', 30)->default('standar');
@@ -41,7 +41,7 @@ return new class extends Migration
             $table->index(['jenis', 'is_bawaan']);
         });
 
-        Schema::create('ami_checklist_butir', function (Blueprint $table) {
+        $this->buatTabel('ami_checklist_butir', function (Blueprint $table) {
             $table->id();
             $table->foreignId('periode_id')->nullable()->constrained('ami_periode')->nullOnDelete();
             $table->foreignId('standar_id')->nullable()->constrained('spmi_standar')->nullOnDelete();
@@ -63,69 +63,58 @@ return new class extends Migration
             $table->index(['periode_id', 'urutan']);
         });
 
-        Schema::table('spmi_standar', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-        });
+        $this->tambahKolom('spmi_standar', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+        ]);
 
-        Schema::table('spmi_standar_indikator', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-        });
+        $this->tambahKolom('spmi_standar_indikator', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+        ]);
 
-        Schema::table('spmi_dokumen', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-        });
+        $this->tambahKolom('spmi_dokumen', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+        ]);
 
-        Schema::table('ami_instrumen', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-            $table->string('jenis_jawaban', 20)->default('pilihan');
-            $table->foreignId('checklist_butir_id')->nullable()->constrained('ami_checklist_butir')->nullOnDelete();
-        });
+        $this->tambahKolom('ami_instrumen', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+            'jenis_jawaban' => fn (Blueprint $table) => $table->string('jenis_jawaban', 20)->default('pilihan'),
+            'checklist_butir_id' => fn (Blueprint $table) => $table->foreignId('checklist_butir_id')->nullable()->constrained('ami_checklist_butir')->nullOnDelete(),
+        ]);
 
-        Schema::table('akreditasi_borang', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-        });
+        $this->tambahKolom('akreditasi_borang', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+        ]);
 
-        Schema::table('akreditasi_prodi', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-        });
+        $this->tambahKolom('akreditasi_prodi', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+        ]);
 
-        Schema::table('akreditasi_institusi', function (Blueprint $table) {
-            $table->text('dasar_hukum')->nullable();
-        });
+        $this->tambahKolom('akreditasi_institusi', [
+            'dasar_hukum' => fn (Blueprint $table) => $table->text('dasar_hukum')->nullable(),
+        ]);
 
         $this->backfillMaster();
     }
 
     public function down(): void
     {
-        Schema::table('akreditasi_institusi', function (Blueprint $table) {
-            $table->dropColumn('dasar_hukum');
-        });
+        $this->hapusKolom('akreditasi_institusi', ['dasar_hukum']);
+        $this->hapusKolom('akreditasi_prodi', ['dasar_hukum']);
+        $this->hapusKolom('akreditasi_borang', ['dasar_hukum']);
 
-        Schema::table('akreditasi_prodi', function (Blueprint $table) {
-            $table->dropColumn('dasar_hukum');
-        });
+        if (Schema::hasTable('ami_instrumen')) {
+            if (Schema::hasColumn('ami_instrumen', 'checklist_butir_id')) {
+                Schema::table('ami_instrumen', function (Blueprint $table) {
+                    $table->dropConstrainedForeignId('checklist_butir_id');
+                });
+            }
 
-        Schema::table('akreditasi_borang', function (Blueprint $table) {
-            $table->dropColumn('dasar_hukum');
-        });
+            $this->hapusKolom('ami_instrumen', ['dasar_hukum', 'jenis_jawaban']);
+        }
 
-        Schema::table('ami_instrumen', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('checklist_butir_id');
-            $table->dropColumn(['dasar_hukum', 'jenis_jawaban']);
-        });
-
-        Schema::table('spmi_dokumen', function (Blueprint $table) {
-            $table->dropColumn('dasar_hukum');
-        });
-
-        Schema::table('spmi_standar_indikator', function (Blueprint $table) {
-            $table->dropColumn('dasar_hukum');
-        });
-
-        Schema::table('spmi_standar', function (Blueprint $table) {
-            $table->dropColumn('dasar_hukum');
-        });
+        $this->hapusKolom('spmi_dokumen', ['dasar_hukum']);
+        $this->hapusKolom('spmi_standar_indikator', ['dasar_hukum']);
+        $this->hapusKolom('spmi_standar', ['dasar_hukum']);
 
         Schema::dropIfExists('ami_checklist_butir');
         Schema::dropIfExists('spmi_templat');
@@ -134,6 +123,10 @@ return new class extends Migration
 
     private function backfillMaster(): void
     {
+        if (! Schema::hasTable('spmi_master_acuan')) {
+            return;
+        }
+
         $now = now();
 
         foreach (MasterMutu::dataAwal() as $item) {
@@ -222,6 +215,49 @@ return new class extends Migration
                     ['nama' => (string) $nilai, 'urutan' => 90, 'is_aktif' => true, 'catatan' => 'Backfill data lama', 'updated_at' => $now, 'created_at' => $now],
                 );
             }
+        }
+    }
+
+    /**
+     * @param  array<string, callable(Blueprint): void>  $kolom
+     */
+    private function tambahKolom(string $tabel, array $kolom): void
+    {
+        if (! Schema::hasTable($tabel)) {
+            return;
+        }
+
+        foreach ($kolom as $nama => $definisi) {
+            if (! Schema::hasColumn($tabel, $nama)) {
+                Schema::table($tabel, function (Blueprint $table) use ($definisi) {
+                    $definisi($table);
+                });
+            }
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $kolom
+     */
+    private function hapusKolom(string $tabel, array $kolom): void
+    {
+        if (! Schema::hasTable($tabel)) {
+            return;
+        }
+
+        $ada = array_values(array_filter($kolom, fn (string $nama) => Schema::hasColumn($tabel, $nama)));
+
+        if ($ada !== []) {
+            Schema::table($tabel, function (Blueprint $table) use ($ada) {
+                $table->dropColumn($ada);
+            });
+        }
+    }
+
+    private function buatTabel(string $nama, callable $definisi): void
+    {
+        if (! Schema::hasTable($nama)) {
+            Schema::create($nama, $definisi);
         }
     }
 };
