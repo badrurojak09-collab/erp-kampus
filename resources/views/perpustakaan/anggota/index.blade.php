@@ -5,7 +5,7 @@
 @section('konten')
     <div class="space-y-4">
         <div class="flex flex-wrap items-end justify-between gap-3">
-            <form method="GET" action="{{ route('perpustakaan.anggota.index') }}" class="flex items-end gap-2">
+            <form method="GET" action="{{ route('perpustakaan.anggota.index') }}" class="flex flex-wrap items-end gap-2">
                 <div>
                     <label for="tipe" class="mb-1 block text-xs font-medium text-slate-500">Tipe Anggota</label>
                     <select id="tipe" name="tipe" class="w-44 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">

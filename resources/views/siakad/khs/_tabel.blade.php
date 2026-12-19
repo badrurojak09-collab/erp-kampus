@@ -1,6 +1,6 @@
 @forelse ($rekap as $semester)
     <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm print:break-inside-avoid print:border print:shadow-none">
-        <div class="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
             <h3 class="text-sm font-semibold text-slate-900">{{ $semester['tahun_akademik']->label }}</h3>
             <p class="text-xs text-slate-600">
                 SKS: {{ $semester['sks'] }} &middot; SKS Lulus: {{ $semester['sks_lulus'] }} &middot;

@@ -79,9 +79,63 @@ const siapkanMenu = () => {
     aturMenu(false);
 };
 
+const siapkanTabelGulir = () => {
+    const pembungkus = Array.from(document.querySelectorAll('.overflow-x-auto')).filter((elemen) =>
+        elemen.querySelector(':scope > table'),
+    );
+
+    if (pembungkus.length === 0) {
+        return;
+    }
+
+    const atur = () => {
+        pembungkus.forEach((elemen) => {
+            const bisaDigeser = elemen.scrollWidth > elemen.clientWidth + 1;
+            const tetangga = elemen.previousElementSibling;
+            const petunjuk = tetangga && tetangga.matches('[data-petunjuk-tabel]') ? tetangga : null;
+
+            elemen.classList.toggle('tabel-bisa-digeser', bisaDigeser);
+
+            if (bisaDigeser) {
+                elemen.setAttribute('tabindex', '0');
+                elemen.setAttribute('role', 'region');
+                elemen.setAttribute('aria-label', 'Tabel dapat digeser ke samping');
+
+                if (!petunjuk) {
+                    const baru = document.createElement('p');
+                    baru.className = 'tabel-petunjuk';
+                    baru.setAttribute('data-petunjuk-tabel', '');
+                    baru.textContent = 'Geser tabel ke samping untuk melihat kolom lainnya.';
+                    elemen.insertAdjacentElement('beforebegin', baru);
+                }
+            } else {
+                elemen.removeAttribute('tabindex');
+                elemen.removeAttribute('role');
+                elemen.removeAttribute('aria-label');
+
+                if (petunjuk) {
+                    petunjuk.remove();
+                }
+            }
+        });
+    };
+
+    let bingkai = null;
+    const jadwalkan = () => {
+        if (bingkai !== null) {
+            cancelAnimationFrame(bingkai);
+        }
+        bingkai = requestAnimationFrame(atur);
+    };
+
+    atur();
+    window.addEventListener('resize', jadwalkan);
+};
+
 const mulai = () => {
     siapkanGrupMenu();
     siapkanMenu();
+    siapkanTabelGulir();
 };
 
 if (document.readyState === 'loading') {

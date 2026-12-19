@@ -89,7 +89,7 @@
                                                     @csrf
                                                     <button type="submit" class="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50">Verifikasi</button>
                                                 </form>
-                                                <form method="POST" action="{{ route('keuangan.pembayaran.tolak', $bayar) }}" class="flex items-center gap-1">
+                                                <form method="POST" action="{{ route('keuangan.pembayaran.tolak', $bayar) }}" class="flex flex-wrap items-center gap-1">
                                                     @csrf
                                                     <input name="catatan" type="text" required placeholder="Alasan" maxlength="500"
                                                            class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs">

@@ -18,7 +18,7 @@
         <p class="mt-1 text-sm text-slate-500">Masukkan nomor pendaftaran dan tanggal lahir yang dipakai saat mendaftar.</p>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
         <form method="GET" action="{{ route('pmb.publik.status') }}" class="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <div>
                 <label for="nomor_pendaftaran" class="mb-1 block text-sm font-medium text-slate-700">Nomor Pendaftaran</label>

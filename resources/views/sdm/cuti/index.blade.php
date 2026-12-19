@@ -13,7 +13,7 @@
         @endif
 
         <div class="flex flex-wrap items-end justify-between gap-3">
-            <form method="GET" action="{{ route('sdm.cuti.index') }}" class="flex items-end gap-2">
+            <form method="GET" action="{{ route('sdm.cuti.index') }}" class="flex flex-wrap items-end gap-2">
                 <div>
                     <label for="status" class="mb-1 block text-xs font-medium text-slate-500">Status</label>
                     <select id="status" name="status" class="w-40 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">

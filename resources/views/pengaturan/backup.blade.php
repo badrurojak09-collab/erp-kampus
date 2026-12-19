@@ -12,13 +12,13 @@
         @endif
 
         <div class="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="max-w-2xl">
+            <div class="min-w-0 max-w-2xl">
                 <h2 class="text-base font-semibold text-slate-900">Arsip Backup Database</h2>
                 <p class="mt-1 text-sm text-slate-500">
-                    Backup berisi dump SQL terkompresi (.sql.gz). Folder penyimpanan: <code class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{{ $direktori }}</code>
+                    Backup berisi dump SQL terkompresi (.sql.gz). Folder penyimpanan: <code class="break-all rounded bg-slate-100 px-1.5 py-0.5 text-xs">{{ $direktori }}</code>
                 </p>
                 <p class="mt-1 text-xs text-slate-500">
-                    Untuk backup otomatis harian lewat cron cPanel, jalankan <code class="rounded bg-slate-100 px-1.5 py-0.5">php artisan backup:database</code>.
+                    Untuk backup otomatis harian lewat cron cPanel, jalankan <code class="break-all rounded bg-slate-100 px-1.5 py-0.5">php artisan backup:database</code>.
                 </p>
             </div>
             <form method="POST" action="{{ route('backup.store') }}">

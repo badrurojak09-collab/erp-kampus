@@ -4,9 +4,9 @@
 
 @section('konten')
     <form method="GET" action="{{ route('pmb.seleksi.index') }}" class="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <div>
+        <div class="w-full sm:w-auto">
             <label for="gelombang_id" class="mb-1 block text-sm font-medium text-slate-700">Gelombang</label>
-            <select id="gelombang_id" name="gelombang_id" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" onchange="this.form.submit()">
+            <select id="gelombang_id" name="gelombang_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:max-w-xl" onchange="this.form.submit()">
                 @foreach ($gelombangList as $g)
                     <option value="{{ $g->id }}" @selected($gelombang && $gelombang->id === $g->id)>
                         {{ $g->nama }} (daya tampung {{ $g->daya_tampung }} per prodi, {{ $g->label_status }})

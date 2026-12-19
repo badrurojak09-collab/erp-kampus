@@ -4,7 +4,7 @@
 
 @section('konten')
     <div class="space-y-4">
-        <form method="GET" action="{{ route('sdm.saldo-cuti.index') }}" class="flex items-end gap-2">
+        <form method="GET" action="{{ route('sdm.saldo-cuti.index') }}" class="flex flex-wrap items-end gap-2">
             <div>
                 <label for="tahun" class="mb-1 block text-xs font-medium text-slate-500">Tahun</label>
                 <input id="tahun" name="tahun" type="number" min="2000" max="2100" value="{{ $tahun }}" class="w-28 rounded-lg border border-slate-300 px-3 py-2 text-sm">
@@ -36,7 +36,7 @@
                                 <td class="px-5 py-3 text-slate-600">{{ $saldo?->terpakai ?? '-' }}</td>
                                 <td class="px-5 py-3 font-medium text-slate-800">{{ $saldo?->sisa ?? '-' }}</td>
                                 <td class="px-5 py-3">
-                                    <form method="POST" action="{{ route('sdm.saldo-cuti.store') }}" class="flex items-center gap-2">
+                                    <form method="POST" action="{{ route('sdm.saldo-cuti.store') }}" class="flex flex-wrap items-center gap-2">
                                         @csrf
                                         <input type="hidden" name="pegawai_id" value="{{ $item->id }}">
                                         <input type="hidden" name="tahun" value="{{ $tahun }}">

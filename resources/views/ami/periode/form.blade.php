@@ -26,7 +26,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid gap-3 sm:grid-cols-3">
                     <div>
                         <label for="tahun" class="mb-1 block text-sm font-medium text-slate-700">Tahun</label>
                         <input id="tahun" name="tahun" type="number" min="2000" max="2100" required value="{{ old('tahun', $periode->tahun) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">

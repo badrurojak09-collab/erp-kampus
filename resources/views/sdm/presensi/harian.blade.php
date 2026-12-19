@@ -4,7 +4,7 @@
 
 @section('konten')
     <div class="space-y-4">
-        <form method="GET" action="{{ route('sdm.presensi.harian') }}" class="flex items-end gap-2">
+        <form method="GET" action="{{ route('sdm.presensi.harian') }}" class="flex flex-wrap items-end gap-2">
             <div>
                 <label for="tanggal" class="mb-1 block text-xs font-medium text-slate-500">Tanggal</label>
                 <input id="tanggal" name="tanggal" type="date" value="{{ $tanggal }}" max="{{ now()->toDateString() }}" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">

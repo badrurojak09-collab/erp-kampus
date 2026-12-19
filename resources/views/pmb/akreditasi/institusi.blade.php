@@ -17,7 +17,7 @@
         </div>
     </div>
 
-    <div class="grid gap-6 xl:grid-cols-2">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="mb-4 text-sm font-semibold text-slate-900">Ubah Data Aktif</h3>
             <form method="POST" action="{{ route('akreditasi.institusi.update') }}" enctype="multipart/form-data" class="space-y-4">

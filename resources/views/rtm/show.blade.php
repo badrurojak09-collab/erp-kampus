@@ -91,7 +91,7 @@
                         <label for="penanggung_jawab" class="mb-1 block text-sm font-medium text-slate-700">Penanggung Jawab</label>
                         <input id="penanggung_jawab" name="penanggung_jawab" type="text" maxlength="150" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                     </div>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid gap-3 sm:grid-cols-2">
                         <div>
                             <label for="tenggat" class="mb-1 block text-sm font-medium text-slate-700">Tenggat</label>
                             <input id="tenggat" name="tenggat" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">

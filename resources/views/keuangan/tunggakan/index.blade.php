@@ -11,7 +11,7 @@
                     <p class="mt-1 text-2xl font-semibold text-rose-700">Rp {{ number_format($totalTunggakan, 0, ',', '.') }}</p>
                 </div>
                 @if (! auth()->user()->isOperatorProdi())
-                    <form method="GET" action="{{ route('keuangan.tunggakan.index') }}" class="flex items-end gap-2">
+                    <form method="GET" action="{{ route('keuangan.tunggakan.index') }}" class="flex flex-wrap items-end gap-2">
                         <div>
                             <label for="prodi_id" class="mb-1 block text-xs font-medium text-slate-500">Program Studi</label>
                             <select id="prodi_id" name="prodi_id" class="w-48 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
@@ -78,7 +78,7 @@
                                 @if ($bolehOverride)
                                     <td class="px-5 py-3">
                                         <div class="flex flex-col items-end gap-1">
-                                            <form method="POST" action="{{ route('keuangan.tunggakan.override', $baris['mahasiswa']) }}" class="flex items-center gap-1">
+                                            <form method="POST" action="{{ route('keuangan.tunggakan.override', $baris['mahasiswa']) }}" class="flex flex-wrap items-center justify-end gap-1">
                                                 @csrf
                                                 <input name="alasan" type="text" required minlength="5" maxlength="500" placeholder="Alasan override"
                                                        class="w-44 rounded-lg border border-slate-300 px-2 py-1 text-xs">

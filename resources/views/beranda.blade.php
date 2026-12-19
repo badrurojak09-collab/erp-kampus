@@ -94,7 +94,7 @@
             </section>
         @endif
 
-        <section id="profil" class="border-y border-slate-200 bg-white">
+        <section id="profil" class="scroll-mt-20 border-y border-slate-200 bg-white">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
                 <h2 class="text-2xl font-bold text-slate-900">Profil Institusi</h2>
                 <div class="mt-6 grid gap-5 lg:grid-cols-2">
@@ -114,7 +114,7 @@
             </div>
         </section>
 
-        <section id="prodi" class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+        <section id="prodi" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-12">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900">Program Studi</h2>
@@ -142,7 +142,7 @@
             @endif
         </section>
 
-        <section id="pengumuman" class="border-y border-slate-200 bg-white">
+        <section id="pengumuman" class="scroll-mt-20 border-y border-slate-200 bg-white">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
                 <h2 class="text-2xl font-bold text-slate-900">Pengumuman Kampus</h2>
                 <p class="mt-1 text-sm text-slate-500">Informasi terbaru untuk publik dan seluruh civitas akademika.</p>
@@ -168,7 +168,7 @@
             </div>
         </section>
 
-        <section id="kontak" class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+        <section id="kontak" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-12">
             <h2 class="text-2xl font-bold text-slate-900">Kontak</h2>
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

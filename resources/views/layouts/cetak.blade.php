@@ -27,6 +27,10 @@
         body { font-family: "DejaVu Sans", Arial, sans-serif; color: #1e293b; }
         table { border-collapse: collapse; }
         .page-break { page-break-before: always; }
+        @media screen and (max-width: 767px) {
+            main { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            main table { min-width: 32rem; }
+        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased">
@@ -40,7 +44,7 @@
         </div>
     @endif
 
-    <main class="mx-auto my-4 max-w-4xl bg-white p-8 shadow-sm print:my-0 print:max-w-none print:p-0 print:shadow-none">
+    <main class="mx-auto my-4 max-w-4xl bg-white p-4 shadow-sm sm:p-8 print:my-0 print:max-w-none print:p-0 print:shadow-none">
         @yield('konten')
     </main>
 

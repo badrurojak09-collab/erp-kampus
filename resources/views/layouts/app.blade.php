@@ -101,7 +101,7 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
                         </svg>
-                        <span>Menu</span>
+                        <span class="hidden sm:inline">Menu</span>
                     </button>
                     <div class="min-w-0">
                         <p class="truncate text-[0.68rem] font-medium uppercase tracking-[0.14em] text-slate-500">
@@ -109,7 +109,7 @@
                             <span class="text-slate-400">&middot;</span>
                             <span class="normal-case tracking-normal">{{ $sistem->label_jenis }}</span>
                         </p>
-                        <h1 class="truncate text-base font-semibold text-slate-900 sm:text-lg">@yield('judul', 'Dasbor')</h1>
+                        <h1 class="line-clamp-2 text-base font-semibold leading-snug text-slate-900 sm:line-clamp-1 sm:text-lg">@yield('judul', 'Dasbor')</h1>
                     </div>
                 </div>
 
@@ -121,7 +121,7 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                                class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200">
+                                class="whitespace-nowrap rounded-xl border border-slate-300 px-2.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200 sm:px-3">
                             Keluar
                         </button>
                     </form>

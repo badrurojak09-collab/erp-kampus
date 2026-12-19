@@ -175,7 +175,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-end gap-3">
+            <div class="flex flex-wrap items-center justify-end gap-3">
                 <a href="{{ route('pmb.publik.status') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
                     Cek Status
                 </a>

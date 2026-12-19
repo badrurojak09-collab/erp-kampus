@@ -46,21 +46,21 @@
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                 <h3 class="mb-3 text-sm font-semibold text-slate-900">Rincian Tagihan</h3>
                 <dl class="space-y-2 text-sm">
-                    <div class="flex justify-between"><dt class="text-slate-600">Nominal</dt><dd class="font-medium">Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</dd></div>
-                    <div class="flex justify-between">
+                    <div class="flex flex-wrap justify-between gap-x-3"><dt class="text-slate-600">Nominal</dt><dd class="font-medium">Rp {{ number_format((float) $tagihan->nominal, 0, ',', '.') }}</dd></div>
+                    <div class="flex flex-wrap justify-between gap-x-3">
                         <dt class="text-slate-600">Potongan beasiswa{{ $tagihan->beasiswa ? ' ('.$tagihan->beasiswa->nama.')' : '' }}</dt>
                         <dd class="font-medium text-emerald-700">- Rp {{ number_format((float) $tagihan->potongan, 0, ',', '.') }}</dd>
                     </div>
-                    <div class="flex justify-between">
+                    <div class="flex flex-wrap justify-between gap-x-3">
                         <dt class="text-slate-600">Denda keterlambatan</dt>
                         <dd class="font-medium text-rose-700">Rp {{ number_format($tagihan->dendaTerhitung(), 0, ',', '.') }}</dd>
                     </div>
-                    <div class="flex justify-between border-t border-slate-200 pt-2">
+                    <div class="flex flex-wrap justify-between gap-x-3 border-t border-slate-200 pt-2">
                         <dt class="font-semibold text-slate-800">Total</dt>
                         <dd class="font-semibold text-slate-900">Rp {{ number_format($tagihan->total(), 0, ',', '.') }}</dd>
                     </div>
-                    <div class="flex justify-between"><dt class="text-slate-600">Sudah dibayar (terverifikasi)</dt><dd class="font-medium">Rp {{ number_format($tagihan->totalDibayar(), 0, ',', '.') }}</dd></div>
-                    <div class="flex justify-between"><dt class="font-semibold text-slate-800">Sisa</dt><dd class="font-semibold text-slate-900">Rp {{ number_format($tagihan->sisa(), 0, ',', '.') }}</dd></div>
+                    <div class="flex flex-wrap justify-between gap-x-3"><dt class="text-slate-600">Sudah dibayar (terverifikasi)</dt><dd class="font-medium">Rp {{ number_format($tagihan->totalDibayar(), 0, ',', '.') }}</dd></div>
+                    <div class="flex flex-wrap justify-between gap-x-3"><dt class="font-semibold text-slate-800">Sisa</dt><dd class="font-semibold text-slate-900">Rp {{ number_format($tagihan->sisa(), 0, ',', '.') }}</dd></div>
                 </dl>
             </div>
 
@@ -165,7 +165,7 @@
                                                     @csrf
                                                     <button type="submit" class="rounded-lg border border-emerald-200 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50">Verifikasi</button>
                                                 </form>
-                                                <form method="POST" action="{{ route('keuangan.pembayaran.tolak', $bayar) }}" class="flex items-center gap-1">
+                                                <form method="POST" action="{{ route('keuangan.pembayaran.tolak', $bayar) }}" class="flex flex-wrap items-center gap-1">
                                                     @csrf
                                                     <input name="catatan" type="text" required placeholder="Alasan" maxlength="500"
                                                            class="w-28 rounded-lg border border-slate-300 px-2 py-1 text-xs">

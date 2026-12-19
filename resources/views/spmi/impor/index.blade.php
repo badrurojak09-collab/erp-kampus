@@ -20,7 +20,7 @@
                         <span class="rounded-full bg-rose-100 px-2 py-0.5 text-rose-800">{{ $hasil['gagal'] }} gagal</span>
                     </div>
                 </div>
-                <div class="mt-3 max-h-72 overflow-auto">
+                <div class="mt-3 max-h-72 overflow-auto overflow-x-auto">
                     <table class="min-w-full divide-y divide-slate-200 text-xs">
                         <thead class="bg-slate-50 text-left uppercase tracking-wide text-slate-500">
                             <tr>

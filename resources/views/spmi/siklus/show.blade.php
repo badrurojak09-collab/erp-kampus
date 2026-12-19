@@ -306,7 +306,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="grid grid-cols-2 gap-3">
+                            <div class="grid gap-3 sm:grid-cols-2">
                                 <div>
                                     <label class="mb-1 block text-xs font-medium text-slate-600">Tenggat</label>
                                     <input name="tenggat" type="date" value="{{ $item->tenggat?->toDateString() }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">

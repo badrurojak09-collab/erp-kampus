@@ -27,20 +27,20 @@
         @forelse ($persiapan['borang'] as $borang)
             <div class="rounded-xl border border-slate-200 p-3">
                 @if ($bisaKelola)
-                    <form method="POST" action="{{ route('akreditasi.borang.update', $borang) }}" enctype="multipart/form-data" class="grid gap-2 sm:grid-cols-6">
+                    <form method="POST" action="{{ route('akreditasi.borang.update', $borang) }}" enctype="multipart/form-data" class="grid grid-cols-1 gap-2 sm:grid-cols-6">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="prodi_id" value="{{ $prodiId }}">
-                        <input name="nama" type="text" required value="{{ $borang->nama }}" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <select name="jenis" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <input name="nama" type="text" required value="{{ $borang->nama }}" class="w-full sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <select name="jenis" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                             @foreach (\App\Models\AkreditasiBorang::opsiJenis() as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected($borang->jenis === $nilai)>{{ $label }}</option>
                             @endforeach
                         </select>
-                        <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="w-full sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Simpan</button>
-                        <input name="keterangan" type="text" value="{{ $borang->keterangan }}" placeholder="Keterangan" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <input name="dasar_hukum" type="text" value="{{ $borang->dasar_hukum }}" placeholder="Dasar hukum / rujukan" class="sm:col-span-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="keterangan" type="text" value="{{ $borang->keterangan }}" placeholder="Keterangan" class="w-full sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="dasar_hukum" type="text" value="{{ $borang->dasar_hukum }}" placeholder="Dasar hukum / rujukan" class="w-full sm:col-span-1 rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <div class="sm:col-span-2 flex items-center justify-between gap-2 text-xs">
                             @if ($borang->file)
                                 <a href="{{ $borang->url_file }}" target="_blank" class="text-indigo-700 hover:underline">Lihat berkas</a>
@@ -71,19 +71,19 @@
     </div>
 
     @if ($bisaKelola)
-        <form method="POST" action="{{ route('akreditasi.borang.store') }}" enctype="multipart/form-data" class="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-5">
+        <form method="POST" action="{{ route('akreditasi.borang.store') }}" enctype="multipart/form-data" class="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-5">
             @csrf
             <input type="hidden" name="prodi_id" value="{{ $prodiId }}">
-            <input name="nama" type="text" maxlength="150" required placeholder="Nama dokumen (Borang/LED)" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <select name="jenis" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <input name="nama" type="text" maxlength="150" required placeholder="Nama dokumen (Borang/LED)" class="w-full sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <select name="jenis" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                 @foreach (\App\Models\AkreditasiBorang::opsiJenis() as $nilai => $label)
                     <option value="{{ $nilai }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah</button>
-            <input name="keterangan" type="text" placeholder="Keterangan (opsional)" class="sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <input name="dasar_hukum" type="text" placeholder="Dasar hukum / rujukan (opsional)" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="keterangan" type="text" placeholder="Keterangan (opsional)" class="w-full sm:col-span-3 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="dasar_hukum" type="text" placeholder="Dasar hukum / rujukan (opsional)" class="w-full sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
         </form>
     @endif
 </div>
@@ -94,20 +94,20 @@
         @forelse ($persiapan['butir'] as $butir)
             <div class="rounded-xl border border-slate-200 p-3">
                 @if ($bisaKelola)
-                    <form method="POST" action="{{ route('akreditasi.butir.update', $butir) }}" enctype="multipart/form-data" class="grid gap-2 sm:grid-cols-6">
+                    <form method="POST" action="{{ route('akreditasi.butir.update', $butir) }}" enctype="multipart/form-data" class="grid grid-cols-1 gap-2 sm:grid-cols-6">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="prodi_id" value="{{ $prodiId }}">
-                        <input name="nomor" type="text" value="{{ $butir->nomor }}" placeholder="No." class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <input name="butir" type="text" required value="{{ $butir->butir }}" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-                        <select name="status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <input name="nomor" type="text" value="{{ $butir->nomor }}" placeholder="No." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="butir" type="text" required value="{{ $butir->butir }}" class="w-full sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <select name="status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                             @foreach (\App\Models\AkreditasiButir::STATUS as $nilai => $label)
                                 <option value="{{ $nilai }}" @selected($butir->status === $nilai)>{{ $label }}</option>
                             @endforeach
                         </select>
-                        <input name="lampiran" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="lampiran" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">Simpan</button>
-                        <input name="catatan" type="text" value="{{ $butir->catatan }}" placeholder="Catatan" class="sm:col-span-4 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <input name="catatan" type="text" value="{{ $butir->catatan }}" placeholder="Catatan" class="w-full sm:col-span-4 rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <div class="sm:col-span-2 text-xs">
                             @if ($butir->lampiran)
                                 <a href="{{ $butir->url_lampiran }}" target="_blank" class="text-indigo-700 hover:underline">Lihat lampiran</a>
@@ -135,17 +135,17 @@
     </div>
 
     @if ($bisaKelola)
-        <form method="POST" action="{{ route('akreditasi.butir.store') }}" enctype="multipart/form-data" class="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-6">
+        <form method="POST" action="{{ route('akreditasi.butir.store') }}" enctype="multipart/form-data" class="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-6">
             @csrf
             <input type="hidden" name="prodi_id" value="{{ $prodiId }}">
-            <input name="nomor" type="text" maxlength="30" placeholder="No." class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <input name="butir" type="text" required placeholder="Butir penilaian" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <select name="status" class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+            <input name="nomor" type="text" maxlength="30" placeholder="No." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="butir" type="text" required placeholder="Butir penilaian" class="w-full sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <select name="status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
                 @foreach (\App\Models\AkreditasiButir::STATUS as $nilai => $label)
                     <option value="{{ $nilai }}">{{ $label }}</option>
                 @endforeach
             </select>
-            <input name="lampiran" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <input name="lampiran" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
             <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah</button>
             <input name="catatan" type="text" placeholder="Catatan (opsional)" class="sm:col-span-6 rounded-lg border border-slate-300 px-3 py-2 text-sm">
         </form>

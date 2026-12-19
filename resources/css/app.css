@@ -184,21 +184,78 @@
     background-color: var(--tema-utama-hover);
 }
 
-@media (max-width: 1023px) {
+/*
+|--------------------------------------------------------------------------
+| Tabel responsif
+|--------------------------------------------------------------------------
+| Pembungkus .overflow-x-auto menggeser tabel ke samping saat layar sempit.
+| Header tidak dipotong (nowrap), isi sel boleh turun baris, dan padding
+| sel dirapatkan di HP supaya kolom aksi mudah dijangkau.
+*/
+.overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--tema-garis-kuat) transparent;
+}
+
+.overflow-x-auto::-webkit-scrollbar {
+    height: 8px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-thumb {
+    background-color: var(--tema-garis-kuat);
+    border-radius: 9999px;
+}
+
+.overflow-x-auto::-webkit-scrollbar-track {
+    background-color: transparent;
+}
+
+.overflow-x-auto:focus-visible {
+    outline: 2px solid var(--tema-utama);
+    outline-offset: -2px;
+}
+
+.tabel-petunjuk {
+    display: none;
+    margin: 0;
+    border-bottom: 1px solid var(--tema-garis);
+    background-color: var(--tema-latar-lembut);
+    padding: 0.45rem 1rem;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: var(--tema-teks-lembut);
+}
+
+@media screen and (max-width: 1023px) {
     .overflow-x-auto > table {
-        min-width: 40rem;
+        min-width: 100%;
+    }
+
+    .overflow-x-auto > table th {
+        white-space: nowrap;
+    }
+
+    .overflow-x-auto > table td {
+        overflow-wrap: break-word;
+        vertical-align: top;
+    }
+
+    .tabel-petunjuk {
+        display: block;
     }
 }
 
-@media (max-width: 640px) {
-    button,
+@media screen and (max-width: 640px) {
     input:not([type='checkbox']):not([type='radio']),
     select {
         min-height: 2.5rem;
     }
 
-    .overflow-x-auto > table {
-        min-width: 36rem;
+    .overflow-x-auto > table th,
+    .overflow-x-auto > table td {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
     }
 }
 
