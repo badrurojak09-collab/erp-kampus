@@ -369,50 +369,50 @@ class FeederSyncService
     {
         return match ($modul) {
             'prodi' => [
-                'kode_program_studi' => (string) $item->kode_prodi,
-                'nama_program_studi' => (string) $item->nama,
-                'id_jenjang_pendidikan' => (string) $item->jenjang,
-                'status' => 'A',
+                $this->field('prodi', 'kode_prodi', 'kode_program_studi') => (string) $item->kode_prodi,
+                $this->field('prodi', 'nama', 'nama_program_studi') => (string) $item->nama,
+                $this->field('prodi', 'jenjang', 'id_jenjang_pendidikan') => (string) $item->jenjang,
+                $this->field('prodi', 'status', 'status') => 'A',
             ],
             'mahasiswa' => [
-                'nim' => (string) $item->nim,
-                'nama_mahasiswa' => (string) $item->nama,
-                'jenis_kelamin' => (string) $item->jenis_kelamin,
-                'tanggal_lahir' => $item->tanggal_lahir?->toDateString(),
-                'id_prodi' => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
-                'angkatan' => (string) $item->angkatan,
-                'email' => (string) ($item->email ?? ''),
-                'telepon' => (string) ($item->no_hp ?? ''),
-                'status_mahasiswa' => $this->statusMahasiswa((string) $item->status),
+                $this->field('mahasiswa', 'nim', 'nim') => (string) $item->nim,
+                $this->field('mahasiswa', 'nama', 'nama_mahasiswa') => (string) $item->nama,
+                $this->field('mahasiswa', 'jenis_kelamin', 'jenis_kelamin') => (string) $item->jenis_kelamin,
+                $this->field('mahasiswa', 'tanggal_lahir', 'tanggal_lahir') => $item->tanggal_lahir?->toDateString(),
+                $this->field('mahasiswa', 'prodi', 'id_prodi') => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
+                $this->field('mahasiswa', 'angkatan', 'angkatan') => (string) $item->angkatan,
+                $this->field('mahasiswa', 'email', 'email') => (string) ($item->email ?? ''),
+                $this->field('mahasiswa', 'no_hp', 'telepon') => (string) ($item->no_hp ?? ''),
+                $this->field('mahasiswa', 'status', 'status_mahasiswa') => $this->statusMahasiswa((string) $item->status),
             ],
             'dosen' => [
-                'nidn' => (string) $item->nidn,
-                'nama_dosen' => (string) $item->nama,
-                'email' => (string) ($item->email ?? ''),
-                'tanggal_lahir' => $item->tanggal_lahir?->toDateString(),
-                'id_prodi' => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
-                'status' => $item->status === 'aktif' ? 'A' : 'N',
+                $this->field('dosen', 'nidn', 'nidn') => (string) $item->nidn,
+                $this->field('dosen', 'nama', 'nama_dosen') => (string) $item->nama,
+                $this->field('dosen', 'email', 'email') => (string) ($item->email ?? ''),
+                $this->field('dosen', 'tanggal_lahir', 'tanggal_lahir') => $item->tanggal_lahir?->toDateString(),
+                $this->field('dosen', 'prodi', 'id_prodi') => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
+                $this->field('dosen', 'status', 'status') => $item->status === 'aktif' ? 'A' : 'N',
             ],
             'mata_kuliah' => [
-                'kode_mata_kuliah' => (string) $item->kode,
-                'nama_mata_kuliah' => (string) $item->nama,
-                'sks_mata_kuliah' => (string) $item->sks,
-                'id_prodi' => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
+                $this->field('mata_kuliah', 'kode', 'kode_mata_kuliah') => (string) $item->kode,
+                $this->field('mata_kuliah', 'nama', 'nama_mata_kuliah') => (string) $item->nama,
+                $this->field('mata_kuliah', 'sks', 'sks_mata_kuliah') => (string) $item->sks,
+                $this->field('mata_kuliah', 'prodi', 'id_prodi') => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
             ],
             'kelas' => [
-                'id_mata_kuliah' => $this->wajibFeederId($item->mataKuliah, 'Mata kuliah '.($item->mataKuliah?->kode ?? '-')),
-                'id_semester' => $this->wajibFeederId($item->tahunAkademik, 'Tahun akademik '.($item->tahunAkademik?->label ?? '-')),
-                'id_dosen' => $this->wajibFeederId($item->dosen, 'Dosen '.($item->dosen?->nidn ?? '-')),
-                'kode_kelas' => (string) $item->kode_kelas,
-                'nama_kelas' => trim(($item->mataKuliah?->nama ?? 'Kelas').' - '.$item->kode_kelas),
-                'kuota' => (string) $item->kapasitas,
+                $this->field('kelas', 'mata_kuliah', 'id_mata_kuliah') => $this->wajibFeederId($item->mataKuliah, 'Mata kuliah '.($item->mataKuliah?->kode ?? '-')),
+                $this->field('kelas', 'tahun_akademik', 'id_semester') => $this->wajibFeederId($item->tahunAkademik, 'Tahun akademik '.($item->tahunAkademik?->label ?? '-')),
+                $this->field('kelas', 'dosen', 'id_dosen') => $this->wajibFeederId($item->dosen, 'Dosen '.($item->dosen?->nidn ?? '-')),
+                $this->field('kelas', 'kode_kelas', 'kode_kelas') => (string) $item->kode_kelas,
+                $this->field('kelas', 'nama_kelas', 'nama_kelas') => trim(($item->mataKuliah?->nama ?? 'Kelas').' - '.$item->kode_kelas),
+                $this->field('kelas', 'kuota', 'kuota') => (string) $item->kapasitas,
             ],
             'krs' => $this->payloadKrs($item),
             'nilai' => $this->payloadNilai($item),
             'lulusan' => [
-                'id_mahasiswa' => $this->wajibFeederId($item, 'Mahasiswa '.($item->nim ?? '-')),
-                'id_prodi' => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
-                'tanggal_lulus' => ($item->updated_at ?? now())->toDateString(),
+                $this->field('lulusan', 'mahasiswa', 'id_mahasiswa') => $this->wajibFeederId($item, 'Mahasiswa '.($item->nim ?? '-')),
+                $this->field('lulusan', 'prodi', 'id_prodi') => $this->wajibFeederId($item->prodi, 'Program studi '.($item->prodi?->kode_prodi ?? '-')),
+                $this->field('lulusan', 'tanggal_lulus', 'tanggal_lulus') => ($item->updated_at ?? now())->toDateString(),
             ],
             default => [],
         };
@@ -428,10 +428,10 @@ class FeederSyncService
         $mahasiswa = $krs?->mahasiswa;
 
         return [
-            'id_mahasiswa' => $this->wajibFeederId($mahasiswa, 'Mahasiswa '.($mahasiswa?->nim ?? '-')),
-            'id_kelas_kuliah' => $this->wajibFeederId($kelas, 'Kelas '.($kelas?->kode_kelas ?? '-')),
-            'id_semester' => $this->wajibFeederId($kelas?->tahunAkademik, 'Tahun akademik '.($kelas?->tahunAkademik?->label ?? '-')),
-            'status' => 'A',
+            $this->field('krs', 'mahasiswa', 'id_mahasiswa') => $this->wajibFeederId($mahasiswa, 'Mahasiswa '.($mahasiswa?->nim ?? '-')),
+            $this->field('krs', 'kelas', 'id_kelas_kuliah') => $this->wajibFeederId($kelas, 'Kelas '.($kelas?->kode_kelas ?? '-')),
+            $this->field('krs', 'tahun_akademik', 'id_semester') => $this->wajibFeederId($kelas?->tahunAkademik, 'Tahun akademik '.($kelas?->tahunAkademik?->label ?? '-')),
+            $this->field('krs', 'status', 'status') => 'A',
         ];
     }
 
@@ -456,12 +456,12 @@ class FeederSyncService
         }
 
         return [
-            'id_kelas_kuliah' => $this->wajibFeederId($kelas, 'Kelas '.($kelas->kode_kelas ?? '-')),
-            'id_mahasiswa' => $this->wajibFeederId($mahasiswa, 'Mahasiswa '.$mahasiswa->nim),
-            'id_semester' => $this->wajibFeederId($kelas->tahunAkademik, 'Tahun akademik '.($kelas->tahunAkademik?->label ?? '-')),
-            'nilai_angka' => (string) $nilaiAkhir,
-            'nilai_huruf' => (string) $batas->huruf,
-            'nilai_indeks' => (string) $batas->bobot_ipk,
+            $this->field('nilai', 'kelas', 'id_kelas_kuliah') => $this->wajibFeederId($kelas, 'Kelas '.($kelas->kode_kelas ?? '-')),
+            $this->field('nilai', 'mahasiswa', 'id_mahasiswa') => $this->wajibFeederId($mahasiswa, 'Mahasiswa '.$mahasiswa->nim),
+            $this->field('nilai', 'tahun_akademik', 'id_semester') => $this->wajibFeederId($kelas->tahunAkademik, 'Tahun akademik '.($kelas->tahunAkademik?->label ?? '-')),
+            $this->field('nilai', 'nilai_angka', 'nilai_angka') => (string) $nilaiAkhir,
+            $this->field('nilai', 'nilai_huruf', 'nilai_huruf') => (string) $batas->huruf,
+            $this->field('nilai', 'nilai_indeks', 'nilai_indeks') => (string) $batas->bobot_ipk,
         ];
     }
 
@@ -482,13 +482,22 @@ class FeederSyncService
 
     private function statusMahasiswa(string $status): string
     {
-        return match ($status) {
+        $peta = (array) config('feeder.status_mahasiswa', [
             'aktif' => 'A',
             'cuti' => 'C',
             'lulus' => 'L',
             'doa' => 'D',
-            default => 'A',
-        };
+        ]);
+
+        return (string) ($peta[$status] ?? 'A');
+    }
+
+    /**
+     * Nama field payload Feeder untuk modul dan kunci tertentu.
+     */
+    private function field(string $modul, string $kunci, string $bawaan): string
+    {
+        return (string) config('feeder.field.'.$modul.'.'.$kunci, $bawaan);
     }
 
     private function labelItem(string $modul, Model $item): string

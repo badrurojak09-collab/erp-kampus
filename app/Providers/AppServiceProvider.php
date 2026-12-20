@@ -16,6 +16,7 @@ use App\Models\Kuitansi;
 use App\Models\Kurikulum;
 use App\Models\Mahasiswa;
 use App\Models\MutasiAset;
+use App\Models\Nilai;
 use App\Models\Pegawai;
 use App\Models\Pembayaran;
 use App\Models\Peminjaman;
@@ -28,8 +29,14 @@ use App\Models\Surat;
 use App\Models\Tagihan;
 use App\Models\TarifTagihan;
 use App\Models\UnitKerja;
+use App\Models\User;
 use App\Models\Wisuda;
 use App\Models\Yudisium;
+use App\Observers\KelasObserver;
+use App\Observers\NilaiObserver;
+use App\Observers\PembayaranObserver;
+use App\Observers\RevisiNilaiObserver;
+use App\Observers\TagihanObserver;
 use App\Policies\AnggotaPerpustakaanPolicy;
 use App\Policies\AsetPolicy;
 use App\Policies\BeasiswaPolicy;
@@ -58,12 +65,21 @@ use App\Policies\TarifTagihanPolicy;
 use App\Policies\UnitKerjaPolicy;
 use App\Policies\WisudaPolicy;
 use App\Policies\YudisiumPolicy;
+use App\Services\AuditLogService;
 use App\Services\Feeder\FeederClient;
 use App\Services\Feeder\FeederClientInterface;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Permission\Events\PermissionAttachedEvent;
+use Spatie\Permission\Events\PermissionDetachedEvent;
+use Spatie\Permission\Events\RoleAttachedEvent;
+use Spatie\Permission\Events\RoleDetachedEvent;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -112,5 +128,95 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Skripsi::class, SkripsiPolicy::class);
         Gate::policy(Yudisium::class, YudisiumPolicy::class);
         Gate::policy(Wisuda::class, WisudaPolicy::class);
+
+        Nilai::observe(NilaiObserver::class);
+        Kelas::observe(KelasObserver::class);
+        RevisiNilai::observe(RevisiNilaiObserver::class);
+        Pembayaran::observe(PembayaranObserver::class);
+        Tagihan::observe(TagihanObserver::class);
+
+        Event::listen(RoleAttachedEvent::class, function (RoleAttachedEvent $event): void {
+            if (! $event->model instanceof User) {
+                return;
+            }
+
+            app(AuditLogService::class)->catat(
+                'peran.ditambahkan',
+                User::class,
+                $event->model->getKey(),
+                null,
+                ['peran' => $this->namaItem($event->rolesOrIds)],
+            );
+        });
+
+        Event::listen(RoleDetachedEvent::class, function (RoleDetachedEvent $event): void {
+            if (! $event->model instanceof User) {
+                return;
+            }
+
+            app(AuditLogService::class)->catat(
+                'peran.dihapus',
+                User::class,
+                $event->model->getKey(),
+                ['peran' => $this->namaItem($event->rolesOrIds)],
+                null,
+            );
+        });
+
+        Event::listen(PermissionAttachedEvent::class, function (PermissionAttachedEvent $event): void {
+            if (! $event->model instanceof User) {
+                return;
+            }
+
+            app(AuditLogService::class)->catat(
+                'hak_akses.ditambahkan',
+                User::class,
+                $event->model->getKey(),
+                null,
+                ['hak_akses' => $this->namaItem($event->permissionsOrIds)],
+            );
+        });
+
+        Event::listen(PermissionDetachedEvent::class, function (PermissionDetachedEvent $event): void {
+            if (! $event->model instanceof User) {
+                return;
+            }
+
+            app(AuditLogService::class)->catat(
+                'hak_akses.dihapus',
+                User::class,
+                $event->model->getKey(),
+                ['hak_akses' => $this->namaItem($event->permissionsOrIds)],
+                null,
+            );
+        });
+    }
+
+    /**
+     * Ambil nama peran/hak akses dari objek atau ID yang dikirim event Spatie.
+     *
+     * @return array<int, string>
+     */
+    private function namaItem(mixed $daftar): array
+    {
+        $kumpulan = $daftar instanceof Collection ? $daftar->all() : (array) $daftar;
+
+        return collect($kumpulan)
+            ->map(function ($item): ?string {
+                if (is_object($item)) {
+                    return isset($item->name) ? (string) $item->name : null;
+                }
+
+                if (is_numeric($item)) {
+                    return (string) (Role::find($item)?->name
+                        ?? Permission::find($item)?->name
+                        ?? $item);
+                }
+
+                return is_string($item) ? $item : null;
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 }

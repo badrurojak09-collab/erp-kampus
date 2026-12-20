@@ -27,7 +27,8 @@ class FeederClient implements FeederClientInterface
             return ['ok' => false, 'pesan' => $this->pesanTokenTerakhir ?? 'Gagal mendapatkan token Feeder.'];
         }
 
-        $hasil = $this->panggil('GetProdi', [], $kredensial);
+        $fungsiTes = (string) config('feeder.metode.tes_koneksi', 'GetProdi');
+        $hasil = $this->panggil($fungsiTes, [], $kredensial);
 
         if (! $hasil['ok']) {
             return ['ok' => false, 'pesan' => 'Token diterima, tetapi pengambilan data prodi gagal: '.$hasil['error']];
@@ -86,7 +87,7 @@ class FeederClient implements FeederClientInterface
             $respons = Http::timeout((int) config('feeder.timeout', 30))
                 ->acceptJson()
                 ->post($this->endpoint($kredensial['url']), [
-                    'act' => 'GetToken',
+                    'act' => (string) config('feeder.metode.token', 'GetToken'),
                     'username' => $kredensial['username'],
                     'password' => $kredensial['password'],
                 ]);

@@ -294,6 +294,7 @@ class Batch7Test extends TestCase
             'konten-website.edit',
             'beranda',
             'password.edit',
+            'audit-log.index',
             'pengaturan-sistem.edit',
             'backup.index',
         ];

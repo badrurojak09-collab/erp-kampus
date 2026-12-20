@@ -8,6 +8,8 @@ use App\Models\KrsItem;
 use App\Models\Mahasiswa;
 use App\Models\TahunAkademik;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class KrsService
@@ -73,14 +75,29 @@ class KrsService
             ->count();
     }
 
+    /**
+     * Tambah kelas ke KRS. Baris kelas dikunci (lockForUpdate) di dalam transaksi
+     * sebelum kapasitas dihitung, sehingga dua pengajuan bersamaan tidak bisa
+     * sama-sama mendapat sisa kuota terakhir.
+     */
     public function tambahKelas(Krs $krs, Kelas $kelas): KrsItem
     {
-        $this->validasiPemilihan($krs, $kelas);
+        return DB::transaction(function () use ($krs, $kelas) {
+            $kelasTerkunci = Kelas::query()
+                ->whereKey($kelas->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            $kelasTerkunci->load('mataKuliah.prasyarat');
 
-        return $krs->items()->create([
-            'kelas_id' => $kelas->id,
-            'sks' => $kelas->mataKuliah->sks,
-        ]);
+            $krsSegar = Krs::query()->with('mahasiswa')->findOrFail($krs->id);
+
+            $this->validasiPemilihan($krsSegar, $kelasTerkunci);
+
+            return $krsSegar->items()->create([
+                'kelas_id' => $kelasTerkunci->id,
+                'sks' => $kelasTerkunci->mataKuliah->sks,
+            ]);
+        });
     }
 
     public function hapusKelas(Krs $krs, KrsItem $item): void
@@ -89,72 +106,113 @@ class KrsService
             throw ValidationException::withMessages(['krs' => 'Kelas bukan bagian dari KRS ini.']);
         }
 
-        if (! $krs->bisaDiubah()) {
-            throw ValidationException::withMessages(['krs' => 'KRS yang sudah diajukan tidak dapat diubah.']);
-        }
+        DB::transaction(function () use ($krs, $item) {
+            Kelas::query()->whereKey($item->kelas_id)->lockForUpdate()->first();
 
-        $this->pastikanStatusMahasiswa($krs->mahasiswa);
-        $this->pastikanMasaKrs($krs);
+            $krsSegar = Krs::query()->with('mahasiswa')->findOrFail($krs->id);
 
-        $item->delete();
+            if (! $krsSegar->bisaDiubah()) {
+                throw ValidationException::withMessages(['krs' => 'KRS yang sudah diajukan tidak dapat diubah.']);
+            }
+
+            $this->pastikanStatusMahasiswa($krsSegar->mahasiswa);
+            $this->pastikanMasaKrs($krsSegar);
+
+            $item->delete();
+        });
     }
 
     public function ajukan(Krs $krs): void
     {
-        if (! $krs->bisaDiubah()) {
-            throw ValidationException::withMessages(['krs' => 'KRS ini sudah diajukan sebelumnya.']);
-        }
+        DB::transaction(function () use ($krs) {
+            $krsSegar = Krs::query()->with('mahasiswa')->findOrFail($krs->id);
 
-        $this->pastikanStatusMahasiswa($krs->mahasiswa);
-        $this->pastikanMasaKrs($krs);
+            if (! $krsSegar->bisaDiubah()) {
+                throw ValidationException::withMessages(['krs' => 'KRS ini sudah diajukan sebelumnya.']);
+            }
 
-        $items = $krs->items()->with(['kelas.mataKuliah', 'kelas.komponenNilai'])->get();
+            $this->pastikanStatusMahasiswa($krsSegar->mahasiswa);
+            $this->pastikanMasaKrs($krsSegar);
 
-        if ($items->isEmpty()) {
-            throw ValidationException::withMessages(['krs' => 'Pilih minimal satu kelas sebelum mengajukan KRS.']);
-        }
+            $items = $krsSegar->items()->with(['kelas.mataKuliah', 'kelas.komponenNilai'])->get();
 
-        if ($this->keuangan->blokirKrs($krs->mahasiswa)) {
-            $tunggakan = $this->keuangan->totalTunggakan($krs->mahasiswa);
+            if ($items->isEmpty()) {
+                throw ValidationException::withMessages(['krs' => 'Pilih minimal satu kelas sebelum mengajukan KRS.']);
+            }
 
-            throw ValidationException::withMessages([
-                'krs' => 'Pengajuan KRS diblokir karena tunggakan keuangan sebesar Rp '
-                    .number_format($tunggakan, 0, ',', '.')
-                    .'. Hubungi admin keuangan.',
+            if ($this->keuangan->blokirKrs($krsSegar->mahasiswa)) {
+                $tunggakan = $this->keuangan->totalTunggakan($krsSegar->mahasiswa);
+
+                throw ValidationException::withMessages([
+                    'krs' => 'Pengajuan KRS diblokir karena tunggakan keuangan sebesar Rp '
+                        .number_format($tunggakan, 0, ',', '.')
+                        .'. Hubungi admin keuangan.',
+                ]);
+            }
+
+            $kelasTerkunci = $this->kunciKelas($items->pluck('kelas_id')->all());
+
+            foreach ($items as $item) {
+                $kelas = $kelasTerkunci->get($item->kelas_id);
+
+                if ($kelas === null) {
+                    continue;
+                }
+
+                $kelas->setRelation('mataKuliah', $item->kelas->mataKuliah);
+                $this->validasiKapasitas($kelas, $krsSegar->id);
+            }
+
+            $totalSks = (int) $items->sum('sks');
+            $batas = $this->batasSks($krsSegar->mahasiswa);
+
+            if ($totalSks > $batas) {
+                throw ValidationException::withMessages([
+                    'krs' => 'Total SKS melebihi batas '.$batas.' SKS.',
+                ]);
+            }
+
+            $krsSegar->update([
+                'status' => 'diajukan',
+                'alasan_penolakan' => null,
+                'diajukan_at' => now(),
+                'disetujui_at' => null,
+                'disetujui_oleh_id' => null,
             ]);
-        }
-
-        foreach ($items as $item) {
-            $this->validasiKapasitas($item->kelas, $krs->id);
-        }
-
-        $totalSks = (int) $items->sum('sks');
-
-        if ($totalSks > $this->batasSks($krs->mahasiswa)) {
-            throw ValidationException::withMessages([
-                'krs' => 'Total SKS melebihi batas '.$this->batasSks($krs->mahasiswa).' SKS.',
-            ]);
-        }
-
-        $krs->update([
-            'status' => 'diajukan',
-            'alasan_penolakan' => null,
-            'diajukan_at' => now(),
-            'disetujui_at' => null,
-            'disetujui_oleh_id' => null,
-        ]);
+        });
     }
 
+    /**
+     * Setujui KRS. Kapasitas kelas dihitung ulang di dalam transaksi setelah
+     * baris kelas dikunci, agar persetujuan tidak melampaui kuota.
+     */
     public function setujui(Krs $krs, User $penyetuju): void
     {
-        $this->pastikanStatusDiajukan($krs);
+        DB::transaction(function () use ($krs, $penyetuju) {
+            $krsSegar = Krs::query()->findOrFail($krs->id);
+            $this->pastikanStatusDiajukan($krsSegar);
 
-        $krs->update([
-            'status' => 'disetujui',
-            'alasan_penolakan' => null,
-            'disetujui_at' => now(),
-            'disetujui_oleh_id' => $penyetuju->id,
-        ]);
+            $items = $krsSegar->items()->with(['kelas.mataKuliah'])->get();
+            $kelasTerkunci = $this->kunciKelas($items->pluck('kelas_id')->all());
+
+            foreach ($items as $item) {
+                $kelas = $kelasTerkunci->get($item->kelas_id);
+
+                if ($kelas === null) {
+                    continue;
+                }
+
+                $kelas->setRelation('mataKuliah', $item->kelas->mataKuliah);
+                $this->validasiKapasitasDisetujui($kelas, $krsSegar->id);
+            }
+
+            $krsSegar->update([
+                'status' => 'disetujui',
+                'alasan_penolakan' => null,
+                'disetujui_at' => now(),
+                'disetujui_oleh_id' => $penyetuju->id,
+            ]);
+        });
     }
 
     public function tolak(Krs $krs, string $alasan): void
@@ -232,11 +290,64 @@ class KrsService
 
     public function validasiKapasitas(Kelas $kelas, ?int $kecualiKrsId = null): void
     {
-        if ($this->jumlahPendaftar($kelas, $kecualiKrsId) >= $kelas->kapasitas) {
+        $terpakai = $this->jumlahPendaftar($kelas, $kecualiKrsId);
+        $kapasitas = (int) $kelas->kapasitas;
+
+        if ($terpakai >= $kapasitas) {
+            $nama = $kelas->mataKuliah?->nama ?? 'Mata kuliah';
+
             throw ValidationException::withMessages([
-                'kelas' => 'Kelas '.$kelas->mataKuliah->nama.' '.$kelas->kode_kelas.' sudah penuh.',
+                'kelas' => 'Kelas '.$nama.' '.$kelas->kode_kelas.' sudah penuh.',
             ]);
         }
+    }
+
+    /**
+     * Hitung kapasitas khusus persetujuan: hanya KRS berstatus disetujui yang
+     * dihitung, sehingga KRS yang sedang diajukan tidak memblokir dirinya sendiri.
+     */
+    public function validasiKapasitasDisetujui(Kelas $kelas, ?int $kecualiKrsId = null): void
+    {
+        $terpakai = $kelas->krsItem()
+            ->whereHas('krs', function ($query) use ($kecualiKrsId) {
+                $query->where('status', 'disetujui');
+
+                if ($kecualiKrsId !== null) {
+                    $query->whereKeyNot($kecualiKrsId);
+                }
+            })
+            ->count();
+
+        if ($terpakai >= (int) $kelas->kapasitas) {
+            $nama = $kelas->mataKuliah?->nama ?? 'Mata kuliah';
+
+            throw ValidationException::withMessages([
+                'kelas' => 'Kelas '.$nama.' '.$kelas->kode_kelas.' sudah penuh.',
+            ]);
+        }
+    }
+
+    /**
+     * Kunci baris kelas yang terlibat, diurutkan berdasarkan ID agar urutan kunci
+     * selalu sama dan tidak terjadi deadlock antar transaksi.
+     *
+     * @param  array<int, int|string>  $kelasIds
+     * @return Collection<int, Kelas>
+     */
+    private function kunciKelas(array $kelasIds): Collection
+    {
+        $ids = array_values(array_unique(array_map('intval', $kelasIds)));
+
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        return Kelas::query()
+            ->whereIn('id', $ids)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get()
+            ->keyBy('id');
     }
 
     private function jadwalBentrok(Kelas $a, Kelas $b): bool

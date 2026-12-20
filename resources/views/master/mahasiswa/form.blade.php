@@ -95,6 +95,27 @@
                 </div>
 
                 <div>
+                    <label for="nik" class="mb-1 block text-sm font-medium text-slate-700">NIK (15 digit, untuk PDDIKTI)</label>
+                    <input id="nik" name="nik" type="text" value="{{ old('nik', $mahasiswa->nik) }}" maxlength="32" inputmode="numeric"
+                           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                    @error('nik') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="nisn" class="mb-1 block text-sm font-medium text-slate-700">NISN</label>
+                    <input id="nisn" name="nisn" type="text" value="{{ old('nisn', $mahasiswa->nisn) }}" maxlength="20" inputmode="numeric"
+                           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                    @error('nisn') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label for="alamat" class="mb-1 block text-sm font-medium text-slate-700">Alamat</label>
+                    <textarea id="alamat" name="alamat" rows="2" maxlength="500"
+                              class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">{{ old('alamat', $mahasiswa->alamat) }}</textarea>
+                    @error('alamat') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
                     <label for="status" class="mb-1 block text-sm font-medium text-slate-700">Status <span class="text-rose-600">*</span></label>
                     <select id="status" name="status" required
                             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">

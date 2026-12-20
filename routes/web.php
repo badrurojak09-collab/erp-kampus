@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\BackupController;
@@ -40,6 +41,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/pengaturan-sistem/feeder/tes', [PengaturanSistemController::class, 'tesFeeder'])->name('pengaturan-sistem.feeder.tes');
 
         Route::get('/sinkron-pddikti', [FeederSyncController::class, 'index'])->name('feeder.index');
+        Route::get('/sinkron-pddikti/pemeriksaan', [FeederSyncController::class, 'preflight'])->name('feeder.preflight');
+        Route::get('/sinkron-pddikti/pemeriksaan/xlsx', [FeederSyncController::class, 'preflightXlsx'])->name('feeder.preflight.xlsx');
         Route::post('/sinkron-pddikti', [FeederSyncController::class, 'sinkron'])->name('feeder.sinkron');
         Route::put('/sinkron-pddikti/mapping', [FeederSyncController::class, 'simpanMapping'])->name('feeder.mapping');
 
@@ -49,6 +52,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/backup', [BackupController::class, 'index'])->name('backup.index');
         Route::post('/backup', [BackupController::class, 'store'])->name('backup.store');
         Route::get('/backup/{berkas}/unduh', [BackupController::class, 'download'])->name('backup.download');
+    });
+
+    Route::middleware('role:super_admin|admin_akademik')->group(function () {
+        Route::get('/audit-log', [AuditLogController::class, 'index'])->name('audit-log.index');
+        Route::get('/audit-log/xlsx', [AuditLogController::class, 'xlsx'])->name('audit-log.xlsx');
     });
 });
 

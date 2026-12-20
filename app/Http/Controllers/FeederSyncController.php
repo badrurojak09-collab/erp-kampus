@@ -10,16 +10,19 @@ use App\Models\MataKuliah;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
 use App\Models\TahunAkademik;
+use App\Services\ExcelService;
 use App\Services\Feeder\FeederSyncService;
+use App\Services\Feeder\PreflightService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class FeederSyncController extends Controller
 {
-    public function index(Request $request, FeederSyncService $sync): View
+    public function index(Request $request, FeederSyncService $sync, PreflightService $preflight): View
     {
         $pengaturan = PengaturanSistem::aktif();
         $this->authorize('view', $pengaturan);
@@ -50,7 +53,34 @@ class FeederSyncController extends Controller
             'daftarMapping' => $this->daftarMapping($jenis),
             'lanjut' => $request->session()->get('feeder_lanjut'),
             'chunk' => (int) config('feeder.chunk', 25),
+            'jumlahTemuan' => $preflight->periksa()['total'],
         ]);
+    }
+
+    public function preflight(PreflightService $preflight): View
+    {
+        $this->authorize('update', PengaturanSistem::aktif());
+
+        return view('feeder.preflight', [
+            'hasil' => $preflight->periksa(),
+            'modulTersedia' => (array) config('feeder.modul', []),
+            'alasanBelumSiap' => app(FeederSyncService::class)->alasanBelumSiap(),
+        ]);
+    }
+
+    public function preflightXlsx(PreflightService $preflight, ExcelService $excel): BinaryFileResponse
+    {
+        $this->authorize('update', PengaturanSistem::aktif());
+
+        $hasil = $preflight->periksa();
+
+        return $excel->ekspor(
+            'pemeriksaan-data-pddikti-'.now()->format('Ymd').'.xlsx',
+            'Pemeriksaan Data',
+            ['Kategori', 'Data', 'Masalah', 'Tautan Perbaikan'],
+            $preflight->barisEkspor($hasil),
+            [0 => 34, 1 => 42, 2 => 44, 3 => 60],
+        );
     }
 
     public function sinkron(Request $request, FeederSyncService $sync): RedirectResponse

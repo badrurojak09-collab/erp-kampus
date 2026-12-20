@@ -322,6 +322,10 @@ class MenuNavigasi
             ['label' => 'Ubah Kata Sandi', 'rute' => 'password.edit', 'aktif' => ['password.*']],
         ];
 
+        if ($pengguna->isAdminAkademik()) {
+            $akun[] = ['label' => 'Audit Log', 'rute' => 'audit-log.index', 'aktif' => ['audit-log.*']];
+        }
+
         if ($pengguna->hasRole('super_admin')) {
             $akun[] = ['label' => 'Pengaturan Sistem', 'rute' => 'pengaturan-sistem.edit', 'aktif' => ['pengaturan-sistem.*']];
             $akun[] = ['label' => 'Backup Database', 'rute' => 'backup.index', 'aktif' => ['backup.*']];

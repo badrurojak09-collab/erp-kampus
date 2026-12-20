@@ -10,6 +10,15 @@
         </div>
     @endif
 
+    @if (($jumlahTemuan ?? 0) > 0)
+        <div role="alert" class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            <span>
+                Pemeriksaan data menemukan <strong>{{ $jumlahTemuan }}</strong> temuan. Sinkron tetap dapat dijalankan, tetapi data yang belum lengkap bisa ditolak Feeder.
+            </span>
+            <a href="{{ route('feeder.preflight') }}" class="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700">Lihat Pemeriksaan Data</a>
+        </div>
+    @endif
+
     <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
@@ -51,6 +60,9 @@
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
                     Sinkron Sekarang
                 </button>
+                <a href="{{ route('feeder.preflight') }}" class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-800 hover:bg-amber-100">
+                    Pemeriksaan Data
+                </a>
                 <a href="{{ route('pmb.laporan.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
                     Laporan CSV PDDikti (fallback)
                 </a>
