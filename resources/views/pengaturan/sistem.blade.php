@@ -139,6 +139,11 @@
                         <input id="cuti_melahirkan_maks_hari" name="cuti_melahirkan_maks_hari" type="number" min="30" max="365" value="{{ old('cuti_melahirkan_maks_hari', $pengaturan->cuti_melahirkan_maks_hari ?? 180) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <p class="mt-1 text-xs text-slate-500">Default 180 hari (6 bulan) mengikuti ketentuan cuti melahirkan dan dapat disesuaikan kebijakan kampus.</p>
                     </div>
+                    <div>
+                        <label for="kehadiran_minimal" class="mb-1 block text-sm font-medium text-slate-700">Kehadiran Minimal (%)</label>
+                        <input id="kehadiran_minimal" name="kehadiran_minimal" type="number" step="0.01" min="0" max="100" value="{{ old('kehadiran_minimal', $pengaturan->kehadiran_minimal ?? 75) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 75%. Dipakai untuk menandai syarat ujian; dapat juga diubah admin akademik di menu Pengaturan Nilai.</p>
+                    </div>
                 </div>
             </div>
 

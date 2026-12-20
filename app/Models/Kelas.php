@@ -26,6 +26,12 @@ class Kelas extends Model
         'minggu' => 'Minggu',
     ];
 
+    public const STATUS_NILAI = [
+        'draft' => 'Draft',
+        'diajukan' => 'Menunggu pengesahan',
+        'disahkan' => 'Terkunci',
+    ];
+
     public const KOMPONEN_NILAI_BAKU = [
         ['nama' => 'Tugas', 'bobot' => 30],
         ['nama' => 'UTS', 'bobot' => 30],
@@ -46,13 +52,29 @@ class Kelas extends Model
         'jam_mulai',
         'jam_selesai',
         'kapasitas',
+        'status_nilai',
+        'nilai_diajukan_at',
+        'nilai_disahkan_at',
+        'nilai_disahkan_oleh_id',
     ];
 
     protected function casts(): array
     {
         return [
             'kapasitas' => 'integer',
+            'nilai_diajukan_at' => 'datetime',
+            'nilai_disahkan_at' => 'datetime',
         ];
+    }
+
+    public function disahkanOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'nilai_disahkan_oleh_id');
+    }
+
+    public function getLabelStatusNilaiAttribute(): string
+    {
+        return self::STATUS_NILAI[$this->status_nilai] ?? ($this->status_nilai ?? 'Draft');
     }
 
     protected static function booted(): void

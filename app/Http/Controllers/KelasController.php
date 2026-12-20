@@ -9,6 +9,7 @@ use App\Models\MataKuliah;
 use App\Models\TahunAkademik;
 use App\Services\KalenderAkademikService;
 use App\Services\PenilaianService;
+use App\Services\RekapPresensiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -59,7 +60,7 @@ class KelasController extends Controller
             ->with('sukses', 'Kelas kuliah berhasil ditambahkan.');
     }
 
-    public function show(Kelas $kelas, PenilaianService $penilaian, KalenderAkademikService $kalender): View
+    public function show(Kelas $kelas, PenilaianService $penilaian, KalenderAkademikService $kalender, RekapPresensiService $rekapPresensi): View
     {
         $this->authorize('view', $kelas);
 
@@ -83,6 +84,9 @@ class KelasController extends Controller
             'hasilNilai' => $penilaian->hasilKelas($kelas),
             'jumlahPertemuan' => (int) $kelas->absensi()->max('pertemuan'),
             'jadwalPertemuan' => $jadwalPertemuan,
+            'prosesAkademik' => $kelas->tahunAkademik !== null ? $kalender->prosesAkademik($kelas->tahunAkademik) : [],
+            'rekapPresensi' => $rekapPresensi->rekapKelas($kelas),
+            'labelStatusKehadiran' => fn (string $status) => $rekapPresensi->labelStatus($status),
         ]);
     }
 

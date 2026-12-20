@@ -133,6 +133,45 @@ class KalenderAkademikService
     }
 
     /**
+     * Tanggal-tanggal proses akademik (masa KRS, input nilai, pengesahan nilai).
+     *
+     * @return array<int, array{nama:string, mulai:Carbon|null, selesai:Carbon|null, keterangan:string}>
+     */
+    public function prosesAkademik(TahunAkademik $tahunAkademik): array
+    {
+        $daftar = [];
+
+        if ($tahunAkademik->krs_mulai_at !== null || $tahunAkademik->krs_selesai_at !== null) {
+            $daftar[] = [
+                'nama' => 'Masa KRS',
+                'mulai' => $tahunAkademik->krs_mulai_at,
+                'selesai' => $tahunAkademik->krs_selesai_at,
+                'keterangan' => 'Mahasiswa dapat menambah kelas dan mengajukan KRS.',
+            ];
+        }
+
+        if ($tahunAkademik->nilai_mulai_at !== null || $tahunAkademik->nilai_selesai_at !== null) {
+            $daftar[] = [
+                'nama' => 'Masa Input Nilai',
+                'mulai' => $tahunAkademik->nilai_mulai_at,
+                'selesai' => $tahunAkademik->nilai_selesai_at,
+                'keterangan' => 'Dosen dapat mengisi dan mengubah nilai kelas.',
+            ];
+        }
+
+        if ($tahunAkademik->nilai_sah_at !== null) {
+            $daftar[] = [
+                'nama' => 'Pengesahan Nilai (Kunci Otomatis)',
+                'mulai' => $tahunAkademik->nilai_sah_at->copy()->startOfDay(),
+                'selesai' => null,
+                'keterangan' => 'Nilai terkunci otomatis dan dianggap final untuk KHS.',
+            ];
+        }
+
+        return $daftar;
+    }
+
+    /**
      * @return array{0:int, 1:int}
      */
     private function tahunPecah(TahunAkademik $tahunAkademik): array

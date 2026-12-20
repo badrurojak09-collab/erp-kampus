@@ -51,6 +51,21 @@
                 </div>
             </div>
 
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h3 class="text-sm font-semibold text-slate-900">Syarat Kehadiran</h3>
+                <p class="mt-1 text-xs text-slate-500">
+                    Persentase kehadiran minimal untuk menandai syarat ujian. Dipakai di rekap presensi dan halaman KRS.
+                    Ujian tidak diblokir otomatis; hanya ditandai.
+                </p>
+                <div class="mt-3 max-w-xs">
+                    <label for="kehadiran_minimal" class="mb-1 block text-xs font-medium text-slate-600">Kehadiran Minimal (%)</label>
+                    <input id="kehadiran_minimal" name="kehadiran_minimal" type="number" step="0.01" min="0" max="100"
+                           value="{{ old('kehadiran_minimal', $kehadiranMinimal) }}"
+                           class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    @error('kehadiran_minimal') <p class="mt-1 text-xs text-rose-600">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
             <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">
                 Simpan Pengaturan
             </button>

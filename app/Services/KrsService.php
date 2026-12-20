@@ -15,6 +15,7 @@ class KrsService
     public function __construct(
         private readonly PenilaianService $penilaian,
         private readonly KeuanganService $keuangan,
+        private readonly KalenderProsesService $kalender,
     ) {}
 
     public function tahunAkademikAktif(): TahunAkademik
@@ -92,6 +93,9 @@ class KrsService
             throw ValidationException::withMessages(['krs' => 'KRS yang sudah diajukan tidak dapat diubah.']);
         }
 
+        $this->pastikanStatusMahasiswa($krs->mahasiswa);
+        $this->pastikanMasaKrs($krs);
+
         $item->delete();
     }
 
@@ -100,6 +104,9 @@ class KrsService
         if (! $krs->bisaDiubah()) {
             throw ValidationException::withMessages(['krs' => 'KRS ini sudah diajukan sebelumnya.']);
         }
+
+        $this->pastikanStatusMahasiswa($krs->mahasiswa);
+        $this->pastikanMasaKrs($krs);
 
         $items = $krs->items()->with(['kelas.mataKuliah', 'kelas.komponenNilai'])->get();
 
@@ -172,6 +179,9 @@ class KrsService
 
         $mahasiswa = $krs->mahasiswa;
 
+        $this->pastikanStatusMahasiswa($mahasiswa);
+        $this->pastikanMasaKrs($krs);
+
         if ($kelas->tahun_akademik_id !== $krs->tahun_akademik_id) {
             throw ValidationException::withMessages(['kelas' => 'Kelas bukan bagian dari tahun akademik KRS ini.']);
         }
@@ -234,6 +244,40 @@ class KrsService
         return $a->hari === $b->hari
             && $a->jam_mulai < $b->jam_selesai
             && $a->jam_selesai > $b->jam_mulai;
+    }
+
+    /**
+     * Mahasiswa cuti, lulus, atau DO tidak boleh mengisi KRS.
+     */
+    public function pastikanStatusMahasiswa(Mahasiswa $mahasiswa): void
+    {
+        if ($mahasiswa->status === 'aktif') {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'krs' => 'Mahasiswa berstatus '.$mahasiswa->label_status.' tidak dapat mengisi KRS. Hanya mahasiswa aktif yang dapat mengambil KRS.',
+        ]);
+    }
+
+    /**
+     * Tolak perubahan KRS di luar masa KRS kecuali ada override admin akademik.
+     */
+    public function pastikanMasaKrs(Krs $krs): void
+    {
+        $tahunAkademik = $krs->tahunAkademik;
+
+        if ($tahunAkademik === null || $this->kalender->dalamMasaKrs($tahunAkademik)) {
+            return;
+        }
+
+        if ($this->kalender->adaOverrideKrs($krs->mahasiswa, $tahunAkademik)) {
+            return;
+        }
+
+        throw ValidationException::withMessages([
+            'krs' => 'Di luar masa KRS ('.$this->kalender->teksMasaKrs($tahunAkademik).'). KRS tidak dapat diubah atau diajukan. Hubungi admin akademik untuk override.',
+        ]);
     }
 
     private function pastikanStatusDiajukan(Krs $krs): void

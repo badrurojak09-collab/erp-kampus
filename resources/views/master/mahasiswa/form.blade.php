@@ -112,4 +112,127 @@
             </div>
         </form>
     </div>
+
+    @if ($mahasiswa->exists)
+        <div class="mt-5 max-w-3xl space-y-5">
+            @can('viewAkademik', $mahasiswa)
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('khs.mahasiswa', $mahasiswa) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Lihat KHS</a>
+                    <a href="{{ route('transkrip.mahasiswa', $mahasiswa) }}" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Lihat Transkrip</a>
+                </div>
+            @endcan
+
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4">
+                    <h3 class="text-sm font-semibold text-slate-900">Riwayat Status</h3>
+                    <p class="text-xs text-slate-500">Tercatat otomatis setiap status mahasiswa berubah.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th class="px-4 py-2">Mulai</th>
+                                <th class="px-4 py-2">Selesai</th>
+                                <th class="px-4 py-2">Status</th>
+                                <th class="px-4 py-2">Alasan</th>
+                                <th class="px-4 py-2">Nomor SK</th>
+                                <th class="px-4 py-2">Dicatat Oleh</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($riwayatStatus as $riwayat)
+                                <tr>
+                                    <td class="px-4 py-2 text-slate-600">{{ $riwayat->tanggal_mulai?->format('d/m/Y') ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $riwayat->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
+                                    <td class="px-4 py-2 font-medium text-slate-800">{{ $riwayat->label_status }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $riwayat->alasan ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $riwayat->nomor_sk ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $riwayat->pengguna?->name ?? 'Sistem' }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Belum ada riwayat status.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4">
+                    <h3 class="text-sm font-semibold text-slate-900">Cuti Akademik</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th class="px-4 py-2">Tahun Akademik</th>
+                                <th class="px-4 py-2">Periode</th>
+                                <th class="px-4 py-2">Status</th>
+                                <th class="px-4 py-2">Alasan</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($cutiAkademik as $cuti)
+                                <tr>
+                                    <td class="px-4 py-2 text-slate-600">{{ $cuti->tahunAkademik?->label ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $cuti->tanggal_mulai?->format('d/m/Y') }} s.d. {{ $cuti->tanggal_selesai?->format('d/m/Y') }}</td>
+                                    <td class="px-4 py-2 font-medium text-slate-800">{{ $cuti->label_status }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $cuti->alasan }}</td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="4" class="px-4 py-6 text-center text-slate-500">Belum ada pengajuan cuti akademik.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div class="border-b border-slate-200 px-5 py-4">
+                    <h3 class="text-sm font-semibold text-slate-900">Rekap Presensi Semester Berjalan</h3>
+                    <p class="text-xs text-slate-500">Ambang kehadiran minimal {{ rtrim(rtrim(number_format($rekapPresensi['ambang'], 2, ',', '.'), '0'), ',') }}%.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                            <tr>
+                                <th class="px-4 py-2">Mata Kuliah</th>
+                                <th class="px-4 py-2">Kelas</th>
+                                <th class="px-2 py-2">H</th>
+                                <th class="px-2 py-2">I</th>
+                                <th class="px-2 py-2">S</th>
+                                <th class="px-2 py-2">A</th>
+                                <th class="px-3 py-2">Persentase</th>
+                                <th class="px-4 py-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse ($rekapPresensi['baris'] as $baris)
+                                @php $r = $baris['ringkasan']; @endphp
+                                <tr>
+                                    <td class="px-4 py-2">{{ $baris['kelas']->mataKuliah?->nama ?? '-' }}</td>
+                                    <td class="px-4 py-2 text-slate-600">{{ $baris['kelas']->kode_kelas }}</td>
+                                    <td class="px-2 py-2 text-slate-600">{{ $r['hadir'] }}</td>
+                                    <td class="px-2 py-2 text-slate-600">{{ $r['izin'] }}</td>
+                                    <td class="px-2 py-2 text-slate-600">{{ $r['sakit'] }}</td>
+                                    <td class="px-2 py-2 text-slate-600">{{ $r['alfa'] }}</td>
+                                    <td class="px-3 py-2 font-semibold text-slate-800">{{ $r['persentase'] === null ? '-' : rtrim(rtrim(number_format($r['persentase'], 2, ',', '.'), '0'), ',').'%' }}</td>
+                                    <td class="px-4 py-2">
+                                        <span @class([
+                                            'rounded-full px-2.5 py-1 text-xs font-semibold',
+                                            'bg-emerald-100 text-emerald-800' => $r['status'] === 'aman',
+                                            'bg-amber-100 text-amber-800' => $r['status'] === 'peringatan',
+                                            'bg-rose-100 text-rose-800' => $r['status'] === 'tidak_memenuhi',
+                                        ])>{{ $labelStatusKehadiran($r['status']) }}</span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr><td colspan="8" class="px-4 py-6 text-center text-slate-500">Belum ada kelas semester berjalan dengan KRS disetujui.</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    @endif
 @endsection

@@ -57,6 +57,7 @@ class DatabaseSeeder extends Seeder
             PendaftaranPmbSeeder::class,
             SpmiSeeder::class,
             SpmiFleksibelSeeder::class,
+            SiakadTahap1Seeder::class,
         ]);
     }
 }

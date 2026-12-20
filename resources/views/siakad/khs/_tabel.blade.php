@@ -27,7 +27,12 @@
                             <td class="px-5 py-2">{{ $item['mata_kuliah']->nama }}</td>
                             <td class="px-5 py-2 text-slate-600">{{ $item['sks'] }}</td>
                             <td class="px-5 py-2 text-slate-600">{{ $item['nilai_akhir'] === null ? '-' : number_format($item['nilai_akhir'], 2, ',', '.') }}</td>
-                            <td class="px-5 py-2 font-semibold text-slate-800">{{ $item['huruf'] ?? '-' }}</td>
+                            <td class="px-5 py-2 font-semibold text-slate-800">
+                                {{ $item['huruf'] ?? '-' }}
+                                @if (! ($item['disahkan'] ?? true))
+                                    <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Belum disahkan</span>
+                                @endif
+                            </td>
                             <td class="px-5 py-2 text-slate-600">{{ $item['bobot_ipk'] === null ? '-' : number_format($item['bobot_ipk'], 2, ',', '.') }}</td>
                         </tr>
                     @endforeach

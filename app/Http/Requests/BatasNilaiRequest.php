@@ -20,6 +20,7 @@ class BatasNilaiRequest extends FormRequest
             'batas.*' => ['required', 'numeric', 'min:0', 'max:100'],
             'bobot' => ['required', 'array'],
             'bobot.*' => ['required', 'numeric', 'min:0', 'max:4'],
+            'kehadiran_minimal' => ['nullable', 'numeric', 'min:0', 'max:100'],
         ];
     }
 
@@ -57,6 +58,7 @@ class BatasNilaiRequest extends FormRequest
         return [
             'batas' => 'batas nilai',
             'bobot' => 'bobot IP',
+            'kehadiran_minimal' => 'persentase kehadiran minimal',
         ];
     }
 }

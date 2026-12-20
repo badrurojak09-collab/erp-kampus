@@ -6,10 +6,13 @@ hak akses. Kata sandi demo: `Kampus123!` (ganti setelah instalasi).
 ## Super Admin
 
 - **Pengaturan Sistem**: isi nama institusi, jenis perguruan tinggi, alamat,
-  telepon, email, logo, format NIM, tahun akademik aktif, dan default denda
-  perpustakaan. Identitas ini dipakai di judul halaman, kop cetak, dan halaman login.
+  telepon, email, logo, format NIM, tahun akademik aktif, default denda
+  perpustakaan, dan kehadiran minimal (%). Identitas ini dipakai di judul halaman, kop cetak, dan halaman login.
 - **Master Data**: kelola fakultas (opsional), program studi, tahun akademik,
-  mahasiswa, dosen, dan mata kuliah.
+  mahasiswa, dosen, dan mata kuliah. Di form **Tahun Akademik** isi juga
+  **Kalender Proses Akademik**: masa buka/tutup KRS, masa input nilai, dan
+  tanggal pengesahan nilai (kunci otomatis). Tanggal proses tampil di kalender
+  akademik. Kosongkan bila proses belum diatur (dianggap terbuka).
 - **Impor Data**: unduh templat CSV, isi, lalu unggah untuk mahasiswa, dosen, atau
   mata kuliah. Baris yang salah dilaporkan per baris tanpa membatalkan baris lain.
 - **Backup Database**: klik **Buat Backup Sekarang** untuk arsip `.sql.gz`, lalu
@@ -19,8 +22,29 @@ hak akses. Kata sandi demo: `Kampus123!` (ganti setelah instalasi).
 
 ## Admin Akademik
 
-- Kelola master data akademik dan **Impor Data** CSV.
-- Kurikulum, kelas kuliah, persetujuan/pemantauan KRS, pengaturan bobot nilai.
+- Kelola master data akademik dan **Impor Data** CSV, termasuk **Kalender
+  Proses Akademik** di form **Tahun Akademik** (masa KRS, masa input nilai,
+  tanggal pengesahan nilai/kunci otomatis).
+- Kurikulum, kelas kuliah, persetujuan/pemantauan KRS, dan pengaturan bobot
+  nilai. Di **Pemantauan KRS** detail mahasiswa, admin akademik dapat **Buka
+  Paksa Masa KRS** dengan alasan; override tercatat di log.
+- **Pengaturan Nilai**: atur batas nilai, bobot IP, dan syarat kehadiran
+  minimal (default 75%).
+- **Cuti Akademik**: masukkan pengajuan atas nama mahasiswa, setujui/tolak,
+  batalkan, atau proses **Aktif Kembali**. Persetujuan mengubah status mahasiswa
+  menjadi cuti; cuti ganda pada periode/semester yang sama ditolak. Mahasiswa
+  berstatus cuti/lulus/DO tidak dapat mengisi KRS.
+- **Riwayat Status**: lihat semua perubahan status mahasiswa yang tercatat
+  otomatis (tanggal mulai/selesai, alasan, nomor SK, pencatat).
+- **Kelas Kuliah**: pantau status nilai (Draft, Menunggu pengesahan, Terkunci).
+  Nilai yang diajukan dosen dapat disahkan dan dikunci dari halaman Nilai Kelas;
+  setelah terkunci, perubahan hanya lewat **Revisi Nilai**.
+- **Revisi Nilai**: setujui atau tolak permintaan revisi nilai. Nilai lama dan
+  nilai baru, alasan, peminta, penyetuju, dan waktu tercatat di log audit.
+- **Rekap Presensi** per kelas tersedia dari detail kelas/nilai: hadir, izin,
+  sakit, alfa, total pertemuan, persentase, status aman/peringatan/tidak
+  memenuhi, serta ekspor CSV/XLSX. Ambang kehadiran hanya menandai syarat ujian,
+  tidak memblokir ujian.
 - Akreditasi prodi dan institusi hanya bisa dilihat (read-only). Perubahan
   dilakukan oleh super admin, admin PMB, atau admin SPMI.
 - Seluruh halaman SPMI & AMI (standar, dokumen, PPEPP, AMI, RTM, akreditasi,
@@ -105,6 +129,10 @@ Templat Mutu, Checklist AMI, dan Impor & Ekspor Mutu dalam mode baca saja.
 - Melihat master data dan mengelola data prodinya sendiri.
 - Melihat dan mengekspor daftar mahasiswa/pegawai, laporan keuangan, honor, dan
   presensi yang dibatasi ke prodinya.
+- **Cuti Akademik**, **Riwayat Status**, **Revisi Nilai**, dan **Rekap
+  Presensi** kelas prodi: dapat melihat dan (untuk revisi nilai) memberi
+  persetujuan/penolakan sebatas prodinya; persetujuan cuti tetap oleh admin
+  akademik.
 
 ## Pustakawan
 
@@ -121,6 +149,13 @@ Templat Mutu, Checklist AMI, dan Impor & Ekspor Mutu dalam mode baca saja.
 - Dasbor menampilkan kelas diampu, jadwal hari ini, dan honor mengajar.
 - Kelas kuliah, absensi, nilai, persetujuan KRS bimbingan, presensi/cuti/honor
   milik sendiri.
+- **Nilai Kelas**: isi nilai di dalam masa input nilai, lalu **Ajukan Nilai**
+  setelah semua nilai terisi. Setelah disahkan admin/operator prodi, nilai
+  terkunci dan tidak dapat diubah langsung; ajukan perubahan lewat formulir
+  **Ajukan Revisi Nilai** (nilai baru dan alasan).
+- **Rekap Presensi** kelas yang diampu: lihat status aman/peringatan/tidak
+  memenuhi terhadap ambang kehadiran, ekspor CSV/XLSX, dan peringatan di detail
+  kelas.
 - **Informasi Mutu**: melihat ringkasan standar, dokumen, dan akreditasi
   (halaman admin SPMI tidak dapat diakses).
 
@@ -128,6 +163,13 @@ Templat Mutu, Checklist AMI, dan Impor & Ekspor Mutu dalam mode baca saja.
 
 - Dasbor menampilkan jadwal hari ini, status KRS, tagihan belum lunas, dan pengumuman.
 - KRS, KHS (cetak), transkrip (cetak), tagihan, dan kuitansi milik sendiri.
+- KRS hanya dapat diisi/diajukan di dalam masa KRS dan saat berstatus aktif;
+  di luar masa KRS atau saat cuti akan muncul pesan penolakan. Nilai kehadiran
+  per kelas tampil sebagai penanda syarat ujian.
+- **Cuti Akademik**: ajukan cuti, lihat status pengajuan milik sendiri, dan
+  batalkan pengajuan yang masih berstatus diajukan.
+- KHS dan transkrip hanya menghitung nilai yang sudah disahkan; nilai yang
+  belum disahkan ditandai **Belum disahkan** dan tidak masuk IPS/IPK.
 - **Informasi Mutu**: melihat informasi standar, dokumen, dan akreditasi
   (halaman admin SPMI tidak dapat diakses).
 

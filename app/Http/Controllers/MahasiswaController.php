@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MahasiswaRequest;
 use App\Models\Mahasiswa;
+use App\Models\PengaturanSistem;
 use App\Models\Prodi;
 use App\Services\AnggotaPerpustakaanService;
 use App\Services\ExcelService;
+use App\Services\RekapPresensiService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -116,6 +118,10 @@ class MahasiswaController extends Controller
         return view('master.mahasiswa.form', [
             'mahasiswa' => new Mahasiswa,
             'daftarProdi' => $this->daftarProdi(),
+            'riwayatStatus' => collect(),
+            'cutiAkademik' => collect(),
+            'rekapPresensi' => ['ambang' => PengaturanSistem::kehadiranMinimal(), 'baris' => []],
+            'labelStatusKehadiran' => fn (string $status) => RekapPresensiService::LABEL_STATUS[$status] ?? $status,
         ]);
     }
 
@@ -134,11 +140,15 @@ class MahasiswaController extends Controller
         return redirect()->route('mahasiswa.edit', $mahasiswa);
     }
 
-    public function edit(Mahasiswa $mahasiswa): View
+    public function edit(Mahasiswa $mahasiswa, RekapPresensiService $rekapPresensi): View
     {
         return view('master.mahasiswa.form', [
             'mahasiswa' => $mahasiswa,
             'daftarProdi' => $this->daftarProdi(),
+            'riwayatStatus' => $mahasiswa->exists ? $mahasiswa->riwayatStatus()->with('pengguna')->get() : collect(),
+            'cutiAkademik' => $mahasiswa->exists ? $mahasiswa->cutiAkademik()->with('tahunAkademik')->get() : collect(),
+            'rekapPresensi' => $mahasiswa->exists ? $rekapPresensi->rekapMahasiswa($mahasiswa) : ['ambang' => $rekapPresensi->ambang(), 'baris' => []],
+            'labelStatusKehadiran' => fn (string $status) => $rekapPresensi->labelStatus($status),
         ]);
     }
 

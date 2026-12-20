@@ -144,5 +144,8 @@ trait MembuatDataSiakad
                 ['nilai' => $nilai],
             );
         }
+
+        // Nilai dianggap sah setelah kelas disahkan, seperti data lama setelah migrasi.
+        $kelas->update(['status_nilai' => 'disahkan', 'nilai_disahkan_at' => now()]);
     }
 }

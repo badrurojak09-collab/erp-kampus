@@ -18,7 +18,20 @@ class TahunAkademik extends Model
 
     protected $table = 'tahun_akademik';
 
-    protected $fillable = ['feeder_id', 'tahun', 'semester', 'is_aktif', 'tanggal_mulai', 'tanggal_selesai', 'jumlah_pertemuan'];
+    protected $fillable = [
+        'feeder_id',
+        'tahun',
+        'semester',
+        'is_aktif',
+        'tanggal_mulai',
+        'tanggal_selesai',
+        'jumlah_pertemuan',
+        'krs_mulai_at',
+        'krs_selesai_at',
+        'nilai_mulai_at',
+        'nilai_selesai_at',
+        'nilai_sah_at',
+    ];
 
     protected function casts(): array
     {
@@ -27,6 +40,11 @@ class TahunAkademik extends Model
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',
             'jumlah_pertemuan' => 'integer',
+            'krs_mulai_at' => 'datetime',
+            'krs_selesai_at' => 'datetime',
+            'nilai_mulai_at' => 'datetime',
+            'nilai_selesai_at' => 'datetime',
+            'nilai_sah_at' => 'date',
         ];
     }
 

@@ -50,6 +50,23 @@
                     untuk override blokir.
                 </div>
             @endif
+
+            @if ($mahasiswa->status !== 'aktif')
+                <div class="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <strong>Mahasiswa berstatus {{ $mahasiswa->label_status }}.</strong> Hanya mahasiswa aktif yang dapat mengisi KRS.
+                </div>
+            @endif
+
+            @if (! $dalamMasaKrs && ! $adaOverride)
+                <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                    <strong>Di luar masa KRS.</strong> {{ $masaKrsTeks }}. KRS tidak dapat diubah atau diajukan.
+                    Hubungi admin akademik bila perlu override.
+                </div>
+            @elseif (! $dalamMasaKrs && $adaOverride)
+                <div class="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                    <strong>Override masa KRS aktif.</strong> Admin akademik membuka paksa masa KRS untuk Anda pada tahun akademik ini.
+                </div>
+            @endif
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -67,7 +84,8 @@
                             <th class="px-5 py-3">SKS</th>
                             <th class="px-5 py-3">Jadwal</th>
                             <th class="px-5 py-3">Dosen</th>
-                            @if ($krs->bisaDiubah())
+                            <th class="px-5 py-3">Kehadiran</th>
+                            @if ($bolehUbahKrs)
                                 <th class="px-5 py-3 text-right">Aksi</th>
                             @endif
                         </tr>
@@ -81,7 +99,20 @@
                                 <td class="px-5 py-3 text-slate-600">{{ $item->sks }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->kelas?->jadwal }} &middot; {{ $item->kelas?->ruang }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $item->kelas?->dosen?->nama }}</td>
-                                @if ($krs->bisaDiubah())
+                                @php $hadirItem = $kehadiran[$item->kelas_id] ?? null; @endphp
+                                <td class="px-5 py-3 text-slate-600">
+                                    @if ($hadirItem === null || $hadirItem['persentase'] === null)
+                                        -
+                                    @else
+                                        {{ rtrim(rtrim(number_format($hadirItem['persentase'], 2, ',', '.'), '0'), ',').'%' }}
+                                        @if ($hadirItem['memenuhi'] === false)
+                                            <span class="mt-1 block w-fit rounded-full bg-rose-100 px-2 py-0.5 text-[11px] font-semibold text-rose-700">Belum memenuhi {{ rtrim(rtrim(number_format($ambangKehadiran, 2, ',', '.'), '0'), ',') }}%</span>
+                                        @elseif ($hadirItem['memenuhi'] === true)
+                                            <span class="mt-1 block w-fit rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">Memenuhi syarat</span>
+                                        @endif
+                                    @endif
+                                </td>
+                                @if ($bolehUbahKrs)
                                     <td class="px-5 py-3 text-right">
                                         <form method="POST" action="{{ route('krs.hapus', $item) }}"
                                               onsubmit="return confirm('Hapus {{ $item->kelas?->mataKuliah?->nama }} dari KRS?');">
@@ -96,21 +127,21 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-8 text-center text-slate-500">Belum ada kelas yang dipilih.</td>
+                                <td colspan="8" class="px-5 py-8 text-center text-slate-500">Belum ada kelas yang dipilih.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
-            @if ($krs->bisaDiubah())
+            @if ($bolehUbahKrs)
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-5 py-4">
                     <p class="text-xs text-slate-500">Total {{ $krs->total_sks }} SKS. Batas maksimal {{ $batasSks }} SKS.</p>
                     <form method="POST" action="{{ route('krs.ajukan') }}"
                           onsubmit="return confirm('Ajukan KRS ini ke dosen wali? Setelah diajukan, KRS tidak dapat diubah.');">
                         @csrf
                         <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-                                @disabled($krs->items->isEmpty() || $diblokir)>
+                                @disabled($krs->items->isEmpty() || $diblokir || ! $bolehUbahKrs)>
                             Ajukan KRS
                         </button>
                     </form>
@@ -118,7 +149,7 @@
             @endif
         </div>
 
-        @if ($krs->bisaDiubah())
+        @if ($bolehUbahKrs)
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h3 class="text-sm font-semibold text-slate-900">Kelas Tersedia</h3>

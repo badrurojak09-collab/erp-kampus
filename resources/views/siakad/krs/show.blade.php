@@ -40,6 +40,49 @@
             @endif
         </div>
 
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-sm font-semibold text-slate-900">Masa KRS</h3>
+                    <p class="text-xs text-slate-500">{{ $masaKrsTeks }}</p>
+                </div>
+                <span @class([
+                    'rounded-full px-2.5 py-1 text-xs font-semibold',
+                    'bg-emerald-100 text-emerald-800' => $dalamMasaKrs,
+                    'bg-amber-100 text-amber-800' => ! $dalamMasaKrs,
+                ])>{{ $dalamMasaKrs ? 'Dalam masa KRS' : 'Di luar masa KRS' }}</span>
+            </div>
+
+            @if ($adaOverride)
+                <p class="mt-2 text-xs font-medium text-sky-700">Override masa KRS aktif untuk mahasiswa ini.</p>
+            @endif
+
+            @if ($daftarOverride->isNotEmpty())
+                <ul class="mt-2 space-y-1 text-xs text-slate-600">
+                    @foreach ($daftarOverride as $override)
+                        <li>
+                            {{ $override->created_at?->format('d/m/Y H:i') }} &middot; {{ $override->pengguna?->name ?? '-' }}:
+                            {{ $override->alasan }}
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
+            @if (auth()->user()->isAdminAkademik() && ! $dalamMasaKrs && ! $adaOverride)
+                <form method="POST" action="{{ route('pemantauan-krs.override-krs', $krs) }}" class="mt-3 flex flex-wrap items-end gap-2">
+                    @csrf
+                    <div class="min-w-60 flex-1">
+                        <label for="alasan" class="mb-1 block text-xs font-medium text-slate-500">Alasan override (wajib, tercatat di log)</label>
+                        <input id="alasan" name="alasan" type="text" required minlength="5" maxlength="1000"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <button type="submit" class="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700">
+                        Buka Paksa Masa KRS
+                    </button>
+                </form>
+            @endif
+        </div>
+
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm">

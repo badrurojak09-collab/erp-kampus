@@ -26,6 +26,7 @@ class PengaturanSistem extends Model
         'format_nim',
         'pertemuan_per_semester',
         'cuti_melahirkan_maks_hari',
+        'kehadiran_minimal',
         'tahun_akademik_id',
         'denda_perpustakaan',
         'tagline',
@@ -52,6 +53,7 @@ class PengaturanSistem extends Model
             'denda_perpustakaan' => 'decimal:2',
             'pertemuan_per_semester' => 'integer',
             'cuti_melahirkan_maks_hari' => 'integer',
+            'kehadiran_minimal' => 'float',
             'sosial_media' => 'array',
             'keunggulan' => 'array',
             'google_drive_kredensial' => 'encrypted',
@@ -77,6 +79,16 @@ class PengaturanSistem extends Model
                 'tema_aksen' => config('tema.default', 'hijau_hutan'),
             ],
         );
+    }
+
+    /**
+     * Persentase kehadiran minimal untuk syarat ujian. Default 75%.
+     */
+    public static function kehadiranMinimal(): float
+    {
+        $nilai = static::aktif()->kehadiran_minimal;
+
+        return $nilai !== null && $nilai !== '' ? (float) $nilai : 75.0;
     }
 
     /**

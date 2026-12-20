@@ -58,6 +58,15 @@ class KelasPolicy
         return $user->isDosen() && $user->dosen_id === $kelas->dosen_id;
     }
 
+    public function sahkanNilai(User $user, Kelas $kelas): bool
+    {
+        if ($user->isAdminAkademik()) {
+            return true;
+        }
+
+        return $user->isOperatorProdi() && $user->prodi_id === $kelas->mataKuliah?->prodi_id;
+    }
+
     private function kelolaKelas(User $user, Kelas $kelas): bool
     {
         if ($user->isAdminAkademik()) {

@@ -7,6 +7,7 @@ use App\Models\Absensi;
 use App\Models\Kelas;
 use App\Models\TahunAkademik;
 use App\Services\KalenderAkademikService;
+use App\Services\RekapPresensiService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -38,7 +39,7 @@ class AbsensiController extends Controller
         ]);
     }
 
-    public function update(AbsensiRequest $request, Kelas $kelas, int $pertemuan, KalenderAkademikService $kalender): RedirectResponse
+    public function update(AbsensiRequest $request, Kelas $kelas, int $pertemuan, KalenderAkademikService $kalender, RekapPresensiService $rekapPresensi): RedirectResponse
     {
         $this->authorize('kelolaAbsensi', $kelas);
 
@@ -59,6 +60,8 @@ class AbsensiController extends Controller
                 ['status' => $nilai, 'dicatat_oleh_id' => $request->user()->id],
             );
         }
+
+        $rekapPresensi->perbaruiFlagKelas($kelas);
 
         return redirect()
             ->route('absensi.edit', ['kelas' => $kelas, 'pertemuan' => $pertemuan])

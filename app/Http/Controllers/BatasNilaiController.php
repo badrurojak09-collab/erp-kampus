@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\BatasNilaiRequest;
 use App\Models\BatasNilai;
+use App\Models\PengaturanSistem;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,6 +17,7 @@ class BatasNilaiController extends Controller
 
         return view('siakad.pengaturan-nilai.index', [
             'daftarBatas' => BatasNilai::orderByDesc('batas_bawah')->get(),
+            'kehadiranMinimal' => PengaturanSistem::kehadiranMinimal(),
         ]);
     }
 
@@ -29,8 +31,14 @@ class BatasNilaiController extends Controller
             BatasNilai::where('huruf', $huruf)->update(['bobot_ipk' => $bobot]);
         }
 
+        if ($request->filled('kehadiran_minimal')) {
+            PengaturanSistem::aktif()->update([
+                'kehadiran_minimal' => (float) $request->validated('kehadiran_minimal'),
+            ]);
+        }
+
         return redirect()
             ->route('pengaturan-nilai.index')
-            ->with('sukses', 'Batas nilai dan bobot IP berhasil diperbarui.');
+            ->with('sukses', 'Batas nilai, bobot IP, dan syarat kehadiran berhasil diperbarui.');
     }
 }

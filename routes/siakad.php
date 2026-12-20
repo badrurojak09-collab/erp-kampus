@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\BatasNilaiController;
+use App\Http\Controllers\CutiAkademikController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KhsController;
 use App\Http\Controllers\KrsController;
@@ -9,6 +10,9 @@ use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\NilaiKelasController;
 use App\Http\Controllers\PemantauanKrsController;
 use App\Http\Controllers\PersetujuanKrsController;
+use App\Http\Controllers\RekapPresensiController;
+use App\Http\Controllers\RevisiNilaiController;
+use App\Http\Controllers\RiwayatStatusController;
 use App\Http\Controllers\TranskripController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +50,29 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
         Route::put('kelas/{kelas}/nilai', [NilaiKelasController::class, 'update'])->name('nilai.update');
         Route::put('kelas/{kelas}/komponen-nilai', [NilaiKelasController::class, 'updateKomponen'])
             ->name('nilai.komponen');
+        Route::post('kelas/{kelas}/nilai/ajukan', [NilaiKelasController::class, 'ajukan'])
+            ->name('nilai.ajukan');
+        Route::post('kelas/{kelas}/nilai/revisi', [NilaiKelasController::class, 'ajukanRevisi'])
+            ->name('nilai.revisi');
+        Route::get('kelas/{kelas}/rekap-presensi', [RekapPresensiController::class, 'kelas'])
+            ->name('rekap-presensi.kelas');
+        Route::get('kelas/{kelas}/rekap-presensi/csv', [RekapPresensiController::class, 'eksporCsv'])
+            ->name('rekap-presensi.csv');
+        Route::get('kelas/{kelas}/rekap-presensi/xlsx', [RekapPresensiController::class, 'eksporXlsx'])
+            ->name('rekap-presensi.xlsx');
+    });
+
+    Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {
+        Route::post('kelas/{kelas}/nilai/sahkan', [NilaiKelasController::class, 'sahkan'])
+            ->name('nilai.sahkan');
+
+        Route::get('revisi-nilai', [RevisiNilaiController::class, 'index'])->name('revisi-nilai.index');
+        Route::post('revisi-nilai/{revisiNilai}/setujui', [RevisiNilaiController::class, 'setujui'])
+            ->name('revisi-nilai.setujui');
+        Route::post('revisi-nilai/{revisiNilai}/tolak', [RevisiNilaiController::class, 'tolak'])
+            ->name('revisi-nilai.tolak');
+
+        Route::get('riwayat-status', [RiwayatStatusController::class, 'index'])->name('riwayat-status.index');
     });
 
     Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {
@@ -90,6 +117,40 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
     Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {
         Route::get('pemantauan-krs', [PemantauanKrsController::class, 'index'])->name('pemantauan-krs.index');
         Route::get('pemantauan-krs/{krs}', [PemantauanKrsController::class, 'show'])->name('pemantauan-krs.show');
+    });
+
+    Route::middleware('role:super_admin|admin_akademik')->group(function () {
+        Route::post('pemantauan-krs/{krs}/override-krs', [PemantauanKrsController::class, 'overrideKrs'])
+            ->name('pemantauan-krs.override-krs');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Cuti akademik
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware('role:super_admin|admin_akademik|operator_prodi|mahasiswa')->group(function () {
+        Route::get('cuti-akademik', [CutiAkademikController::class, 'index'])->name('cuti-akademik.index');
+        Route::get('cuti-akademik/{cutiAkademik}', [CutiAkademikController::class, 'show'])
+            ->whereNumber('cutiAkademik')->name('cuti-akademik.show');
+        Route::post('cuti-akademik/{cutiAkademik}/batalkan', [CutiAkademikController::class, 'batalkan'])
+            ->whereNumber('cutiAkademik')->name('cuti-akademik.batalkan');
+    });
+
+    Route::middleware('role:super_admin|admin_akademik|mahasiswa')->group(function () {
+        Route::get('cuti-akademik/create', [CutiAkademikController::class, 'create'])
+            ->name('cuti-akademik.create');
+        Route::post('cuti-akademik', [CutiAkademikController::class, 'store'])
+            ->name('cuti-akademik.store');
+    });
+
+    Route::middleware('role:super_admin|admin_akademik')->group(function () {
+        Route::post('cuti-akademik/{cutiAkademik}/setujui', [CutiAkademikController::class, 'setujui'])
+            ->whereNumber('cutiAkademik')->name('cuti-akademik.setujui');
+        Route::post('cuti-akademik/{cutiAkademik}/tolak', [CutiAkademikController::class, 'tolak'])
+            ->whereNumber('cutiAkademik')->name('cuti-akademik.tolak');
+        Route::post('cuti-akademik/{cutiAkademik}/aktif-kembali', [CutiAkademikController::class, 'aktifKembali'])
+            ->whereNumber('cutiAkademik')->name('cuti-akademik.aktif-kembali');
     });
 
     /*

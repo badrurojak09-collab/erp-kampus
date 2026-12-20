@@ -25,6 +25,7 @@ class PengaturanSistemRequest extends FormRequest
             'format_nim' => ['required', 'string', 'max:50', 'regex:/\{urut\}/'],
             'pertemuan_per_semester' => ['nullable', 'integer', 'min:1', 'max:60'],
             'cuti_melahirkan_maks_hari' => ['nullable', 'integer', 'min:30', 'max:365'],
+            'kehadiran_minimal' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'tahun_akademik_id' => ['nullable', 'integer', 'exists:tahun_akademik,id'],
             'denda_perpustakaan' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'google_drive_kredensial' => [
@@ -86,6 +87,7 @@ class PengaturanSistemRequest extends FormRequest
             'format_nim' => 'format NIM',
             'pertemuan_per_semester' => 'default jumlah pertemuan per semester',
             'cuti_melahirkan_maks_hari' => 'batas hari cuti melahirkan',
+            'kehadiran_minimal' => 'persentase kehadiran minimal',
             'tahun_akademik_id' => 'tahun akademik aktif',
             'denda_perpustakaan' => 'default tarif denda perpustakaan',
             'google_drive_kredensial' => 'kunci service account Google Drive',

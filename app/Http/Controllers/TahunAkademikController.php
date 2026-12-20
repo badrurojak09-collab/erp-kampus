@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\TahunAkademikRequest;
 use App\Models\TahunAkademik;
+use App\Services\KalenderAkademikService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,9 +26,12 @@ class TahunAkademikController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(KalenderAkademikService $kalender): View
     {
-        return view('master.tahun-akademik.form', ['tahunAkademik' => new TahunAkademik]);
+        return view('master.tahun-akademik.form', [
+            'tahunAkademik' => new TahunAkademik,
+            'prosesAkademik' => [],
+        ]);
     }
 
     public function store(TahunAkademikRequest $request): RedirectResponse
@@ -46,9 +50,12 @@ class TahunAkademikController extends Controller
         return redirect()->route('tahun-akademik.edit', $tahunAkademik);
     }
 
-    public function edit(TahunAkademik $tahunAkademik): View
+    public function edit(TahunAkademik $tahunAkademik, KalenderAkademikService $kalender): View
     {
-        return view('master.tahun-akademik.form', ['tahunAkademik' => $tahunAkademik]);
+        return view('master.tahun-akademik.form', [
+            'tahunAkademik' => $tahunAkademik,
+            'prosesAkademik' => $kalender->prosesAkademik($tahunAkademik),
+        ]);
     }
 
     public function update(TahunAkademikRequest $request, TahunAkademik $tahunAkademik): RedirectResponse
@@ -84,6 +91,11 @@ class TahunAkademikController extends Controller
             'tanggal_mulai' => ($data['tanggal_mulai'] ?? null) ?: null,
             'tanggal_selesai' => ($data['tanggal_selesai'] ?? null) ?: null,
             'jumlah_pertemuan' => ($data['jumlah_pertemuan'] ?? null) !== null && $data['jumlah_pertemuan'] !== '' ? (int) $data['jumlah_pertemuan'] : null,
+            'krs_mulai_at' => ($data['krs_mulai_at'] ?? null) ?: null,
+            'krs_selesai_at' => ($data['krs_selesai_at'] ?? null) ?: null,
+            'nilai_mulai_at' => ($data['nilai_mulai_at'] ?? null) ?: null,
+            'nilai_selesai_at' => ($data['nilai_selesai_at'] ?? null) ?: null,
+            'nilai_sah_at' => ($data['nilai_sah_at'] ?? null) ?: null,
             'is_aktif' => $request->boolean('is_aktif'),
         ];
     }

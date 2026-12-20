@@ -109,6 +109,32 @@ class Mahasiswa extends Model
         return $this->hasMany(Surat::class);
     }
 
+    protected static function booted(): void
+    {
+        static::updated(function (Mahasiswa $mahasiswa): void {
+            if (! $mahasiswa->wasChanged('status')) {
+                return;
+            }
+
+            RiwayatStatusMahasiswa::create([
+                'mahasiswa_id' => $mahasiswa->id,
+                'status' => $mahasiswa->status,
+                'tanggal_mulai' => now()->toDateString(),
+                'user_id' => auth()->id(),
+            ]);
+        });
+    }
+
+    public function riwayatStatus(): HasMany
+    {
+        return $this->hasMany(RiwayatStatusMahasiswa::class)->orderByDesc('tanggal_mulai')->orderByDesc('id');
+    }
+
+    public function cutiAkademik(): HasMany
+    {
+        return $this->hasMany(CutiAkademik::class)->orderByDesc('tanggal_mulai');
+    }
+
     public function scopeAktif(Builder $query): Builder
     {
         return $query->where('status', 'aktif');

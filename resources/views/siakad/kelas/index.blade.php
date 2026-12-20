@@ -52,7 +52,15 @@
                                     <p class="font-medium text-slate-800">{{ $kelas->mataKuliah?->nama }}</p>
                                     <p class="text-xs text-slate-500">{{ $kelas->mataKuliah?->kode }} &middot; {{ $kelas->mataKuliah?->sks }} SKS &middot; {{ $kelas->mataKuliah?->prodi?->nama }}</p>
                                 </td>
-                                <td class="px-5 py-3 font-medium text-slate-700">{{ $kelas->kode_kelas }}</td>
+                                <td class="px-5 py-3">
+                                    <span class="font-medium text-slate-700">{{ $kelas->kode_kelas }}</span>
+                                    <span @class([
+                                        'mt-1 block w-fit rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                                        'bg-slate-100 text-slate-600' => $kelas->status_nilai === 'draft',
+                                        'bg-amber-100 text-amber-800' => $kelas->status_nilai === 'diajukan',
+                                        'bg-emerald-100 text-emerald-800' => $kelas->status_nilai === 'disahkan',
+                                    ])>{{ $kelas->label_status_nilai }}</span>
+                                </td>
                                 <td class="px-5 py-3 text-slate-600">{{ $kelas->dosen?->nama ?? '-' }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $kelas->jadwal }}</td>
                                 <td class="px-5 py-3 text-slate-600">{{ $kelas->ruang }}</td>

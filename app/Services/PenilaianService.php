@@ -15,6 +15,23 @@ class PenilaianService
     /** @var Collection<int, BatasNilai>|null */
     private ?Collection $batasNilai = null;
 
+    public function __construct(
+        private readonly KalenderProsesService $kalender,
+    ) {}
+
+    /**
+     * Nilai dianggap sah bila kelas sudah disahkan, atau tanggal pengesahan nilai sudah lewat.
+     */
+    public function kelasSah(Kelas $kelas): bool
+    {
+        if ($kelas->status_nilai === 'disahkan') {
+            return true;
+        }
+
+        return $kelas->tahunAkademik !== null
+            && $this->kalender->nilaiTerkunciOtomatis($kelas->tahunAkademik);
+    }
+
     /**
      * @return Collection<int, BatasNilai>
      */
@@ -77,6 +94,10 @@ class PenilaianService
             ->get();
 
         foreach ($daftarItem as $item) {
+            if (! $this->kelasSah($item->kelas)) {
+                continue;
+            }
+
             $batas = $this->hurufMutu($this->nilaiAkhir($item->kelas, $mahasiswa));
 
             if ($batas?->lulus()) {
@@ -121,20 +142,23 @@ class PenilaianService
                     continue;
                 }
 
+                $sah = $this->kelasSah($kelas);
                 $nilaiAkhir = $this->nilaiAkhir($kelas, $mahasiswa);
-                $batas = $this->hurufMutu($nilaiAkhir);
+                $batas = $sah ? $this->hurufMutu($nilaiAkhir) : null;
 
                 $baris[] = [
                     'mata_kuliah' => $mataKuliah,
                     'kelas' => $kelas,
                     'sks' => $item->sks,
-                    'nilai_akhir' => $nilaiAkhir,
+                    'nilai_akhir' => $sah ? $nilaiAkhir : null,
                     'huruf' => $batas?->huruf,
                     'bobot_ipk' => $batas?->bobot_ipk,
-                    'lulus' => $batas?->lulus() ?? false,
+                    'lulus' => $sah && ($batas?->lulus() ?? false),
+                    'disahkan' => $sah,
+                    'status_nilai' => $kelas->status_nilai,
                 ];
 
-                if ($batas !== null) {
+                if ($sah && $batas !== null) {
                     $totalSks += $item->sks;
                     $totalMutu += $batas->bobot_ipk * $item->sks;
 

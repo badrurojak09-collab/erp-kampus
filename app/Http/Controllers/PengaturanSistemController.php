@@ -51,7 +51,7 @@ class PengaturanSistemController extends Controller
 
         $data['feeder_aktif'] = $request->boolean('feeder_aktif');
 
-        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari'] as $kolom) {
+        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari', 'kehadiran_minimal'] as $kolom) {
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
                 unset($data[$kolom]);
             }

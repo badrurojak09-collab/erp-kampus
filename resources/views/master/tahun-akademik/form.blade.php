@@ -69,6 +69,64 @@
                 </div>
             </div>
 
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <h3 class="text-sm font-semibold text-slate-900">Kalender Proses Akademik</h3>
+                <p class="mb-3 text-xs text-slate-500">Kosongkan tanggal bila proses belum diatur (dianggap terbuka). Setelah tanggal pengesahan nilai lewat, nilai terkunci otomatis.</p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="krs_mulai_at" class="mb-1 block text-sm font-medium text-slate-700">Masa KRS Dibuka</label>
+                        <input id="krs_mulai_at" name="krs_mulai_at" type="datetime-local"
+                               value="{{ old('krs_mulai_at', $tahunAkademik->krs_mulai_at?->format('Y-m-d\TH:i')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        @error('krs_mulai_at') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="krs_selesai_at" class="mb-1 block text-sm font-medium text-slate-700">Masa KRS Ditutup</label>
+                        <input id="krs_selesai_at" name="krs_selesai_at" type="datetime-local"
+                               value="{{ old('krs_selesai_at', $tahunAkademik->krs_selesai_at?->format('Y-m-d\TH:i')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        @error('krs_selesai_at') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="nilai_mulai_at" class="mb-1 block text-sm font-medium text-slate-700">Masa Input Nilai Dibuka</label>
+                        <input id="nilai_mulai_at" name="nilai_mulai_at" type="datetime-local"
+                               value="{{ old('nilai_mulai_at', $tahunAkademik->nilai_mulai_at?->format('Y-m-d\TH:i')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        @error('nilai_mulai_at') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="nilai_selesai_at" class="mb-1 block text-sm font-medium text-slate-700">Masa Input Nilai Ditutup</label>
+                        <input id="nilai_selesai_at" name="nilai_selesai_at" type="datetime-local"
+                               value="{{ old('nilai_selesai_at', $tahunAkademik->nilai_selesai_at?->format('Y-m-d\TH:i')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        @error('nilai_selesai_at') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="nilai_sah_at" class="mb-1 block text-sm font-medium text-slate-700">Tanggal Pengesahan Nilai (Kunci Otomatis)</label>
+                        <input id="nilai_sah_at" name="nilai_sah_at" type="date"
+                               value="{{ old('nilai_sah_at', $tahunAkademik->nilai_sah_at?->format('Y-m-d')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        @error('nilai_sah_at') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                @if (! empty($prosesAkademik))
+                    <div class="mt-4 space-y-1 border-t border-slate-200 pt-3 text-xs text-slate-600">
+                        <p class="font-semibold text-slate-700">Proses terjadwal saat ini:</p>
+                        @foreach ($prosesAkademik as $proses)
+                            <p>
+                                <span class="font-medium">{{ $proses['nama'] }}:</span>
+                                {{ $proses['mulai']?->locale('id')->translatedFormat('d F Y H:i') ?? 'awal' }}
+                                @if ($proses['selesai'])
+                                    s.d. {{ $proses['selesai']->locale('id')->translatedFormat('d F Y H:i') }}
+                                @endif
+                                &mdash; {{ $proses['keterangan'] }}
+                            </p>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+
             <label class="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" name="is_aktif" value="1" @checked(old('is_aktif', $tahunAkademik->is_aktif))
                        class="h-4 w-4 rounded border-slate-300 text-indigo-600">

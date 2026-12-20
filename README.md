@@ -54,12 +54,40 @@ Menu di sidebar muncul sesuai hak akses pengguna.
 - Kurikulum per prodi dengan prasyarat dan bobot SKS.
 - Kelas kuliah per tahun akademik (dosen, ruang, jadwal, kapasitas, validasi
   bentrok).
+- **Kalender proses akademik** per tahun akademik (di menu Tahun Akademik):
+  masa buka/tutup KRS, masa input nilai, dan tanggal pengesahan nilai (kunci
+  otomatis). Tanggal ini tampil di Kalender Akademik. KRS ditolak di luar masa
+  KRS dan nilai ditolak di luar masa input nilai; admin akademik/super admin
+  dapat override dengan alasan yang dicatat di `override_proses_akademik`.
 - KRS mahasiswa dengan batas SKS berdasarkan IPK, prasyarat, kelas penuh,
-  bentrok jadwal; status draf, diajukan, disetujui, ditolak.
-- Persetujuan KRS oleh dosen wali dan pemantauan KRS oleh admin/operator prodi.
+  bentrok jadwal; status draf, diajukan, disetujui, ditolak. Mahasiswa berstatus
+  cuti/lulus/DO ditolak saat mengisi KRS.
+- Persetujuan KRS oleh dosen wali dan pemantauan KRS oleh admin/operator prodi;
+  admin akademik dapat membuka paksa masa KRS per mahasiswa dengan alasan.
+- **Cuti akademik** (`cuti_akademik`): pengajuan oleh mahasiswa atau admin
+  akademik, verifikasi/persetujuan, penolakan, pembatalan, dan aktif kembali.
+  Status mahasiswa aktif <-> cuti mengikuti, cuti ganda pada periode/semester
+  yang sama ditolak, dan lampiran/nomor SK ikut tersimpan.
+- **Riwayat status mahasiswa** (`riwayat_status_mahasiswa`): setiap perubahan
+  status mahasiswa tercatat otomatis. Menu Riwayat Status tersedia untuk admin
+  akademik dan operator prodi; detail mahasiswa menampilkan riwayat dan cuti.
 - Absensi pertemuan dan nilai per komponen (tugas, UTS, UAS, praktik), nilai
   akhir/huruf mutu, IPS/IPK otomatis.
-- KHS, transkrip, dan cetak/PDF; pengaturan batas nilai.
+- **Kunci dan revisi nilai**: status nilai kelas draft -> diajukan dosen
+  (setelah semua nilai terisi) -> disahkan/dikunci admin akademik atau operator
+  prodi. Nilai terkunci tidak bisa diubah dosen; perubahan lewat permintaan
+  revisi nilai (nilai lama vs baru, alasan) yang disetujui admin akademik dan
+  tercatat di `revisi_nilai`. Nilai lama yang sudah ada setelah migrasi dianggap
+  sudah final (disahkan).
+- **Rekap presensi**: hadir/izin/sakit/alfa, total pertemuan, persentase, dan
+  status aman/peringatan/tidak memenuhi terhadap ambang kehadiran minimal
+  (default 75%, dapat diubah di Pengaturan Sistem atau Pengaturan Nilai).
+  Tersedia per kelas (dosen, admin, operator prodi) dengan ekspor CSV/XLSX dan
+  per mahasiswa di detail mahasiswa; flag syarat ujian disimpan di
+  `krs_item.memenuhi_kehadiran` tanpa memblokir ujian.
+- KHS, transkrip, dan cetak/PDF hanya menghitung nilai yang sudah disahkan
+  (nilai belum disahkan ditandai "Belum disahkan" dan tidak masuk IPS/IPK);
+  pengaturan batas nilai dan syarat kehadiran.
 
 ### Keuangan
 
@@ -178,8 +206,8 @@ Menu di sidebar muncul sesuai hak akses pengguna.
 - `dompdf/dompdf` untuk PDF (surat, kuitansi, KHS, transkrip, laporan
   keuangan, honor, RTM, AMI, SPMI) dan `bacon/bacon-qr-code` untuk QR
   verifikasi surat.
-- `openspout/openspout` untuk ekspor/impor XLSX pada modul SPMI & AMI
-  (modul lain memakai CSV).
+- `openspout/openspout` untuk ekspor/impor XLSX (SPMI & AMI, daftar mahasiswa,
+  laporan keuangan, honor, dan rekap presensi SIAKAD).
 - Google Drive lewat service account (JSON) dan REST API Google, tanpa SDK
   berat; kunci disimpan terenkripsi di database.
 
@@ -188,10 +216,10 @@ Menu di sidebar muncul sesuai hak akses pengguna.
 | Peran | Fokus akses |
 | --- | --- |
 | `super_admin` | Semua modul, Pengaturan Sistem, Website, PDDIKTI Feeder, Backup Database, pengelolaan SPMI & AMI |
-| `admin_akademik` | Master data penuh, impor data, SIAKAD penuh; SPMI/akreditasi baca saja |
+| `admin_akademik` | Master data penuh, impor data, SIAKAD penuh (kalender proses, cuti akademik, riwayat status, pengesahan & revisi nilai, rekap presensi); SPMI/akreditasi baca saja |
 | `operator_prodi` | Lihat master data; data akademik, keuangan, SDM, honor, presensi sebatas prodinya |
-| `dosen` | Kelas diampu, absensi, nilai, persetujuan KRS, presensi/cuti/honor sendiri, Informasi Mutu |
-| `mahasiswa` | KRS, KHS, transkrip, tagihan/kuitansi sendiri, surat keterangan, pinjaman perpustakaan, Informasi Mutu |
+| `dosen` | Kelas diampu, absensi, nilai (ajukan & revisi), rekap presensi kelas, persetujuan KRS, presensi/cuti/honor sendiri, Informasi Mutu |
+| `mahasiswa` | KRS, KHS, transkrip, cuti akademik, tagihan/kuitansi sendiri, surat keterangan, pinjaman perpustakaan, Informasi Mutu |
 | `admin_keuangan` | Modul keuangan penuh |
 | `admin_sdm` | Modul SDM penuh |
 | `pustakawan` | Modul perpustakaan penuh |
@@ -333,7 +361,7 @@ vendor/bin/pint           # format kode PHP
 ```
 
 Pengujian memakai SQLite in-memory (lihat `phpunit.xml`) dan tidak memerlukan
-database terpisah. Migrasi tetap kompatibel dengan MySQL 8. Total 43 seeder
+database terpisah. Migrasi tetap kompatibel dengan MySQL 8. Total 44 seeder
 di `database/seeders` dijalankan berurutan lewat `DatabaseSeeder`.
 
 Seeder dapat dijalankan terpisah, misalnya:
@@ -342,6 +370,7 @@ Seeder dapat dijalankan terpisah, misalnya:
 php artisan db:seed --class=PeranDanPenggunaSeeder
 php artisan db:seed --class=SpmiSeeder
 php artisan db:seed --class=SpmiFleksibelSeeder
+php artisan db:seed --class=SiakadTahap1Seeder
 php artisan migrate:fresh --seed          # reset total, khusus lokal/uji
 ```
 
@@ -359,7 +388,7 @@ karena beberapa seeder membuat data contoh.
 | `app/Models` | Model Eloquent, relasi, soft delete |
 | `app/Support/MenuNavigasi.php` | Susunan menu sidebar per peran |
 | `database/migrations` | Skema tabel dan foreign key |
-| `database/seeders` | Data contoh Indonesia (43 seeder) |
+| `database/seeders` | Data contoh Indonesia (44 seeder) |
 | `resources/views` | Tampilan Blade per modul |
 | `resources/css/app.css`, `resources/js/app.js` | Gaya dan interaksi ringan (menu, tabel gulir) |
 | `public/build` | Hasil build Vite yang di-commit |
@@ -372,7 +401,8 @@ karena beberapa seeder membuat data contoh.
 - Disk `unggahan` (`config/filesystems.php`) menyimpan berkas langsung ke
   `public/uploads`, tanpa perlu `php artisan storage:link`. Subfolder:
   `pmb/{tahun}` (lampiran PMB), `surat` (scan surat), `sistem` (logo),
-  `konten` (foto website). Pastikan `public/uploads` dapat ditulis.
+  `konten` (foto website), `cuti-akademik` (lampiran cuti mahasiswa). Pastikan
+  `public/uploads` dapat ditulis.
 - Dokumen SPMI dan scan surat dapat disimpan ke lokal atau Google Drive
   (service account JSON + ID shared drive di Pengaturan Sistem). Bila Google
   Drive belum dikonfigurasi atau gagal, berkas tetap memakai penyimpanan lokal.
@@ -391,6 +421,13 @@ karena beberapa seeder membuat data contoh.
 - **Uji migrasi di server MySQL sudah dijalankan** (termasuk perbaikan migrasi
   batch 8 agar aman diulang). Pengujian otomatis di repo memakai SQLite
   in-memory.
+- **SIAKAD tahap 1 sudah ditambahkan (batch 10)**: kalender proses akademik,
+  cuti akademik dan riwayat status mahasiswa, kunci/revisi nilai dengan log
+  audit, serta rekap presensi dan syarat kehadiran. Seeder demo
+  `SiakadTahap1Seeder` mengisi tanggal proses, cuti, nilai terkunci, revisi
+  nilai, dan presensi contoh. Perubahan migrasi baru ada di
+  `2026_12_30_000001_fitur_siakad_tahap1.php` dan aman dijalankan ulang di
+  MySQL.
 - **Poles tampilan tabel mobile sudah dilakukan**: tabel bergulir horizontal
   dengan header tidak terpotong, sel dapat turun baris, tombol aksi tidak
   menumpuk, filter/form membungkus rapi, dan halaman cetak dapat digulir di HP.

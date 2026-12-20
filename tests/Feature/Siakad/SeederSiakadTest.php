@@ -26,7 +26,8 @@ class SeederSiakadTest extends TestCase
         $this->assertTrue(Krs::where('status', 'diajukan')->exists());
         $this->assertTrue(Krs::where('status', 'disetujui')->exists());
         $this->assertTrue(Krs::where('status', 'draf')->exists());
-        $this->assertSame(9, Absensi::count());
+        // 9 presensi semester lalu + 4 presensi contoh semester aktif (batch 10).
+        $this->assertSame(13, Absensi::count());
         $this->assertTrue(Nilai::exists());
     }
 
