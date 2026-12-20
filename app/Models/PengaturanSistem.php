@@ -142,13 +142,29 @@ class PengaturanSistem extends Model
 
         $path = public_path('uploads/'.$this->logo);
 
-        if (! is_file($path)) {
+        if (! is_file($path) || ! is_readable($path)) {
             return null;
         }
 
-        $mime = mime_content_type($path) ?: 'image/png';
+        $isi = @file_get_contents($path);
 
-        return 'data:'.$mime.';base64,'.base64_encode((string) file_get_contents($path));
+        if ($isi === false) {
+            return null;
+        }
+
+        // mime_content_type butuh ekstensi fileinfo; sediakan cadangan bila tidak aktif.
+        $mime = null;
+
+        if (function_exists('mime_content_type')) {
+            $mime = @mime_content_type($path) ?: null;
+        }
+
+        if ($mime === null) {
+            $info = @getimagesize($path);
+            $mime = is_array($info) && ! empty($info['mime']) ? $info['mime'] : 'image/png';
+        }
+
+        return 'data:'.$mime.';base64,'.base64_encode($isi);
     }
 
     public function googleDriveTerisi(): bool

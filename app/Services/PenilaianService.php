@@ -123,6 +123,7 @@ class PenilaianService
                 'items.kelas.komponenNilai',
             ])
             ->get()
+            ->filter(fn ($krs) => $krs->tahunAkademik !== null)
             ->sortBy(fn ($krs) => $krs->tahunAkademik->tahun.'-'.$krs->tahunAkademik->semester)
             ->values();
 
