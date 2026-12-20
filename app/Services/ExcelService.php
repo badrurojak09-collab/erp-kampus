@@ -41,12 +41,11 @@ class ExcelService
             $sheet->setColumnWidth((float) $lebar, (int) $kolom);
         }
 
-        $headerStyle = new Style(
-            fontBold: true,
-            fontColor: Color::BLACK,
-            backgroundColor: Color::toARGB('E2E8F0'),
-            cellAlignment: CellAlignment::CENTER,
-        );
+        $headerStyle = (new Style)
+            ->setFontBold()
+            ->setFontColor(Color::BLACK)
+            ->setBackgroundColor(Color::toARGB('E2E8F0'))
+            ->setCellAlignment(CellAlignment::CENTER);
 
         $writer->addRow(new Row(array_map(
             fn (string $teks) => new StringCell($teks, $headerStyle),
@@ -59,11 +58,11 @@ class ExcelService
             foreach (array_values($data) as $indeks => $nilai) {
                 if (is_int($nilai) || is_float($nilai)) {
                     $style = isset($formatKolom[$indeks])
-                        ? new Style(format: $formatKolom[$indeks])
+                        ? (new Style)->setFormat($formatKolom[$indeks])
                         : null;
                     $cells[] = new NumericCell($nilai, $style);
                 } else {
-                    $cells[] = new StringCell((string) ($nilai ?? ''));
+                    $cells[] = new StringCell((string) ($nilai ?? ''), null);
                 }
             }
 
