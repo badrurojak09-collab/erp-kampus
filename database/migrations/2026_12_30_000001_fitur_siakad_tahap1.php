@@ -58,9 +58,9 @@ return new class extends Migration
             $table->string('lampiran')->nullable();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-
-            $table->index(['mahasiswa_id', 'tanggal_mulai']);
         });
+
+        $this->tambahIndex('riwayat_status_mahasiswa', 'riwayat_status_mhs_idx', ['mahasiswa_id', 'tanggal_mulai']);
 
         $this->buatTabel('cuti_akademik', function (Blueprint $table) {
             $table->id();
@@ -79,10 +79,10 @@ return new class extends Migration
             $table->text('alasan_penolakan')->nullable();
             $table->dateTime('aktif_kembali_at')->nullable();
             $table->timestamps();
-
-            $table->index(['mahasiswa_id', 'status']);
-            $table->index(['tahun_akademik_id', 'status']);
         });
+
+        $this->tambahIndex('cuti_akademik', 'cuti_akademik_mhs_status_idx', ['mahasiswa_id', 'status']);
+        $this->tambahIndex('cuti_akademik', 'cuti_akademik_ta_status_idx', ['tahun_akademik_id', 'status']);
 
         $this->buatTabel('revisi_nilai', function (Blueprint $table) {
             $table->id();
@@ -96,9 +96,9 @@ return new class extends Migration
             $table->text('catatan')->nullable();
             $table->dateTime('diproses_at')->nullable();
             $table->timestamps();
-
-            $table->index(['status', 'created_at']);
         });
+
+        $this->tambahIndex('revisi_nilai', 'revisi_nilai_status_idx', ['status', 'created_at']);
 
         $this->buatTabel('override_proses_akademik', function (Blueprint $table) {
             $table->id();
@@ -109,9 +109,9 @@ return new class extends Migration
             $table->foreignId('tahun_akademik_id')->nullable()->constrained('tahun_akademik')->nullOnDelete();
             $table->text('alasan');
             $table->timestamps();
-
-            $table->index(['jenis', 'mahasiswa_id', 'tahun_akademik_id']);
         });
+
+        $this->tambahIndex('override_proses_akademik', 'override_proses_idx', ['jenis', 'mahasiswa_id', 'tahun_akademik_id']);
     }
 
     public function down(): void
@@ -175,5 +175,32 @@ return new class extends Migration
         if (! Schema::hasTable($nama)) {
             Schema::create($nama, $definisi);
         }
+    }
+
+    /**
+     * Tambah index bernama pendek bila belum ada (index dengan kolom sama juga dianggap ada).
+     * Aman dijalankan ulang setelah migrasi gagal di tengah jalan.
+     *
+     * @param  array<int, string>  $kolom
+     */
+    private function tambahIndex(string $tabel, string $nama, array $kolom): void
+    {
+        if (! Schema::hasTable($tabel)) {
+            return;
+        }
+
+        foreach (Schema::getIndexes($tabel) as $index) {
+            if (($index['name'] ?? null) === $nama) {
+                return;
+            }
+
+            if (($index['columns'] ?? []) === $kolom) {
+                return;
+            }
+        }
+
+        Schema::table($tabel, function (Blueprint $table) use ($nama, $kolom) {
+            $table->index($kolom, $nama);
+        });
     }
 };
