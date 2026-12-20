@@ -10,10 +10,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\MembuatDataPenunjang;
 use Tests\MembuatDataSiakad;
+use Tests\Support\MembacaPdf;
 use Tests\TestCase;
 
 class SuratTest extends TestCase
 {
+    use MembacaPdf;
     use MembuatDataPenunjang;
     use MembuatDataSiakad;
     use RefreshDatabase;
@@ -161,18 +163,16 @@ class SuratTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $this->actingAs($this->adminUmum)
-            ->get(route('surat.template.cetak', [
-                'mahasiswa_id' => $mahasiswa->id,
-                'jenis' => 'aktif_kuliah',
-                'nomor' => '001/KET/2026',
-            ]))
-            ->assertOk()
-            ->assertSee('Andi Saputra')
-            ->assertSee('2023TI001')
-            ->assertSee('Program Studi TI')
-            ->assertSee('mahasiswa aktif')
-            ->assertSee('001/KET/2026');
+        $teks = $this->teksPdf($this->assertBerkasPdf($this->actingAs($this->adminUmum)->get(route('surat.template.cetak', [
+            'mahasiswa_id' => $mahasiswa->id,
+            'jenis' => 'aktif_kuliah',
+            'nomor' => '001/KET/2026',
+        ]))));
+        $this->assertStringContainsString('Andi Saputra', $teks);
+        $this->assertStringContainsString('2023TI001', $teks);
+        $this->assertStringContainsString('Program Studi', $teks);
+        $this->assertStringContainsString('mahasiswa aktif', $teks);
+        $this->assertStringContainsString('001/KET/2026', $teks);
 
         $this->actingAs($this->adminUmum)
             ->get(route('surat.template.cetak', [
@@ -184,14 +184,12 @@ class SuratTest extends TestCase
 
         $mahasiswa->update(['status' => 'lulus']);
 
-        $this->actingAs($this->adminUmum)
-            ->get(route('surat.template.cetak', [
-                'mahasiswa_id' => $mahasiswa->id,
-                'jenis' => 'lulus',
-            ]))
-            ->assertOk()
-            ->assertSee('LULUS')
-            ->assertSee('Andi Saputra');
+        $teksLulus = $this->teksPdf($this->assertBerkasPdf($this->actingAs($this->adminUmum)->get(route('surat.template.cetak', [
+            'mahasiswa_id' => $mahasiswa->id,
+            'jenis' => 'lulus',
+        ]))));
+        $this->assertStringContainsString('LULUS', $teksLulus);
+        $this->assertStringContainsString('Andi Saputra', $teksLulus);
     }
 
     public function test_hanya_admin_umum_dan_super_admin_yang_dapat_mengelola_surat(): void

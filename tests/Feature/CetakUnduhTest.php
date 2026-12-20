@@ -5,15 +5,20 @@ namespace Tests\Feature;
 use App\Models\PengaturanSistem;
 use App\Models\SpmiDokumen;
 use App\Models\Surat;
+use App\Services\PdfService;
+use App\Services\PembayaranService;
 use App\Services\QrCodeService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\MembuatDataKeuangan;
 use Tests\MembuatDataSiakad;
+use Tests\Support\MembacaPdf;
 use Tests\TestCase;
 
 class CetakUnduhTest extends TestCase
 {
+    use MembacaPdf;
     use MembuatDataKeuangan;
     use MembuatDataSiakad;
     use RefreshDatabase;
@@ -86,16 +91,12 @@ class CetakUnduhTest extends TestCase
 
         $tahun->delete();
 
-        $this->actingAs($akun)->get(route('surat-saya.cetak', $surat))
-            ->assertOk()
-            ->assertSee($surat->nomor_surat)
-            ->assertSee('Permohonan Surat Keterangan Aktif')
-            ->assertSee('data:image/svg+xml;base64,', false);
+        $cetak = $this->actingAs($akun)->get(route('surat-saya.cetak', $surat));
+        $teks = $this->teksPdf($this->assertBerkasPdf($cetak));
+        $this->assertStringContainsString($surat->nomor_surat, $teks);
+        $this->assertStringContainsString('Permohonan Surat Keterangan Aktif', $teks);
 
-        $pdf = $this->actingAs($akun)->get(route('surat-saya.pdf', $surat));
-        $pdf->assertOk();
-        $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
-        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertBerkasPdf($this->actingAs($akun)->get(route('surat-saya.pdf', $surat)), true);
     }
 
     public function test_surat_keluar_admin_dapat_dicetak_dan_diunduh_pdf(): void
@@ -115,15 +116,11 @@ class CetakUnduhTest extends TestCase
 
         $surat = Surat::firstOrFail();
 
-        $this->actingAs($admin)->get(route('surat.cetak', $surat))
-            ->assertOk()
-            ->assertSee('Surat Keterangan Admin Uji')
-            ->assertSee($surat->nomor_surat);
+        $teks = $this->teksPdf($this->assertBerkasPdf($this->actingAs($admin)->get(route('surat.cetak', $surat))));
+        $this->assertStringContainsString('Surat Keterangan Admin Uji', $teks);
+        $this->assertStringContainsString($surat->nomor_surat, $teks);
 
-        $pdf = $this->actingAs($admin)->get(route('surat.pdf', $surat));
-        $pdf->assertOk();
-        $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
-        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertBerkasPdf($this->actingAs($admin)->get(route('surat.pdf', $surat)), true);
     }
 
     public function test_khs_dan_transkrip_mahasiswa_dicetak_dan_diunduh_admin(): void
@@ -138,19 +135,103 @@ class CetakUnduhTest extends TestCase
 
         $admin = $this->pengguna('admin_akademik');
 
-        $this->actingAs($admin)->get(route('khs.mahasiswa.cetak', $mahasiswa))
-            ->assertOk()
-            ->assertSee('Mahasiswa KHS Admin');
-
-        $this->actingAs($admin)->get(route('transkrip.mahasiswa.cetak', $mahasiswa))
-            ->assertOk()
-            ->assertSee('Mahasiswa KHS Admin');
+        foreach (['khs.mahasiswa.cetak', 'transkrip.mahasiswa.cetak'] as $rute) {
+            $teks = $this->teksPdf($this->assertBerkasPdf($this->actingAs($admin)->get(route($rute, $mahasiswa))));
+            $this->assertStringContainsString('Mahasiswa KHS Admin', $teks);
+        }
 
         foreach (['khs.mahasiswa.pdf', 'transkrip.mahasiswa.pdf'] as $rute) {
-            $pdf = $this->actingAs($admin)->get(route($rute, $mahasiswa));
-            $pdf->assertOk();
-            $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
-            $this->assertStringStartsWith('%PDF', $pdf->getContent());
+            $this->assertBerkasPdf($this->actingAs($admin)->get(route($rute, $mahasiswa)), true);
+        }
+    }
+
+    public function test_cetak_dan_unduh_memakai_view_data_dan_nama_berkas_pdf_yang_sama(): void
+    {
+        $prodi = $this->buatProdi('TI');
+        $tahun = $this->buatTahunAkademik();
+        $mahasiswa = $this->buatMahasiswa($prodi, ['nim' => '2023TI914', 'nama' => 'Mahasiswa Sumber Sama']);
+        $akunMahasiswa = $this->akunUntukMahasiswa($mahasiswa);
+        $dosen = $this->buatDosen($prodi, '0512038993');
+        $kelas = $this->buatKelas($this->buatMataKuliah($prodi, ['sks' => 3]), $tahun, $dosen);
+        $this->krsDisetujui($mahasiswa, $tahun, [$kelas]);
+        $this->isiNilaiSemuaKomponen($kelas, $mahasiswa, 85);
+
+        $admin = $this->pengguna('admin_umum');
+        $adminKeuangan = $this->adminKeuangan();
+        $adminSdm = $this->pengguna('admin_sdm');
+
+        $this->actingAs($admin)->post(route('surat.store'), [
+            'jenis' => 'keluar',
+            'kode_surat' => 'KET',
+            'tanggal' => '2026-03-01',
+            'tujuan' => 'Dinas Pendidikan',
+            'perihal' => 'Surat Sumber Sama',
+            'sifat' => 'biasa',
+            'status' => 'baru',
+        ])->assertRedirect();
+        $surat = Surat::firstOrFail();
+
+        $jenis = $this->buatJenisTagihan('SPP');
+        $tagihan = $this->buatTagihan($mahasiswa, $tahun, $jenis, 500000);
+        $pembayaran = $tagihan->pembayaran()->create([
+            'nomor_referensi' => 'REF-SAMA',
+            'metode' => 'transfer',
+            'tanggal_bayar' => now()->toDateString(),
+            'nominal' => 500000,
+            'status' => 'terverifikasi',
+            'diverifikasi_oleh_id' => $adminKeuangan->id,
+            'diverifikasi_at' => now(),
+        ]);
+        $kuitansi = app(PembayaranService::class)->buatKuitansi($pembayaran);
+
+        $spy = new class extends PdfService
+        {
+            /** @var array<int, array{view: string, nama: string, unduh: bool, kunci: array<int, string>}> */
+            public array $panggilan = [];
+
+            public function render(string $view, array $data = [], string $namaBerkas = 'dokumen.pdf', bool $unduh = false): Response
+            {
+                $this->panggilan[] = [
+                    'view' => $view,
+                    'nama' => $namaBerkas,
+                    'unduh' => $unduh,
+                    'kunci' => array_keys($data),
+                ];
+
+                return response('%PDF-1.4 uji', 200, [
+                    'Content-Type' => 'application/pdf',
+                    'Content-Disposition' => ($unduh ? 'attachment' : 'inline').'; filename="'.$namaBerkas.'"',
+                ]);
+            }
+        };
+        $this->app->instance(PdfService::class, $spy);
+
+        $pasangan = [
+            [$admin, route('surat.cetak', $surat), route('surat.pdf', $surat)],
+            [$akunMahasiswa, route('khs.cetak'), route('khs.pdf')],
+            [$akunMahasiswa, route('transkrip.cetak'), route('transkrip.pdf')],
+            [$adminKeuangan, route('keuangan.kuitansi.cetak', $kuitansi), route('keuangan.kuitansi.pdf', $kuitansi)],
+            [$adminKeuangan, route('keuangan.laporan.cetak'), route('keuangan.laporan.pdf')],
+            [$adminSdm, route('sdm.honor.cetak'), route('sdm.honor.pdf')],
+            [$admin, route('surat.template.cetak', ['mahasiswa_id' => $mahasiswa->id, 'jenis' => 'aktif_kuliah']), null],
+        ];
+
+        foreach ($pasangan as [$pengguna, $urlCetak, $urlUnduh]) {
+            $this->actingAs($pengguna)->get($urlCetak)->assertOk();
+            $cetak = array_pop($spy->panggilan);
+            $this->assertFalse($cetak['unduh']);
+
+            if ($urlUnduh === null) {
+                continue;
+            }
+
+            $this->actingAs($pengguna)->get($urlUnduh)->assertOk();
+            $unduh = array_pop($spy->panggilan);
+
+            $this->assertTrue($unduh['unduh']);
+            $this->assertSame($cetak['view'], $unduh['view']);
+            $this->assertSame($cetak['nama'], $unduh['nama']);
+            $this->assertSame($cetak['kunci'], $unduh['kunci']);
         }
     }
 

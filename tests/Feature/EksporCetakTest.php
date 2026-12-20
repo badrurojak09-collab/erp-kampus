@@ -8,10 +8,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\MembuatDataKeuangan;
 use Tests\MembuatDataSiakad;
+use Tests\Support\MembacaPdf;
 use Tests\TestCase;
 
 class EksporCetakTest extends TestCase
 {
+    use MembacaPdf;
     use MembuatDataKeuangan;
     use MembuatDataSiakad;
     use RefreshDatabase;
@@ -85,12 +87,10 @@ class EksporCetakTest extends TestCase
         $this->assertStringContainsString('0512038577', $isi);
         $this->assertStringContainsString('Dosen Honor Uji', $isi);
 
-        $this->actingAs($adminSdm)
-            ->get(route('sdm.honor.cetak', ['tahun_akademik_id' => $tahun->id]))
-            ->assertOk()
-            ->assertSee('Laporan Honor Mengajar')
-            ->assertSee('Dosen Honor Uji')
-            ->assertSee('window.print()', false);
+        $teksHonor = $this->teksPdf($this->assertBerkasPdf($this->actingAs($adminSdm)->get(route('sdm.honor.cetak', ['tahun_akademik_id' => $tahun->id]))));
+        $this->assertStringContainsString('Laporan Honor Mengajar', $teksHonor);
+        $this->assertStringContainsString('Dosen Honor Uji', $teksHonor);
+        $this->assertBerkasPdf($this->actingAs($adminSdm)->get(route('sdm.honor.pdf', ['tahun_akademik_id' => $tahun->id])), true);
     }
 
     public function test_csv_rekap_presensi(): void
@@ -112,13 +112,11 @@ class EksporCetakTest extends TestCase
         $isi = $this->isiCsv($this->actingAs($admin)->get(route('keuangan.laporan.pembayaran-csv')));
         $this->assertStringContainsString('Tanggal;"Nomor Kuitansi";NIM', $isi);
 
-        $this->actingAs($admin)
-            ->get(route('keuangan.laporan.cetak'))
-            ->assertOk()
-            ->assertSee('Laporan Keuangan')
-            ->assertSee('Total Penerimaan')
-            ->assertSee('Total Tunggakan')
-            ->assertSee('window.print()', false);
+        $teksLaporan = $this->teksPdf($this->assertBerkasPdf($this->actingAs($admin)->get(route('keuangan.laporan.cetak'))));
+        $this->assertStringContainsString('Laporan Keuangan', $teksLaporan);
+        $this->assertStringContainsString('Total Penerimaan', $teksLaporan);
+        $this->assertStringContainsString('Total Tunggakan', $teksLaporan);
+        $this->assertBerkasPdf($this->actingAs($admin)->get(route('keuangan.laporan.pdf')), true);
 
         $this->actingAs($this->pengguna('mahasiswa'))
             ->get(route('keuangan.laporan.cetak'))

@@ -179,18 +179,18 @@ class HonorController extends Controller
         );
     }
 
-    public function cetak(Request $request, HonorService $service): View
+    public function cetak(Request $request, HonorService $service, PdfService $pdf): Response
     {
         $this->authorize('viewAny', TarifHonor::class);
 
-        return view('sdm.honor.cetak', $this->data($request, $service));
+        return $pdf->render('sdm.honor.cetak', $this->data($request, $service), 'laporan-honor.pdf', false);
     }
 
     public function pdf(Request $request, HonorService $service, PdfService $pdf): Response
     {
         $this->authorize('viewAny', TarifHonor::class);
 
-        return $pdf->render('sdm.honor.cetak', $this->data($request, $service), 'laporan-honor.pdf');
+        return $pdf->render('sdm.honor.cetak', $this->data($request, $service), 'laporan-honor.pdf', true);
     }
 
     public function tarif(Request $request): View

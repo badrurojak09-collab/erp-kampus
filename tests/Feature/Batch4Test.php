@@ -21,11 +21,13 @@ use Illuminate\Support\Facades\Storage;
 use Tests\MembuatDataKeuangan;
 use Tests\MembuatDataPmb;
 use Tests\MembuatDataSiakad;
+use Tests\Support\MembacaPdf;
 use Tests\TestCase;
 use ZipArchive;
 
 class Batch4Test extends TestCase
 {
+    use MembacaPdf;
     use MembuatDataKeuangan;
     use MembuatDataPmb;
     use MembuatDataSiakad;
@@ -152,16 +154,12 @@ class Batch4Test extends TestCase
             ->assertSee($surat->nomor_surat)
             ->assertSee('Disetujui');
 
-        $this->actingAs($akun)->get(route('surat-saya.cetak', $surat))
-            ->assertOk()
-            ->assertSee($surat->nomor_surat)
-            ->assertSee($surat->perihal)
-            ->assertSee(route('surat.verifikasi', $surat->token_verifikasi), false);
+        $teksCetak = $this->teksPdf($this->assertBerkasPdf($this->actingAs($akun)->get(route('surat-saya.cetak', $surat))));
+        $this->assertStringContainsString($surat->nomor_surat, $teksCetak);
+        $this->assertStringContainsString($surat->perihal, $teksCetak);
+        $this->assertStringContainsString(route('surat.verifikasi', $surat->token_verifikasi), $teksCetak);
 
-        $pdf = $this->actingAs($akun)->get(route('surat-saya.pdf', $surat));
-        $pdf->assertOk();
-        $this->assertSame('application/pdf', $pdf->headers->get('Content-Type'));
-        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $this->assertBerkasPdf($this->actingAs($akun)->get(route('surat-saya.pdf', $surat)), true);
     }
 
     public function test_pengajuan_surat_ditolak_wajib_catatan_dan_tidak_bisa_dicetak(): void
@@ -264,10 +262,9 @@ class Batch4Test extends TestCase
 
         $this->get(route('surat.verifikasi', 'token-tidak-ada'))->assertNotFound();
 
-        $this->actingAs($akun)->get(route('surat-saya.cetak', $surat))
-            ->assertOk()
-            ->assertSee('Verifikasi keaslian surat')
-            ->assertSee(route('surat.verifikasi', $surat->token_verifikasi), false);
+        $teksSurat = $this->teksPdf($this->assertBerkasPdf($this->actingAs($akun)->get(route('surat-saya.cetak', $surat))));
+        $this->assertStringContainsString('Verifikasi keaslian surat', $teksSurat);
+        $this->assertStringContainsString(route('surat.verifikasi', $surat->token_verifikasi), $teksSurat);
 
         $this->actingAs($akun)->post(route('surat-saya.batal', $surat))->assertSessionHasErrors('pengajuan');
     }
@@ -599,21 +596,6 @@ class Batch4Test extends TestCase
             $this->assertStringContainsString($teks, $kombinasi);
             $respons->baseResponse->deleteFileAfterSend(false);
         }
-    }
-
-    private function teksPdf(string $isi): string
-    {
-        $teks = $isi;
-        if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $isi, $cocok)) {
-            foreach ($cocok[1] as $stream) {
-                $hasil = @gzuncompress($stream);
-                if ($hasil !== false) {
-                    $teks .= "\n".$hasil;
-                }
-            }
-        }
-
-        return $teks;
     }
 
     private function bacaStyles(string $path): string

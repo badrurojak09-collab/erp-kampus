@@ -19,12 +19,12 @@ class KhsController extends Controller
         return view('siakad.khs.index', $this->data($mahasiswa, $penilaian));
     }
 
-    public function cetak(Request $request, PenilaianService $penilaian): View
+    public function cetak(Request $request, PenilaianService $penilaian, PdfService $pdf): Response
     {
         $mahasiswa = $request->user()->mahasiswa;
         abort_if($mahasiswa === null, 403, 'Akun Anda belum terhubung ke data mahasiswa.');
 
-        return view('siakad.khs.cetak', $this->data($mahasiswa, $penilaian));
+        return $pdf->render('siakad.khs.cetak', $this->data($mahasiswa, $penilaian), 'khs-'.$mahasiswa->nim.'.pdf', false);
     }
 
     public function pdf(Request $request, PenilaianService $penilaian, PdfService $pdf): Response
@@ -32,7 +32,7 @@ class KhsController extends Controller
         $mahasiswa = $request->user()->mahasiswa;
         abort_if($mahasiswa === null, 403, 'Akun Anda belum terhubung ke data mahasiswa.');
 
-        return $pdf->render('siakad.khs.cetak', $this->data($mahasiswa, $penilaian), 'khs-'.$mahasiswa->nim.'.pdf');
+        return $pdf->render('siakad.khs.cetak', $this->data($mahasiswa, $penilaian), 'khs-'.$mahasiswa->nim.'.pdf', true);
     }
 
     public function untukMahasiswa(Mahasiswa $mahasiswa, PenilaianService $penilaian): View
@@ -42,18 +42,18 @@ class KhsController extends Controller
         return view('siakad.khs.index', $this->data($mahasiswa, $penilaian));
     }
 
-    public function cetakMahasiswa(Mahasiswa $mahasiswa, PenilaianService $penilaian): View
+    public function cetakMahasiswa(Mahasiswa $mahasiswa, PenilaianService $penilaian, PdfService $pdf): Response
     {
         $this->authorize('viewAkademik', $mahasiswa);
 
-        return view('siakad.khs.cetak', $this->data($mahasiswa, $penilaian));
+        return $pdf->render('siakad.khs.cetak', $this->data($mahasiswa, $penilaian), 'khs-'.$mahasiswa->nim.'.pdf', false);
     }
 
     public function pdfMahasiswa(Mahasiswa $mahasiswa, PenilaianService $penilaian, PdfService $pdf): Response
     {
         $this->authorize('viewAkademik', $mahasiswa);
 
-        return $pdf->render('siakad.khs.cetak', $this->data($mahasiswa, $penilaian), 'khs-'.$mahasiswa->nim.'.pdf');
+        return $pdf->render('siakad.khs.cetak', $this->data($mahasiswa, $penilaian), 'khs-'.$mahasiswa->nim.'.pdf', true);
     }
 
     /**

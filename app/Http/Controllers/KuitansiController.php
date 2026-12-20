@@ -42,13 +42,13 @@ class KuitansiController extends Controller
         return view('keuangan.kuitansi.show', compact('kuitansi'));
     }
 
-    public function cetak(Kuitansi $kuitansi): View
+    public function cetak(Kuitansi $kuitansi, PdfService $pdf): Response
     {
         $this->authorize('view', $kuitansi);
 
         $kuitansi->load(['pembayaran.tagihan.mahasiswa.prodi', 'pembayaran.tagihan.jenisTagihan', 'pembayaran.verifikator']);
 
-        return view('keuangan.kuitansi.cetak', compact('kuitansi'));
+        return $pdf->render('keuangan.kuitansi.cetak', compact('kuitansi'), 'kuitansi-'.str_replace('/', '-', (string) $kuitansi->nomor).'.pdf', false);
     }
 
     public function pdf(Kuitansi $kuitansi, PdfService $pdf): Response
@@ -57,6 +57,6 @@ class KuitansiController extends Controller
 
         $kuitansi->load(['pembayaran.tagihan.mahasiswa.prodi', 'pembayaran.tagihan.jenisTagihan', 'pembayaran.verifikator']);
 
-        return $pdf->render('keuangan.kuitansi.cetak', compact('kuitansi'), 'kuitansi-'.str_replace('/', '-', (string) $kuitansi->nomor).'.pdf');
+        return $pdf->render('keuangan.kuitansi.cetak', compact('kuitansi'), 'kuitansi-'.str_replace('/', '-', (string) $kuitansi->nomor).'.pdf', true);
     }
 }

@@ -87,12 +87,17 @@ class SuratMahasiswaController extends Controller
         return redirect()->route('surat-saya.show', $surat)->with('sukses', 'Pengajuan surat dibatalkan.');
     }
 
-    public function cetak(Request $request, Surat $surat, PenilaianService $penilaian, QrCodeService $qr, SuratService $service): View
+    public function cetak(Request $request, Surat $surat, PenilaianService $penilaian, QrCodeService $qr, SuratService $service, PdfService $pdf): Response
     {
         $this->pastikanMilik($request, $surat);
         abort_unless($surat->sudahTerbit() && $surat->pengajuan_status === 'disetujui', 403, 'Surat belum disetujui.');
 
-        return view('surat.cetak', $service->dataCetak($surat, $penilaian, $qr));
+        return $pdf->render(
+            'surat.cetak',
+            $service->dataCetak($surat, $penilaian, $qr),
+            'surat-'.str_replace('/', '-', (string) $surat->nomor_surat).'.pdf',
+            false,
+        );
     }
 
     public function pdf(Request $request, Surat $surat, PenilaianService $penilaian, QrCodeService $qr, SuratService $service, PdfService $pdf): Response
@@ -104,6 +109,7 @@ class SuratMahasiswaController extends Controller
             'surat.cetak',
             $service->dataCetak($surat, $penilaian, $qr),
             'surat-'.str_replace('/', '-', (string) $surat->nomor_surat).'.pdf',
+            true,
         );
     }
 

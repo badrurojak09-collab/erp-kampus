@@ -239,7 +239,7 @@ class SuratController extends Controller
         return redirect()->route('surat.index')->with('sukses', 'Surat berhasil dihapus.');
     }
 
-    public function cetak(Surat $surat, PenilaianService $penilaian, QrCodeService $qr, SuratService $service): View|RedirectResponse
+    public function cetak(Surat $surat, PenilaianService $penilaian, QrCodeService $qr, SuratService $service, PdfService $pdf): Response|RedirectResponse
     {
         $this->authorize('view', Surat::class);
 
@@ -247,7 +247,12 @@ class SuratController extends Controller
             return redirect()->route('surat.show', $surat)->with('gagal', 'Surat belum terbit dan belum dapat dicetak.');
         }
 
-        return view('surat.cetak', $service->dataCetak($surat, $penilaian, $qr));
+        return $pdf->render(
+            'surat.cetak',
+            $service->dataCetak($surat, $penilaian, $qr),
+            'surat-'.str_replace('/', '-', (string) $surat->nomor_surat).'.pdf',
+            false,
+        );
     }
 
     public function pdf(Surat $surat, PenilaianService $penilaian, QrCodeService $qr, SuratService $service, PdfService $pdf): Response|RedirectResponse
@@ -258,9 +263,12 @@ class SuratController extends Controller
             return redirect()->route('surat.show', $surat)->with('gagal', 'Surat belum terbit dan belum dapat diunduh.');
         }
 
-        $data = $service->dataCetak($surat, $penilaian, $qr);
-
-        return $pdf->render('surat.cetak', $data, 'surat-'.str_replace('/', '-', (string) $surat->nomor_surat).'.pdf');
+        return $pdf->render(
+            'surat.cetak',
+            $service->dataCetak($surat, $penilaian, $qr),
+            'surat-'.str_replace('/', '-', (string) $surat->nomor_surat).'.pdf',
+            true,
+        );
     }
 
     public function sinkronDrive(GoogleDriveService $drive): RedirectResponse

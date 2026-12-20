@@ -30,15 +30,15 @@ class LaporanController extends Controller
         ]);
     }
 
-    public function cetak(Request $request, KeuanganService $keuangan): View
+    public function cetak(Request $request, KeuanganService $keuangan, PdfService $pdf): Response
     {
         $filter = $this->filter($request);
         $laporan = $keuangan->laporan($filter);
 
-        return view('keuangan.laporan.cetak', [
+        return $pdf->render('keuangan.laporan.cetak', [
             'laporan' => $laporan,
             'filter' => $filter,
-        ]);
+        ], 'laporan-keuangan-'.$laporan['dari']->format('Ymd').'-'.$laporan['sampai']->format('Ymd').'.pdf', false);
     }
 
     public function pdf(Request $request, KeuanganService $keuangan, PdfService $pdf): Response
@@ -49,7 +49,7 @@ class LaporanController extends Controller
         return $pdf->render('keuangan.laporan.cetak', [
             'laporan' => $laporan,
             'filter' => $filter,
-        ], 'laporan-keuangan-'.$laporan['dari']->format('Ymd').'-'.$laporan['sampai']->format('Ymd').'.pdf');
+        ], 'laporan-keuangan-'.$laporan['dari']->format('Ymd').'-'.$laporan['sampai']->format('Ymd').'.pdf', true);
     }
 
     public function eksporXlsx(Request $request, KeuanganService $keuangan, ExcelService $excel): BinaryFileResponse

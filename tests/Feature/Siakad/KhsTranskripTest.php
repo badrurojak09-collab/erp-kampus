@@ -10,10 +10,12 @@ use App\Models\TahunAkademik;
 use App\Services\PenilaianService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\MembuatDataSiakad;
+use Tests\Support\MembacaPdf;
 use Tests\TestCase;
 
 class KhsTranskripTest extends TestCase
 {
+    use MembacaPdf;
     use MembuatDataSiakad;
     use RefreshDatabase;
 
@@ -50,7 +52,8 @@ class KhsTranskripTest extends TestCase
             ->assertSee('4,00')
             ->assertSee('A');
 
-        $this->actingAs($akun)->get(route('khs.cetak'))->assertOk()->assertSee('Cetak Halaman');
+        $this->assertBerkasPdf($this->actingAs($akun)->get(route('khs.cetak')));
+        $this->assertBerkasPdf($this->actingAs($akun)->get(route('khs.pdf')), true);
     }
 
     public function test_mahasiswa_dapat_melihat_transkrip_dan_predikat(): void
@@ -63,7 +66,8 @@ class KhsTranskripTest extends TestCase
             ->assertSee('Transkrip Akademik')
             ->assertSee('Dengan Pujian');
 
-        $this->actingAs($akun)->get(route('transkrip.cetak'))->assertOk();
+        $this->assertBerkasPdf($this->actingAs($akun)->get(route('transkrip.cetak')));
+        $this->assertBerkasPdf($this->actingAs($akun)->get(route('transkrip.pdf')), true);
     }
 
     public function test_mahasiswa_tidak_dapat_melihat_khs_mahasiswa_lain(): void
