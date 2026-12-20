@@ -23,10 +23,13 @@ use App\Models\PengaturanPerpustakaan;
 use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
 use App\Models\RevisiNilai;
+use App\Models\Skripsi;
 use App\Models\Surat;
 use App\Models\Tagihan;
 use App\Models\TarifTagihan;
 use App\Models\UnitKerja;
+use App\Models\Wisuda;
+use App\Models\Yudisium;
 use App\Policies\AnggotaPerpustakaanPolicy;
 use App\Policies\AsetPolicy;
 use App\Policies\BeasiswaPolicy;
@@ -48,10 +51,13 @@ use App\Policies\PengaturanPerpustakaanPolicy;
 use App\Policies\PengumumanPolicy;
 use App\Policies\PresensiPolicy;
 use App\Policies\RevisiNilaiPolicy;
+use App\Policies\SkripsiPolicy;
 use App\Policies\SuratPolicy;
 use App\Policies\TagihanPolicy;
 use App\Policies\TarifTagihanPolicy;
 use App\Policies\UnitKerjaPolicy;
+use App\Policies\WisudaPolicy;
+use App\Policies\YudisiumPolicy;
 use App\Services\Feeder\FeederClient;
 use App\Services\Feeder\FeederClientInterface;
 use Illuminate\Pagination\Paginator;
@@ -103,5 +109,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(MutasiAset::class, MutasiAsetPolicy::class);
         Gate::policy(Surat::class, SuratPolicy::class);
         Gate::policy(Pengumuman::class, PengumumanPolicy::class);
+        Gate::policy(Skripsi::class, SkripsiPolicy::class);
+        Gate::policy(Yudisium::class, YudisiumPolicy::class);
+        Gate::policy(Wisuda::class, WisudaPolicy::class);
     }
 }

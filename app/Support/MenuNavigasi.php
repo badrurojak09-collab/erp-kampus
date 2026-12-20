@@ -119,11 +119,19 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Revisi Nilai', 'rute' => 'revisi-nilai.index', 'aktif' => ['revisi-nilai.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
             $siakad[] = ['label' => 'Riwayat Status', 'rute' => 'riwayat-status.index', 'aktif' => ['riwayat-status.*']];
+            $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
+            $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
+            $siakad[] = ['label' => 'Laporan Skripsi & Yudisium', 'rute' => 'laporan-akademik.index', 'aktif' => ['laporan-akademik.*']];
+        }
+
+        if ($pengguna->isAdminAkademik()) {
+            $siakad[] = ['label' => 'Wisuda', 'rute' => 'wisuda.index', 'aktif' => ['wisuda.*']];
         }
 
         if ($pengguna->isDosen()) {
             $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*', 'rekap-presensi.*']];
             $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+            $siakad[] = ['label' => 'Bimbingan Skripsi', 'rute' => 'skripsi.bimbingan.index', 'aktif' => ['skripsi.bimbingan.*', 'skripsi.show', 'skripsi.nilai']];
         }
 
         if ($pengguna->isMahasiswa()) {
@@ -131,6 +139,9 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Kartu Hasil Studi', 'rute' => 'khs.index', 'aktif' => ['khs.*']];
             $siakad[] = ['label' => 'Transkrip Akademik', 'rute' => 'transkrip.index', 'aktif' => ['transkrip.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
+            $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
+            $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
+            $siakad[] = ['label' => 'Wisuda', 'rute' => 'wisuda.index', 'aktif' => ['wisuda.*']];
         }
 
         if ($pengguna->isAdminAkademik()) {
