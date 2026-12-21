@@ -148,6 +148,21 @@
             </div>
 
             <div class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Sistem Blok</h2>
+                <p class="mb-3 text-xs text-slate-500">
+                    Mode blok memakai jadwal KRS per blok akademik untuk mahasiswa yang terdaftar di blok. Bila mahasiswa belum punya blok, sistem tetap memakai kalender proses akademik.
+                </p>
+                <div class="max-w-md">
+                    <label for="mode_blok" class="mb-1 block text-sm font-medium text-slate-700">Mode Blok</label>
+                    <select id="mode_blok" name="mode_blok" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        @foreach (\App\Services\BlokAkademikService::MODE as $nilai => $label)
+                            <option value="{{ $nilai }}" @selected(old('mode_blok', $pengaturan->mode_blok ?? 'tidak') === $nilai)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4">
                 <h2 class="mb-1 text-sm font-semibold text-slate-900">Google Drive</h2>
                 <p class="mb-3 text-xs text-slate-500">
                     Penyimpanan dokumen ke Google Drive milik pemilik. Kunci service account disimpan terenkripsi di database dan tidak pernah ditampilkan penuh.

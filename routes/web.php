@@ -147,3 +147,4 @@ require __DIR__.'/penunjang.php';
 require __DIR__.'/pmb.php';
 require __DIR__.'/spmi.php';
 require __DIR__.'/skripsi.php';
+require __DIR__.'/mbkm.php';

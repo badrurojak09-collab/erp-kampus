@@ -19,6 +19,14 @@
         </div>
     @endif
 
+    @if (! empty($siapSinkronPengakuan['ada']))
+        <div class="mb-5 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900">
+            <strong>Siap sinkron (nilai pengakuan):</strong>
+            {{ $siapSinkronPengakuan['mbkm'] }} konversi MBKM dan {{ $siapSinkronPengakuan['rpl'] }} mata kuliah RPL sudah disahkan.
+            Nilai ini masuk ke KHS/transkrip. Pengiriman khusus MBKM/RPL belum tersedia di Feeder.
+        </div>
+    @endif
+
     <div class="mb-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>

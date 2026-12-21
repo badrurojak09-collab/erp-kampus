@@ -59,6 +59,7 @@ class DatabaseSeeder extends Seeder
             SpmiFleksibelSeeder::class,
             SiakadTahap1Seeder::class,
             SkripsiYudisiumSeeder::class,
+            MbkmRplBlokSeeder::class,
         ]);
     }
 }

@@ -125,6 +125,21 @@
                     </select>
                     @error('status') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
                 </div>
+
+                <div>
+                    <label for="blok_akademik_id" class="mb-1 block text-sm font-medium text-slate-700">Blok Akademik (opsional)</label>
+                    <select id="blok_akademik_id" name="blok_akademik_id"
+                            class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        <option value="">- Tidak memakai blok -</option>
+                        @foreach (($daftarBlok ?? collect()) as $blok)
+                            <option value="{{ $blok->id }}" @selected((int) old('blok_akademik_id', $mahasiswa->blok_akademik_id) === $blok->id)>
+                                {{ $blok->nama }} ({{ $blok->tahunAkademik?->label }})
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="mt-1 text-xs text-slate-500">Dipakai bila mode sistem blok aktif.</p>
+                    @error('blok_akademik_id') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <div class="flex items-center gap-3 pt-2">

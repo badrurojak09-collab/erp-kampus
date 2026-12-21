@@ -8,8 +8,10 @@ use App\Models\Kelas;
 use App\Models\KrsItem;
 use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
+use App\Models\MbkmKonversi;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
+use App\Models\RplMataKuliah;
 use App\Models\TahunAkademik;
 use App\Services\PenilaianService;
 use Illuminate\Database\Eloquent\Builder;
@@ -537,6 +539,32 @@ class FeederSyncService
         }
 
         return null;
+    }
+
+    /**
+     * Status siap sinkron untuk nilai hasil pengakuan MBKM dan RPL. Hanya
+     * informasi kesiapan data lokal; tidak ada panggilan API Feeder baru.
+     *
+     * @return array{mbkm:int, rpl:int, ada:bool}
+     */
+    public function siapSinkronPengakuan(): array
+    {
+        $mbkm = MbkmKonversi::query()
+            ->where('status', 'disetujui')
+            ->whereNotNull('nilai_huruf')
+            ->count();
+
+        $rpl = RplMataKuliah::query()
+            ->where('rekomendasi', 'lulus')
+            ->whereNotNull('nilai_huruf')
+            ->whereHas('pengajuan', fn (Builder $query) => $query->where('status', 'disetujui'))
+            ->count();
+
+        return [
+            'mbkm' => $mbkm,
+            'rpl' => $rpl,
+            'ada' => ($mbkm + $rpl) > 0,
+        ];
     }
 
     public function tahunAkademik(): Builder

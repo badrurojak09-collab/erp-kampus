@@ -31,6 +31,13 @@
                 </div>
             </div>
 
+            @if ($blok)
+                <div class="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+                    <strong>{{ $blok->nama }}</strong> &middot; {{ $masaKrsTeks }}
+                    <span class="block text-xs text-slate-500">Mode sistem blok: {{ \App\Services\BlokAkademikService::MODE[$modeBlok] ?? $modeBlok }}.</span>
+                </div>
+            @endif
+
             @if ($krs->status === 'ditolak' && $krs->alasan_penolakan)
                 <div class="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                     <strong>Alasan penolakan:</strong> {{ $krs->alasan_penolakan }}

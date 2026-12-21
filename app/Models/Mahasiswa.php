@@ -51,6 +51,7 @@ class Mahasiswa extends Model
         'email',
         'status',
         'user_id',
+        'blok_akademik_id',
     ];
 
     protected function casts(): array
@@ -110,6 +111,21 @@ class Mahasiswa extends Model
     public function surat(): HasMany
     {
         return $this->hasMany(Surat::class);
+    }
+
+    public function blokAkademik(): BelongsTo
+    {
+        return $this->belongsTo(BlokAkademik::class, 'blok_akademik_id');
+    }
+
+    public function mbkmPendaftar(): HasMany
+    {
+        return $this->hasMany(MbkmPendaftar::class);
+    }
+
+    public function rplPengajuan(): HasMany
+    {
+        return $this->hasMany(RplPengajuan::class);
     }
 
     protected static function booted(): void

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kelas;
 use App\Models\KrsItem;
+use App\Services\BlokAkademikService;
 use App\Services\KalenderProsesService;
 use App\Services\KeuanganService;
 use App\Services\KrsService;
@@ -22,6 +23,7 @@ class KrsController extends Controller
         KeuanganService $keuangan,
         KalenderProsesService $kalender,
         RekapPresensiService $rekapPresensi,
+        BlokAkademikService $blokService,
     ): View {
         $mahasiswa = $request->user()->mahasiswa;
         abort_if($mahasiswa === null, 403, 'Akun Anda belum terhubung ke data mahasiswa.');
@@ -30,7 +32,10 @@ class KrsController extends Controller
         $krs = $krsService->krsAktif($mahasiswa);
         $krs->load(['items.kelas.mataKuliah', 'items.kelas.dosen', 'items.kelas.komponenNilai']);
 
-        $dalamMasaKrs = $kalender->dalamMasaKrs($tahunAkademik);
+        $blok = $blokService->blokUntuk($mahasiswa, $tahunAkademik);
+        $dalamMasaKrs = $blok !== null
+            ? $blokService->dalamMasaKrs($blok)
+            : $kalender->dalamMasaKrs($tahunAkademik);
         $adaOverride = $kalender->adaOverrideKrs($mahasiswa, $tahunAkademik);
         $statusMahasiswa = $mahasiswa->status;
         $bolehUbahKrs = $krs->bisaDiubah() && $statusMahasiswa === 'aktif' && ($dalamMasaKrs || $adaOverride);
@@ -58,7 +63,11 @@ class KrsController extends Controller
             'diblokir' => $keuangan->blokirKrs($mahasiswa),
             'dalamMasaKrs' => $dalamMasaKrs,
             'adaOverride' => $adaOverride,
-            'masaKrsTeks' => $kalender->teksMasaKrs($tahunAkademik),
+            'masaKrsTeks' => $blok !== null
+                ? $blokService->teksMasaKrs($blok)
+                : $kalender->teksMasaKrs($tahunAkademik),
+            'blok' => $blok,
+            'modeBlok' => $blokService->mode(),
             'bolehUbahKrs' => $bolehUbahKrs,
             'kehadiran' => $rekapPresensi->ringkasUntukItems($krs->items, $mahasiswa),
             'ambangKehadiran' => $rekapPresensi->ambang(),

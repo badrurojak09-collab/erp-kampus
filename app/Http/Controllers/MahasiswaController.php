@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\MahasiswaRequest;
+use App\Models\BlokAkademik;
 use App\Models\Mahasiswa;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
@@ -118,6 +119,7 @@ class MahasiswaController extends Controller
         return view('master.mahasiswa.form', [
             'mahasiswa' => new Mahasiswa,
             'daftarProdi' => $this->daftarProdi(),
+            'daftarBlok' => BlokAkademik::with('tahunAkademik')->orderByDesc('tahun_akademik_id')->orderBy('urutan')->get(),
             'riwayatStatus' => collect(),
             'cutiAkademik' => collect(),
             'rekapPresensi' => ['ambang' => PengaturanSistem::kehadiranMinimal(), 'baris' => []],
@@ -145,6 +147,7 @@ class MahasiswaController extends Controller
         return view('master.mahasiswa.form', [
             'mahasiswa' => $mahasiswa,
             'daftarProdi' => $this->daftarProdi(),
+            'daftarBlok' => BlokAkademik::with('tahunAkademik')->orderByDesc('tahun_akademik_id')->orderBy('urutan')->get(),
             'riwayatStatus' => $mahasiswa->exists ? $mahasiswa->riwayatStatus()->with('pengguna')->get() : collect(),
             'cutiAkademik' => $mahasiswa->exists ? $mahasiswa->cutiAkademik()->with('tahunAkademik')->get() : collect(),
             'rekapPresensi' => $mahasiswa->exists ? $rekapPresensi->rekapMahasiswa($mahasiswa) : ['ambang' => $rekapPresensi->ambang(), 'baris' => []],

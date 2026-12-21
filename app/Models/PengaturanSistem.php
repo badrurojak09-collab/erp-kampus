@@ -45,6 +45,7 @@ class PengaturanSistem extends Model
         'feeder_username',
         'feeder_password',
         'feeder_aktif',
+        'mode_blok',
     ];
 
     protected function casts(): array

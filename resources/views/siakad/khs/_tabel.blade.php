@@ -24,7 +24,12 @@
                     @foreach ($semester['items'] as $item)
                         <tr>
                             <td class="px-5 py-2 text-slate-600">{{ $item['mata_kuliah']->kode }}</td>
-                            <td class="px-5 py-2">{{ $item['mata_kuliah']->nama }}</td>
+                            <td class="px-5 py-2">
+                                {{ $item['mata_kuliah']->nama }}
+                                @if (! empty($item['label_sumber']))
+                                    <span class="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-indigo-800">{{ $item['label_sumber'] }}</span>
+                                @endif
+                            </td>
                             <td class="px-5 py-2 text-slate-600">{{ $item['sks'] }}</td>
                             <td class="px-5 py-2 text-slate-600">{{ $item['nilai_akhir'] === null ? '-' : number_format($item['nilai_akhir'], 2, ',', '.') }}</td>
                             <td class="px-5 py-2 font-semibold text-slate-800">

@@ -18,6 +18,7 @@ class KrsService
         private readonly PenilaianService $penilaian,
         private readonly KeuanganService $keuangan,
         private readonly KalenderProsesService $kalender,
+        private readonly BlokAkademikService $blok,
     ) {}
 
     public function tahunAkademikAktif(): TahunAkademik
@@ -378,11 +379,31 @@ class KrsService
     {
         $tahunAkademik = $krs->tahunAkademik;
 
-        if ($tahunAkademik === null || $this->kalender->dalamMasaKrs($tahunAkademik)) {
+        if ($tahunAkademik === null) {
             return;
         }
 
         if ($this->kalender->adaOverrideKrs($krs->mahasiswa, $tahunAkademik)) {
+            return;
+        }
+
+        // Mode blok aktif: bila mahasiswa punya blok pada tahun akademik ini,
+        // jadwal KRS mengikuti blok. Tanpa blok, tetap pakai kalender akademik.
+        if ($this->blok->modeAktif()) {
+            $blok = $this->blok->blokUntuk($krs->mahasiswa, $tahunAkademik);
+
+            if ($blok !== null) {
+                if ($this->blok->dalamMasaKrs($blok)) {
+                    return;
+                }
+
+                throw ValidationException::withMessages([
+                    'krs' => 'Di luar masa KRS blok. '.$this->blok->teksMasaKrs($blok).'. KRS tidak dapat diubah atau diajukan. Hubungi admin akademik untuk override.',
+                ]);
+            }
+        }
+
+        if ($this->kalender->dalamMasaKrs($tahunAkademik)) {
             return;
         }
 

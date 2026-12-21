@@ -54,6 +54,7 @@ class FeederSyncController extends Controller
             'lanjut' => $request->session()->get('feeder_lanjut'),
             'chunk' => (int) config('feeder.chunk', 25),
             'jumlahTemuan' => $preflight->periksa()['total'],
+            'siapSinkronPengakuan' => $sync->siapSinkronPengakuan(),
         ]);
     }
 

@@ -126,16 +126,25 @@ class MenuNavigasi
 
         if ($pengguna->isAdminAkademik()) {
             $siakad[] = ['label' => 'Wisuda', 'rute' => 'wisuda.index', 'aktif' => ['wisuda.*']];
+            $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
+            $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
+            $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];
         }
 
         if ($pengguna->isDosen()) {
             $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*', 'rekap-presensi.*']];
             $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
             $siakad[] = ['label' => 'Bimbingan Skripsi', 'rute' => 'skripsi.bimbingan.index', 'aktif' => ['skripsi.bimbingan.*', 'skripsi.show', 'skripsi.nilai']];
+            $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
+            $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
+            $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];
         }
 
         if ($pengguna->isMahasiswa()) {
             $siakad[] = ['label' => 'Kartu Rencana Studi', 'rute' => 'krs.index', 'aktif' => ['krs.*']];
+            $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
+            $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
+            $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];
             $siakad[] = ['label' => 'Kartu Hasil Studi', 'rute' => 'khs.index', 'aktif' => ['khs.*']];
             $siakad[] = ['label' => 'Transkrip Akademik', 'rute' => 'transkrip.index', 'aktif' => ['transkrip.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];

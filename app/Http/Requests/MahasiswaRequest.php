@@ -35,6 +35,7 @@ class MahasiswaRequest extends FormRequest
             'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\-\s]+$/'],
             'email' => ['nullable', 'email', 'max:100'],
             'status' => ['required', Rule::in(array_keys(Mahasiswa::STATUS))],
+            'blok_akademik_id' => ['nullable', 'integer', 'exists:blok_akademik,id'],
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\BlokAkademikService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -63,6 +64,7 @@ class PengaturanSistemRequest extends FormRequest
             'feeder_password' => ['nullable', 'string', 'max:500'],
             'feeder_aktif' => ['nullable', 'boolean'],
             'hapus_feeder_password' => ['nullable', 'boolean'],
+            'mode_blok' => ['nullable', Rule::in(array_keys(BlokAkademikService::MODE))],
         ];
     }
 
@@ -98,6 +100,7 @@ class PengaturanSistemRequest extends FormRequest
             'feeder_username' => 'username Feeder',
             'feeder_password' => 'password Feeder',
             'feeder_aktif' => 'status aktif Feeder',
+            'mode_blok' => 'mode sistem blok',
         ];
     }
 }

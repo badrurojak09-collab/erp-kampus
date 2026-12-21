@@ -53,6 +53,11 @@ class TahunAkademik extends Model
         return $query->where('is_aktif', true);
     }
 
+    public function blokAkademik()
+    {
+        return $this->hasMany(BlokAkademik::class)->orderBy('urutan')->orderBy('id');
+    }
+
     public function getLabelAttribute(): string
     {
         return $this->tahun.' - Semester '.(self::LABEL_SEMESTER[$this->semester] ?? $this->semester);
