@@ -70,6 +70,13 @@ class PengaturanSistemRequest extends FormRequest
             'dokumen_tampilkan_logo' => ['nullable', 'boolean'],
             'dokumen_warna_aksen' => ['nullable', Rule::in(array_keys((array) config('dokumen.aksen', [])))],
             'dokumen_footer' => ['nullable', 'string', 'max:300'],
+            'qris_gambar' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:2048'],
+            'hapus_qris_gambar' => ['nullable', 'boolean'],
+            'qris_nama_merchant' => ['nullable', 'string', 'max:150'],
+            'qris_nmid' => ['nullable', 'string', 'max:50'],
+            'qris_catatan' => ['nullable', 'string', 'max:500'],
+            'qris_aktif' => ['nullable', 'boolean'],
+            'qris_batas_jam' => ['nullable', 'integer', 'min:1', 'max:168'],
         ];
     }
 
@@ -79,6 +86,8 @@ class PengaturanSistemRequest extends FormRequest
             'format_nim.regex' => 'Format NIM harus memuat penanda {urut}.',
             'logo.max' => 'Ukuran logo maksimal 1 MB.',
             'logo.mimes' => 'Logo harus berformat JPG atau PNG.',
+            'qris_gambar.max' => 'Ukuran gambar QRIS maksimal 2 MB.',
+            'qris_gambar.mimes' => 'Gambar QRIS harus berformat JPG atau PNG.',
         ];
     }
 
@@ -111,6 +120,12 @@ class PengaturanSistemRequest extends FormRequest
             'dokumen_tampilkan_logo' => 'tampilkan logo di dokumen',
             'dokumen_warna_aksen' => 'warna aksen dokumen',
             'dokumen_footer' => 'teks footer dokumen',
+            'qris_gambar' => 'gambar QRIS',
+            'qris_nama_merchant' => 'nama merchant',
+            'qris_nmid' => 'NMID',
+            'qris_catatan' => 'catatan pembayaran QRIS',
+            'qris_aktif' => 'status QRIS aktif',
+            'qris_batas_jam' => 'batas waktu pembayaran QRIS',
         ];
     }
 }

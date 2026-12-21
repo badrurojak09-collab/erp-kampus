@@ -1,10 +1,16 @@
 <?php
 
+use App\Http\Controllers\AkunKeuanganController;
 use App\Http\Controllers\BeasiswaController;
 use App\Http\Controllers\JenisTagihanController;
+use App\Http\Controllers\JurnalController;
 use App\Http\Controllers\KuitansiController;
 use App\Http\Controllers\LaporanController;
+use App\Http\Controllers\NeracaSaldoController;
 use App\Http\Controllers\PembayaranController;
+use App\Http\Controllers\QrisPembayaranController;
+use App\Http\Controllers\QrisPengaturanController;
+use App\Http\Controllers\RekapPenerimaanController;
 use App\Http\Controllers\TagihanController;
 use App\Http\Controllers\TagihanSayaController;
 use App\Http\Controllers\TarifTagihanController;
@@ -51,6 +57,7 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
     Route::middleware('role:super_admin|admin_keuangan|operator_prodi')->group(function () {
         Route::get('tagihan', [TagihanController::class, 'index'])->name('keuangan.tagihan.index');
         Route::get('pembayaran', [PembayaranController::class, 'index'])->name('keuangan.pembayaran.index');
+        Route::get('pembayaran-qris', [PembayaranController::class, 'qris'])->name('keuangan.pembayaran.qris');
         Route::get('kuitansi', [KuitansiController::class, 'index'])->name('keuangan.kuitansi.index');
         Route::get('tunggakan', [TunggakanController::class, 'index'])->name('keuangan.tunggakan.index');
         Route::get('laporan', [LaporanController::class, 'index'])->name('keuangan.laporan.index');
@@ -65,11 +72,34 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
     });
 
     Route::middleware('role:super_admin|admin_keuangan')->group(function () {
+        Route::get('qris/pengaturan', [QrisPengaturanController::class, 'edit'])->name('keuangan.qris.pengaturan');
+        Route::put('qris/pengaturan', [QrisPengaturanController::class, 'update'])->name('keuangan.qris.update');
+
+        Route::get('jurnal', [JurnalController::class, 'index'])->name('keuangan.jurnal.index');
+        Route::get('jurnal/cetak', [JurnalController::class, 'cetak'])->name('keuangan.jurnal.cetak');
+        Route::get('jurnal/pdf', [JurnalController::class, 'pdf'])->name('keuangan.jurnal.pdf');
+        Route::get('jurnal/{jurnal}', [JurnalController::class, 'show'])->whereNumber('jurnal')->name('keuangan.jurnal.show');
+
+        Route::get('akun', [AkunKeuanganController::class, 'index'])->name('keuangan.akun.index');
+        Route::post('akun', [AkunKeuanganController::class, 'store'])->name('keuangan.akun.store');
+        Route::put('akun/{akun}', [AkunKeuanganController::class, 'update'])->whereNumber('akun')->name('keuangan.akun.update');
+
+        Route::get('neraca-saldo', [NeracaSaldoController::class, 'index'])->name('keuangan.neraca.index');
+        Route::get('neraca-saldo/cetak', [NeracaSaldoController::class, 'cetak'])->name('keuangan.neraca.cetak');
+        Route::get('neraca-saldo/pdf', [NeracaSaldoController::class, 'pdf'])->name('keuangan.neraca.pdf');
+
+        Route::get('rekap-penerimaan', [RekapPenerimaanController::class, 'index'])->name('keuangan.rekap.index');
+        Route::get('rekap-penerimaan/cetak', [RekapPenerimaanController::class, 'cetak'])->name('keuangan.rekap.cetak');
+        Route::get('rekap-penerimaan/pdf', [RekapPenerimaanController::class, 'pdf'])->name('keuangan.rekap.pdf');
+        Route::get('rekap-penerimaan/csv', [RekapPenerimaanController::class, 'csv'])->name('keuangan.rekap.csv');
+        Route::get('rekap-penerimaan/xlsx', [RekapPenerimaanController::class, 'xlsx'])->name('keuangan.rekap.xlsx');
+
         Route::get('tagihan/generate', [TagihanController::class, 'generateForm'])->name('keuangan.tagihan.generate.create');
         Route::post('tagihan/generate', [TagihanController::class, 'generate'])->name('keuangan.tagihan.generate');
         Route::post('tagihan/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('keuangan.pembayaran.store');
         Route::post('pembayaran/{pembayaran}/verifikasi', [PembayaranController::class, 'verifikasi'])->name('keuangan.pembayaran.verifikasi');
         Route::post('pembayaran/{pembayaran}/tolak', [PembayaranController::class, 'tolak'])->name('keuangan.pembayaran.tolak');
+        Route::post('pembayaran/{pembayaran}/batalkan', [PembayaranController::class, 'batalkan'])->name('keuangan.pembayaran.batalkan');
         Route::post('tunggakan/{mahasiswa}/override', [TunggakanController::class, 'override'])->name('keuangan.tunggakan.override');
         Route::delete('tunggakan/{mahasiswa}/override', [TunggakanController::class, 'hapusOverride'])->name('keuangan.tunggakan.override.hapus');
     });
@@ -96,6 +126,9 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
     */
     Route::middleware('role:mahasiswa')->group(function () {
         Route::get('tagihan-saya', [TagihanSayaController::class, 'index'])->name('keuangan.tagihan-saya.index');
+        Route::post('tagihan/{tagihan}/bayar-qris', [QrisPembayaranController::class, 'mulai'])->whereNumber('tagihan')->name('keuangan.qris.mulai');
+        Route::get('qris/{pembayaran}', [QrisPembayaranController::class, 'show'])->whereNumber('pembayaran')->name('keuangan.qris.show');
+        Route::post('qris/{pembayaran}/bukti', [QrisPembayaranController::class, 'unggahBukti'])->whereNumber('pembayaran')->name('keuangan.qris.bukti');
         Route::get('kuitansi-saya', [KuitansiController::class, 'index'])->name('keuangan.kuitansi-saya.index');
     });
 });

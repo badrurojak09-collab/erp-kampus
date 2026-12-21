@@ -168,7 +168,13 @@ class MenuNavigasi
             $keuangan[] = ['label' => 'Tarif Tagihan', 'rute' => 'keuangan.tarif.index', 'aktif' => ['keuangan.tarif.*']];
             $keuangan[] = ['label' => 'Beasiswa', 'rute' => 'keuangan.beasiswa.index', 'aktif' => ['keuangan.beasiswa.*']];
             $keuangan[] = ['label' => 'Tagihan Mahasiswa', 'rute' => 'keuangan.tagihan.index', 'aktif' => ['keuangan.tagihan.*']];
-            $keuangan[] = ['label' => 'Verifikasi Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.*']];
+            $keuangan[] = ['label' => 'Verifikasi Pembayaran', 'rute' => 'keuangan.pembayaran.index', 'aktif' => ['keuangan.pembayaran.index', 'keuangan.pembayaran.verifikasi', 'keuangan.pembayaran.tolak', 'keuangan.pembayaran.batalkan']];
+            $keuangan[] = ['label' => 'Verifikasi QRIS', 'rute' => 'keuangan.pembayaran.qris', 'aktif' => ['keuangan.pembayaran.qris']];
+            $keuangan[] = ['label' => 'Pengaturan QRIS', 'rute' => 'keuangan.qris.pengaturan', 'aktif' => ['keuangan.qris.*']];
+            $keuangan[] = ['label' => 'Jurnal Umum', 'rute' => 'keuangan.jurnal.index', 'aktif' => ['keuangan.jurnal.*']];
+            $keuangan[] = ['label' => 'Bagan Akun', 'rute' => 'keuangan.akun.index', 'aktif' => ['keuangan.akun.*']];
+            $keuangan[] = ['label' => 'Neraca Saldo', 'rute' => 'keuangan.neraca.index', 'aktif' => ['keuangan.neraca.*']];
+            $keuangan[] = ['label' => 'Rekap Penerimaan', 'rute' => 'keuangan.rekap.index', 'aktif' => ['keuangan.rekap.*']];
             $keuangan[] = ['label' => 'Tunggakan & Blokir', 'rute' => 'keuangan.tunggakan.index', 'aktif' => ['keuangan.tunggakan.*']];
             $keuangan[] = ['label' => 'Kuitansi', 'rute' => 'keuangan.kuitansi.index', 'aktif' => ['keuangan.kuitansi.*']];
             $keuangan[] = ['label' => 'Laporan Keuangan', 'rute' => 'keuangan.laporan.index', 'aktif' => ['keuangan.laporan.*']];

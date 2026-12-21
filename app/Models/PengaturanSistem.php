@@ -51,6 +51,12 @@ class PengaturanSistem extends Model
         'dokumen_tampilkan_logo',
         'dokumen_warna_aksen',
         'dokumen_footer',
+        'qris_gambar',
+        'qris_nama_merchant',
+        'qris_nmid',
+        'qris_catatan',
+        'qris_aktif',
+        'qris_batas_jam',
     ];
 
     protected function casts(): array
@@ -66,6 +72,8 @@ class PengaturanSistem extends Model
             'feeder_password' => 'encrypted',
             'feeder_aktif' => 'boolean',
             'dokumen_tampilkan_logo' => 'boolean',
+            'qris_aktif' => 'boolean',
+            'qris_batas_jam' => 'integer',
         ];
     }
 
@@ -219,6 +227,28 @@ class PengaturanSistem extends Model
         ]));
 
         return array_merge(['label' => $data['label'] ?? $kunci], $dasar);
+    }
+
+    /**
+     * Konfigurasi QRIS statis dengan nilai bawaan aman bila kolom belum ada.
+     *
+     * @return array<string, mixed>
+     */
+    public function qrisConfig(): array
+    {
+        $gambar = $this->nilaiDokumen('qris_gambar', null);
+        $path = $gambar ? public_path('uploads/'.$gambar) : null;
+
+        return [
+            'gambar' => $gambar,
+            'gambar_url' => $gambar ? asset('uploads/'.$gambar) : null,
+            'gambar_ada' => $path !== null && is_file($path),
+            'nama_merchant' => (string) $this->nilaiDokumen('qris_nama_merchant', ''),
+            'nmid' => (string) $this->nilaiDokumen('qris_nmid', ''),
+            'catatan' => (string) $this->nilaiDokumen('qris_catatan', 'Cantumkan NIM dan nominal unik pada berita pembayaran.'),
+            'aktif' => (bool) $this->nilaiDokumen('qris_aktif', false),
+            'batas_jam' => max(1, (int) $this->nilaiDokumen('qris_batas_jam', 24)),
+        ];
     }
 
     public static function kehadiranMinimal(): float

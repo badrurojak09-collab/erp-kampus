@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\BatalkanPembayaranRequest;
 use App\Http\Requests\PembayaranRequest;
 use App\Http\Requests\TolakPembayaranRequest;
 use App\Models\Pembayaran;
@@ -42,7 +43,22 @@ class PembayaranController extends Controller
             'prodi' => Prodi::orderBy('nama')->get(),
             'prodiId' => $prodiId,
             'menunggu' => Pembayaran::where('status', 'menunggu')->count(),
+            'menungguQris' => Pembayaran::where('metode', 'qris')->where('status', 'menunggu')->count(),
         ]);
+    }
+
+    public function qris(Request $request): View
+    {
+        $this->authorize('viewAny', Pembayaran::class);
+
+        $pembayaran = Pembayaran::query()
+            ->with(['tagihan.mahasiswa.prodi', 'tagihan.jenisTagihan', 'verifikator', 'kuitansi'])
+            ->where('metode', 'qris')
+            ->where('status', 'menunggu')
+            ->orderByDesc('id')
+            ->paginate(15);
+
+        return view('keuangan.pembayaran.qris', compact('pembayaran'));
     }
 
     public function store(PembayaranRequest $request, Tagihan $tagihan, PembayaranService $service): RedirectResponse
@@ -62,7 +78,7 @@ class PembayaranController extends Controller
 
         $service->verifikasi($pembayaran, request()->user());
 
-        return back()->with('sukses', 'Pembayaran terverifikasi. Kuitansi '.$pembayaran->fresh()->kuitansi?->nomor.' dibuat.');
+        return back()->with('sukses', 'Pembayaran terverifikasi. Kuitansi '.$pembayaran->fresh()->kuitansi?->nomor.' dibuat dan jurnal tercatat.');
     }
 
     public function tolak(TolakPembayaranRequest $request, Pembayaran $pembayaran, PembayaranService $service): RedirectResponse
@@ -74,5 +90,16 @@ class PembayaranController extends Controller
         $service->tolak($pembayaran, $user, $request->validated()['catatan']);
 
         return back()->with('sukses', 'Pembayaran ditolak.');
+    }
+
+    public function batalkan(BatalkanPembayaranRequest $request, Pembayaran $pembayaran, PembayaranService $service): RedirectResponse
+    {
+        $this->authorize('verifikasi', Pembayaran::class);
+
+        /** @var User $user */
+        $user = $request->user();
+        $service->batalkan($pembayaran, $user, $request->validated()['catatan']);
+
+        return back()->with('sukses', 'Pembayaran dibatalkan dan jurnal pembalik dibuat.');
     }
 }

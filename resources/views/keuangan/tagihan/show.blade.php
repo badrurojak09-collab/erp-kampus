@@ -11,6 +11,12 @@
         @include('partials.dokumen-pratinjau')
 
         <div class="flex flex-wrap gap-2">
+            @if (auth()->user()->isMahasiswa() && $qrisAktif && $tagihan->sisa() > 0)
+                <form method="POST" action="{{ route('keuangan.qris.mulai', $tagihan) }}">
+                    @csrf
+                    <button type="submit" class="inline-block rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800">Bayar QRIS</button>
+                </form>
+            @endif
             <a href="{{ route('keuangan.tagihan.cetak', $tagihan) }}" target="_blank" rel="noopener"
                class="inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak Invoice</a>
             <a href="{{ route('keuangan.tagihan.pdf', $tagihan) }}"

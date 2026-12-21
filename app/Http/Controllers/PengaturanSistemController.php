@@ -7,6 +7,7 @@ use App\Models\PengaturanSistem;
 use App\Models\TahunAkademik;
 use App\Services\Feeder\FeederSyncService;
 use App\Services\GoogleDriveService;
+use App\Services\QrisService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
@@ -30,6 +31,9 @@ class PengaturanSistemController extends Controller
             'pilihanTemplatKeuangan' => PengaturanSistem::pilihanTemplatKeuangan(),
             'pilihanAksenDokumen' => PengaturanSistem::pilihanAksenDokumen(),
             'dokumenConfig' => $pengaturan->dokumenConfig(),
+            'qris' => $pengaturan->qrisConfig(),
+            'qrisAction' => route('pengaturan-sistem.update'),
+            'qrisDalamPengaturan' => true,
         ]);
     }
 
@@ -38,7 +42,7 @@ class PengaturanSistemController extends Controller
         $pengaturan = PengaturanSistem::aktif();
         $this->authorize('update', $pengaturan);
 
-        $data = $request->safe()->except(['logo', 'hapus_logo', 'hapus_google_drive', 'hapus_feeder_password']);
+        $data = $request->safe()->except(['logo', 'hapus_logo', 'hapus_google_drive', 'hapus_feeder_password', 'qris_gambar', 'hapus_qris_gambar']);
 
         if ($request->boolean('hapus_google_drive')) {
             $data['google_drive_kredensial'] = null;
@@ -95,6 +99,14 @@ class PengaturanSistemController extends Controller
         }
 
         $pengaturan->update($data);
+
+        if ($request->hasAny(['qris_nama_merchant', 'qris_nmid', 'qris_catatan', 'qris_aktif', 'qris_batas_jam', 'qris_gambar', 'hapus_qris_gambar'])) {
+            $qris = app(QrisService::class);
+            $dataQris = $request->safe()->only(['qris_nama_merchant', 'qris_nmid', 'qris_catatan', 'qris_batas_jam']);
+            $dataQris['qris_aktif'] = $request->boolean('qris_aktif');
+            $dataQris['qris_batas_jam'] = max(1, (int) ($dataQris['qris_batas_jam'] ?? $pengaturan->qrisConfig()['batas_jam']));
+            $qris->simpanPengaturan($pengaturan, $dataQris, $request->file('qris_gambar'), $request->boolean('hapus_qris_gambar'));
+        }
 
         if (! empty($data['tahun_akademik_id'])) {
             TahunAkademik::whereKeyNot($data['tahun_akademik_id'])->update(['is_aktif' => false]);

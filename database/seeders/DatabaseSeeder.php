@@ -35,6 +35,7 @@ class DatabaseSeeder extends Seeder
             BeasiswaSeeder::class,
             TagihanSeeder::class,
             PembayaranKeuanganSeeder::class,
+            AkuntansiSeeder::class,
             UnitKerjaSeeder::class,
             JabatanSeeder::class,
             PegawaiSeeder::class,

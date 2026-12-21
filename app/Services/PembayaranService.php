@@ -11,6 +11,8 @@ use Illuminate\Validation\ValidationException;
 
 class PembayaranService
 {
+    public function __construct(private readonly JurnalService $jurnal) {}
+
     /**
      * Catat pembayaran baru. Pembayaran masuk sebagai menunggu verifikasi.
      *
@@ -57,6 +59,7 @@ class PembayaranService
 
             $this->buatKuitansi($pembayaran);
             $this->sinkronkanStatus($pembayaran->tagihan);
+            $this->jurnal->catatPembayaran($pembayaran->fresh(), $verifikator);
         });
     }
 
@@ -68,12 +71,40 @@ class PembayaranService
             ]);
         }
 
-        $pembayaran->update([
-            'status' => 'ditolak',
-            'catatan' => $catatan,
-            'diverifikasi_oleh_id' => $verifikator->id,
-            'diverifikasi_at' => now(),
-        ]);
+        DB::transaction(function () use ($pembayaran, $verifikator, $catatan) {
+            $pembayaran->update([
+                'status' => 'ditolak',
+                'catatan' => $catatan,
+                'diverifikasi_oleh_id' => $verifikator->id,
+                'diverifikasi_at' => now(),
+            ]);
+
+            $this->jurnal->balikPembayaran($pembayaran, $verifikator, 'Penolakan pembayaran');
+        });
+    }
+
+    /**
+     * Batalkan pembayaran yang sudah terverifikasi dan balik jurnalnya.
+     */
+    public function batalkan(Pembayaran $pembayaran, User $verifikator, string $catatan): void
+    {
+        if ($pembayaran->status !== 'terverifikasi') {
+            throw ValidationException::withMessages([
+                'pembayaran' => 'Hanya pembayaran terverifikasi yang dapat dibatalkan.',
+            ]);
+        }
+
+        DB::transaction(function () use ($pembayaran, $verifikator, $catatan) {
+            $pembayaran->update([
+                'status' => 'ditolak',
+                'catatan' => $catatan,
+                'diverifikasi_oleh_id' => $verifikator->id,
+                'diverifikasi_at' => now(),
+            ]);
+
+            $this->jurnal->balikPembayaran($pembayaran, $verifikator, $catatan);
+            $this->sinkronkanStatus($pembayaran->tagihan);
+        });
     }
 
     public function sinkronkanStatus(Tagihan $tagihan): void

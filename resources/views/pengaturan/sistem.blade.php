@@ -259,6 +259,14 @@
                 </div>
             </div>
 
+            <div id="qris" class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Pembayaran QRIS Statis</h2>
+                <p class="mb-4 text-xs text-slate-500">
+                    QRIS statis milik kampus. Admin keuangan juga dapat mengubah bagian ini dari menu Pengaturan QRIS.
+                </p>
+                @include('keuangan.qris._form', ['qris' => $qris])
+            </div>
+
             <div id="templat-dokumen" class="border-t border-slate-100 pt-4">
                 <h2 class="mb-1 text-sm font-semibold text-slate-900">Templat Dokumen PDF dan Cetak</h2>
                 <p class="mb-4 text-xs text-slate-500">

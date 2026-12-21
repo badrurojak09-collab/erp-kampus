@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\AkunKeuangan;
 use App\Models\AnggotaPerpustakaan;
 use App\Models\Aset;
 use App\Models\Beasiswa;
@@ -10,6 +11,7 @@ use App\Models\Cuti;
 use App\Models\CutiAkademik;
 use App\Models\Jabatan;
 use App\Models\JenisTagihan;
+use App\Models\Jurnal;
 use App\Models\Kelas;
 use App\Models\Krs;
 use App\Models\Kuitansi;
@@ -37,6 +39,7 @@ use App\Observers\NilaiObserver;
 use App\Observers\PembayaranObserver;
 use App\Observers\RevisiNilaiObserver;
 use App\Observers\TagihanObserver;
+use App\Policies\AkunKeuanganPolicy;
 use App\Policies\AnggotaPerpustakaanPolicy;
 use App\Policies\AsetPolicy;
 use App\Policies\BeasiswaPolicy;
@@ -45,6 +48,7 @@ use App\Policies\CutiAkademikPolicy;
 use App\Policies\CutiPolicy;
 use App\Policies\JabatanPolicy;
 use App\Policies\JenisTagihanPolicy;
+use App\Policies\JurnalPolicy;
 use App\Policies\KelasPolicy;
 use App\Policies\KrsPolicy;
 use App\Policies\KuitansiPolicy;
@@ -128,6 +132,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Skripsi::class, SkripsiPolicy::class);
         Gate::policy(Yudisium::class, YudisiumPolicy::class);
         Gate::policy(Wisuda::class, WisudaPolicy::class);
+        Gate::policy(Jurnal::class, JurnalPolicy::class);
+        Gate::policy(AkunKeuangan::class, AkunKeuanganPolicy::class);
 
         Nilai::observe(NilaiObserver::class);
         Kelas::observe(KelasObserver::class);

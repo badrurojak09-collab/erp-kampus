@@ -16,6 +16,7 @@ class Pembayaran extends Model
         'tunai' => 'Tunai',
         'va' => 'Virtual Account',
         'e_wallet' => 'E-Wallet',
+        'qris' => 'QRIS',
     ];
 
     public const STATUS = [
@@ -36,6 +37,10 @@ class Pembayaran extends Model
         'catatan',
         'diverifikasi_oleh_id',
         'diverifikasi_at',
+        'kode_unik',
+        'bukti_bayar',
+        'qris_expired_at',
+        'nomor_qris',
     ];
 
     protected function casts(): array
@@ -44,6 +49,8 @@ class Pembayaran extends Model
             'tanggal_bayar' => 'date',
             'nominal' => 'decimal:2',
             'diverifikasi_at' => 'datetime',
+            'kode_unik' => 'integer',
+            'qris_expired_at' => 'datetime',
         ];
     }
 
@@ -70,5 +77,32 @@ class Pembayaran extends Model
     public function getLabelStatusAttribute(): string
     {
         return self::STATUS[$this->status] ?? $this->status;
+    }
+
+    public function isQris(): bool
+    {
+        return $this->metode === 'qris';
+    }
+
+    public function getBuktiUrlAttribute(): ?string
+    {
+        return $this->bukti_bayar ? asset('uploads/'.$this->bukti_bayar) : null;
+    }
+
+    public function qrisKedaluwarsa(): bool
+    {
+        return $this->isQris()
+            && $this->status === 'menunggu'
+            && $this->qris_expired_at !== null
+            && $this->qris_expired_at->isPast();
+    }
+
+    public function getSisaDetikQrisAttribute(): int
+    {
+        if (! $this->isQris() || $this->qris_expired_at === null) {
+            return 0;
+        }
+
+        return max(0, now()->diffInSeconds($this->qris_expired_at, false));
     }
 }

@@ -10,6 +10,7 @@ use App\Models\Tagihan;
 use App\Models\TahunAkademik;
 use App\Services\KeuanganService;
 use App\Services\PdfService;
+use App\Services\QrisService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -129,6 +130,7 @@ class TagihanController extends Controller
         return view('keuangan.tagihan.show', [
             'tagihan' => $tagihan,
             'bolehKelola' => auth()->user()->isAdminKeuangan(),
+            'qrisAktif' => app(QrisService::class)->aktif(),
         ]);
     }
 
