@@ -3,63 +3,70 @@
 @section('judul', 'Laporan AMI')
 
 @section('konten')
-    @include('partials.kop')
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Laporan Audit Mutu Internal (AMI)</h1>
-    <p class="text-center text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
-    <h2 class="mt-5 text-sm font-semibold uppercase">Rekap per Periode</h2>
-    <table class="mt-2 w-full border-collapse text-xs">
+    <div class="judul-blok">
+        <h1>Laporan Audit Mutu Internal (AMI)</h1>
+        <p class="judul-keterangan">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
+    </div>
+
+    <h2 class="bagian-judul">Rekap per Periode</h2>
+    <table class="tabel-data" style="font-size:8.2pt">
         <thead>
-            <tr class="border-b border-slate-400 text-left">
-                <th class="py-2">Periode</th>
-                <th class="py-2">Status</th>
-                <th class="py-2 text-right">Tugas</th>
-                <th class="py-2 text-right">Instrumen</th>
-                <th class="py-2 text-right">Skor</th>
-                <th class="py-2 text-right">Temuan</th>
-                <th class="py-2 text-right">Selesai</th>
+            <tr>
+                <th>Periode</th>
+                <th>Status</th>
+                <th class="kanan">Tugas</th>
+                <th class="kanan">Instrumen</th>
+                <th class="kanan">Skor</th>
+                <th class="kanan">Temuan</th>
+                <th class="kanan">Selesai</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($rekap as $item)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $item['nama'] }}</td>
-                    <td class="py-1.5">{{ $item['status'] }}</td>
-                    <td class="py-1.5 text-right">{{ $item['tugas'] }}</td>
-                    <td class="py-1.5 text-right">{{ $item['instrumen'] }}</td>
-                    <td class="py-1.5 text-right">{{ number_format($item['skor'], 1, ',', '.') }}%</td>
-                    <td class="py-1.5 text-right">{{ $item['temuan'] }}</td>
-                    <td class="py-1.5 text-right">{{ $item['selesai'] }}</td>
+                <tr>
+                    <td>{{ $item['nama'] }}</td>
+                    <td>{{ $item['status'] }}</td>
+                    <td class="kanan">{{ $item['tugas'] }}</td>
+                    <td class="kanan">{{ $item['instrumen'] }}</td>
+                    <td class="kanan">{{ number_format($item['skor'], 1, ',', '.') }}%</td>
+                    <td class="kanan">{{ $item['temuan'] }}</td>
+                    <td class="kanan">{{ $item['selesai'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="py-4 text-center text-slate-500">Belum ada periode AMI.</td></tr>
+                <tr><td colspan="7" class="teks-redup" style="text-align:center">Belum ada periode AMI.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2 class="mt-6 text-sm font-semibold uppercase">Rincian Temuan</h2>
-    <table class="mt-2 w-full border-collapse text-xs">
+    <h2 class="bagian-judul">Rincian Temuan</h2>
+    <table class="tabel-data" style="font-size:8.2pt">
         <thead>
-            <tr class="border-b border-slate-400 text-left">
-                <th class="py-2">Periode</th>
-                <th class="py-2">Unit</th>
-                <th class="py-2">Kategori</th>
-                <th class="py-2">Uraian</th>
-                <th class="py-2">Status</th>
+            <tr>
+                <th style="width:12%">Periode</th>
+                <th style="width:16%">Unit</th>
+                <th style="width:12%">Kategori</th>
+                <th>Uraian</th>
+                <th style="width:12%">Status</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($rincian as $item)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $item['periode'] }}</td>
-                    <td class="py-1.5">{{ $item['unit'] }}</td>
-                    <td class="py-1.5">{{ $item['kategori'] }}</td>
-                    <td class="py-1.5">{{ $item['uraian'] }}</td>
-                    <td class="py-1.5">{{ $item['status'] }}</td>
+                <tr>
+                    <td>{{ $item['periode'] }}</td>
+                    <td>{{ $item['unit'] }}</td>
+                    <td>{{ $item['kategori'] }}</td>
+                    <td>{{ $item['uraian'] }}</td>
+                    <td>{{ $item['status'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="py-4 text-center text-slate-500">Belum ada temuan.</td></tr>
+                <tr><td colspan="5" class="teks-redup" style="text-align:center">Belum ada temuan.</td></tr>
             @endforelse
         </tbody>
     </table>

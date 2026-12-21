@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\PengaturanSistem;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Illuminate\Http\Response;
@@ -9,7 +10,8 @@ use Illuminate\Http\Response;
 class PdfService
 {
     /**
-     * Render view cetak menjadi PDF dengan kop, CSS aplikasi, dan nomor halaman.
+     * Render view cetak menjadi PDF A4 portrait dengan kop, templat aktif, dan nomor halaman.
+     * Semua aset memakai font lokal Dompdf; tidak ada permintaan ke CDN.
      *
      * @param  array<string, mixed>  $data
      */
@@ -17,15 +19,14 @@ class PdfService
     {
         $data['pdf'] = true;
 
-        $html = view($view, $data)->render();
-        $css = $this->cssAplikasi();
+        $sistem = PengaturanSistem::aktif();
+        $dokumen = $data['dokumen'] ?? $sistem->dokumenConfig();
+        $data['dokumen'] = $dokumen;
 
-        if ($css !== '') {
-            $html = str_replace('</head>', '<style>'.$css.'</style></head>', $html);
-        }
+        $html = view($view, $data)->render();
 
         $options = new Options;
-        $options->set('isRemoteEnabled', true);
+        $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);
         $options->set('defaultFont', 'DejaVu Sans');
         $options->set('chroot', [base_path(), public_path()]);
@@ -36,14 +37,24 @@ class PdfService
         $dompdf->render();
 
         $canvas = $dompdf->getCanvas();
-        $font = $dompdf->getFontMetrics()->getFont('Helvetica');
+        $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
+        $warna = $this->warnaRgb((string) ($dokumen['gelap'] ?? '#153024'));
+        $lebar = $canvas->get_width();
+        $tinggi = $canvas->get_height();
+
+        $kakiKiri = trim($sistem->nama_institusi.' · '.($dokumen['footer'] ?? ''));
+        if (mb_strlen($kakiKiri) > 110) {
+            $kakiKiri = mb_substr($kakiKiri, 0, 107).'...';
+        }
+
+        $canvas->page_text(34, $tinggi - 24, $kakiKiri, $font, 7.2, $warna);
         $canvas->page_text(
-            $canvas->get_width() - 150,
-            $canvas->get_height() - 28,
+            $lebar - 130,
+            $tinggi - 24,
             'Halaman {PAGE_NUM} dari {PAGE_COUNT}',
             $font,
-            9,
-            [0.35, 0.35, 0.35],
+            7.8,
+            $warna,
         );
 
         $disposisi = $unduh ? 'attachment' : 'inline';
@@ -54,23 +65,25 @@ class PdfService
         ]);
     }
 
-    private function cssAplikasi(): string
+    /**
+     * @return array{0: float, 1: float, 2: float}
+     */
+    private function warnaRgb(string $hex): array
     {
-        $manifestPath = public_path('build/manifest.json');
+        $hex = ltrim(trim($hex), '#');
 
-        if (! is_file($manifestPath)) {
-            return '';
+        if (strlen($hex) === 3) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
         }
 
-        $manifest = json_decode((string) file_get_contents($manifestPath), true);
-        $berkas = $manifest['resources/css/app.css']['file'] ?? null;
-
-        if (! is_string($berkas)) {
-            return '';
+        if (strlen($hex) !== 6 || ! ctype_xdigit($hex)) {
+            return [0.10, 0.18, 0.14];
         }
 
-        $path = public_path('build/'.$berkas);
-
-        return is_file($path) ? (string) file_get_contents($path) : '';
+        return [
+            hexdec(substr($hex, 0, 2)) / 255,
+            hexdec(substr($hex, 2, 2)) / 255,
+            hexdec(substr($hex, 4, 2)) / 255,
+        ];
     }
 }

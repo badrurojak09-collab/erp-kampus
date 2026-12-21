@@ -65,6 +65,11 @@ class PengaturanSistemRequest extends FormRequest
             'feeder_aktif' => ['nullable', 'boolean'],
             'hapus_feeder_password' => ['nullable', 'boolean'],
             'mode_blok' => ['nullable', Rule::in(array_keys(BlokAkademikService::MODE))],
+            'templat_surat' => ['nullable', Rule::in(array_keys((array) config('dokumen.templat_surat', [])))],
+            'templat_keuangan' => ['nullable', Rule::in(array_keys((array) config('dokumen.templat_keuangan', [])))],
+            'dokumen_tampilkan_logo' => ['nullable', 'boolean'],
+            'dokumen_warna_aksen' => ['nullable', Rule::in(array_keys((array) config('dokumen.aksen', [])))],
+            'dokumen_footer' => ['nullable', 'string', 'max:300'],
         ];
     }
 
@@ -101,6 +106,11 @@ class PengaturanSistemRequest extends FormRequest
             'feeder_password' => 'password Feeder',
             'feeder_aktif' => 'status aktif Feeder',
             'mode_blok' => 'mode sistem blok',
+            'templat_surat' => 'templat surat',
+            'templat_keuangan' => 'templat kuitansi dan invoice',
+            'dokumen_tampilkan_logo' => 'tampilkan logo di dokumen',
+            'dokumen_warna_aksen' => 'warna aksen dokumen',
+            'dokumen_footer' => 'teks footer dokumen',
         ];
     }
 }

@@ -3,38 +3,45 @@
 @section('judul', 'Rekap Akreditasi')
 
 @section('konten')
-    @include('partials.kop')
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Rekap Akreditasi Institusi dan Program Studi</h1>
-    <p class="text-center text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
-    <table class="mt-6 w-full border-collapse text-sm">
+    <div class="judul-blok">
+        <h1>Rekap Akreditasi Institusi dan Program Studi</h1>
+        <p class="judul-keterangan">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
+    </div>
+
+    <table class="tabel-data" style="font-size:8.2pt">
         <thead>
-            <tr class="border-b border-slate-400 text-left">
-                <th class="py-2">Unit</th>
-                <th class="py-2">Peringkat</th>
-                <th class="py-2">Lembaga</th>
-                <th class="py-2">Nomor SK</th>
-                <th class="py-2">Tanggal SK</th>
-                <th class="py-2">Masa Berlaku</th>
-                <th class="py-2">Status</th>
-                <th class="py-2">Dasar Hukum / Rujukan</th>
+            <tr>
+                <th>Unit</th>
+                <th>Peringkat</th>
+                <th>Lembaga</th>
+                <th>Nomor SK</th>
+                <th>Tanggal SK</th>
+                <th>Masa Berlaku</th>
+                <th>Status</th>
+                <th>Dasar Hukum / Rujukan</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($akreditasi['baris'] as $item)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $item['unit'] }}</td>
-                    <td class="py-1.5">{{ $item['peringkat'] }}</td>
-                    <td class="py-1.5">{{ $item['lembaga'] }}</td>
-                    <td class="py-1.5">{{ $item['nomor_sk'] }}</td>
-                    <td class="py-1.5">{{ $item['tanggal_sk'] }}</td>
-                    <td class="py-1.5">{{ $item['masa_berlaku_akhir'] }}</td>
-                    <td class="py-1.5">{{ $item['label'] }}</td>
-                    <td class="py-1.5">{{ $item['dasar_hukum'] ?? '-' }}</td>
+                <tr>
+                    <td>{{ $item['unit'] }}</td>
+                    <td class="tebal">{{ $item['peringkat'] }}</td>
+                    <td>{{ $item['lembaga'] }}</td>
+                    <td>{{ $item['nomor_sk'] }}</td>
+                    <td>{{ $item['tanggal_sk'] }}</td>
+                    <td>{{ $item['masa_berlaku_akhir'] }}</td>
+                    <td>{{ $item['label'] }}</td>
+                    <td>{{ $item['dasar_hukum'] ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8" class="py-4 text-center text-slate-500">Belum ada data akreditasi.</td></tr>
+                <tr><td colspan="8" class="teks-redup" style="text-align:center">Belum ada data akreditasi.</td></tr>
             @endforelse
         </tbody>
     </table>

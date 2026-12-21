@@ -3,45 +3,62 @@
 @section('judul', 'Notulen RTM')
 
 @section('konten')
-    @include('partials.kop')
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+        $kota = $sistem->alamat ? trim(explode(',', $sistem->alamat)[count(explode(',', $sistem->alamat)) - 1]) : 'Bandung';
+    @endphp
 
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Notulen Rapat Tinjauan Manajemen</h1>
-    <p class="text-center text-sm text-slate-600">{{ $rtm->tanggal?->locale('id')->translatedFormat('d F Y') }} &middot; {{ $rtm->tahunAkademik?->label ?? '-' }}</p>
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
-    <h2 class="mt-5 text-sm font-semibold uppercase">Agenda</h2>
-    <p class="mt-1 whitespace-pre-line text-sm">{{ $rtm->agenda }}</p>
+    <div class="judul-blok">
+        <h1>Notulen Rapat Tinjauan Manajemen</h1>
+        <p class="judul-keterangan">{{ $rtm->tanggal?->locale('id')->translatedFormat('d F Y') }} &middot; {{ $rtm->tahunAkademik?->label ?? '-' }}</p>
+    </div>
 
-    <h2 class="mt-4 text-sm font-semibold uppercase">Peserta</h2>
-    <p class="mt-1 whitespace-pre-line text-sm">{{ $rtm->peserta ?: '-' }}</p>
+    <div class="isi">
+        <h2 class="bagian-judul">Agenda</h2>
+        <p style="white-space:pre-line">{{ $rtm->agenda }}</p>
 
-    <h2 class="mt-4 text-sm font-semibold uppercase">Notulen</h2>
-    <p class="mt-1 whitespace-pre-line text-sm">{{ $rtm->notulen ?: '-' }}</p>
+        <h2 class="bagian-judul">Peserta</h2>
+        <p style="white-space:pre-line">{{ $rtm->peserta ?: '-' }}</p>
 
-    <h2 class="mt-5 text-sm font-semibold uppercase">Keputusan &amp; Tindak Lanjut</h2>
-    <table class="mt-2 w-full border-collapse text-xs">
-        <thead>
-            <tr class="border-b border-slate-400 text-left">
-                <th class="py-2">No</th>
-                <th class="py-2">Uraian</th>
-                <th class="py-2">Penanggung Jawab</th>
-                <th class="py-2">Tenggat</th>
-                <th class="py-2">Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse ($rtm->tindakLanjut as $item)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $loop->iteration }}</td>
-                    <td class="py-1.5">{{ $item->uraian }}</td>
-                    <td class="py-1.5">{{ $item->penanggung_jawab ?? '-' }}</td>
-                    <td class="py-1.5">{{ $item->tenggat?->format('d/m/Y') ?? '-' }}</td>
-                    <td class="py-1.5">{{ $item->label_status }}</td>
+        <h2 class="bagian-judul">Notulen</h2>
+        <p style="white-space:pre-line">{{ $rtm->notulen ?: '-' }}</p>
+
+        <h2 class="bagian-judul">Keputusan &amp; Tindak Lanjut</h2>
+        <table class="tabel-data">
+            <thead>
+                <tr>
+                    <th class="tengah" style="width:5%">No</th>
+                    <th>Uraian</th>
+                    <th>Penanggung Jawab</th>
+                    <th style="width:13%">Tenggat</th>
+                    <th style="width:14%">Status</th>
                 </tr>
-            @empty
-                <tr><td colspan="5" class="py-4 text-center text-slate-500">Belum ada tindak lanjut.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @forelse ($rtm->tindakLanjut as $item)
+                    <tr>
+                        <td class="tengah">{{ $loop->iteration }}</td>
+                        <td>{{ $item->uraian }}</td>
+                        <td>{{ $item->penanggung_jawab ?? '-' }}</td>
+                        <td>{{ $item->tenggat?->format('d/m/Y') ?? '-' }}</td>
+                        <td>{{ $item->label_status }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="teks-redup" style="text-align:center">Belum ada tindak lanjut.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-    <p class="mt-8 text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
+    @php
+        $penandatangan = [[
+            'tempat_tanggal' => $kota.', '.($rtm->tanggal?->locale('id')->translatedFormat('d F Y') ?? now()->locale('id')->translatedFormat('d F Y')),
+            'jabatan' => 'Pimpinan Rapat',
+            'nama' => 'Biro Penjaminan Mutu',
+        ]];
+    @endphp
+    @include('partials.ttd', ['penandatangan' => $penandatangan])
 @endsection

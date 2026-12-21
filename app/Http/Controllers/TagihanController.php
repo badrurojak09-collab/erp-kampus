@@ -9,10 +9,12 @@ use App\Models\Prodi;
 use App\Models\Tagihan;
 use App\Models\TahunAkademik;
 use App\Services\KeuanganService;
+use App\Services\PdfService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class TagihanController extends Controller
 {
@@ -128,5 +130,29 @@ class TagihanController extends Controller
             'tagihan' => $tagihan,
             'bolehKelola' => auth()->user()->isAdminKeuangan(),
         ]);
+    }
+
+    public function cetak(Tagihan $tagihan, PdfService $pdf): Response
+    {
+        return $this->renderInvoice($tagihan, $pdf, false);
+    }
+
+    public function pdf(Tagihan $tagihan, PdfService $pdf): Response
+    {
+        return $this->renderInvoice($tagihan, $pdf, true);
+    }
+
+    private function renderInvoice(Tagihan $tagihan, PdfService $pdf, bool $unduh): Response
+    {
+        $this->authorize('view', $tagihan);
+
+        $tagihan->load(['mahasiswa.prodi', 'jenisTagihan', 'tahunAkademik', 'beasiswa', 'pembayaran']);
+
+        return $pdf->render(
+            'keuangan.tagihan.cetak',
+            compact('tagihan'),
+            'invoice-'.str_replace('/', '-', (string) $tagihan->nomor).'.pdf',
+            $unduh,
+        );
     }
 }

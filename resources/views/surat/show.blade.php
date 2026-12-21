@@ -20,6 +20,8 @@
             </div>
         </div>
 
+        @include('partials.dokumen-pratinjau')
+
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 class="text-lg font-semibold text-slate-900">{{ $surat->perihal }}</h2>
             <p class="font-mono text-sm text-slate-500">{{ $surat->nomor_surat ?? '(belum bernomor)' }}</p>

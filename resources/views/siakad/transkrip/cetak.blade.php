@@ -3,22 +3,27 @@
 @section('judul', 'Transkrip '.$mahasiswa->nim)
 
 @section('konten')
-    @include('partials.kop')
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Transkrip Akademik</h1>
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <div class="mt-6">
-        @include('siakad.khs._identitas')
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
+
+    <div class="judul-blok">
+        <h1>Transkrip Akademik</h1>
+        <p class="judul-keterangan">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
     </div>
 
-    <div class="mt-4">
-        @include('siakad.khs._tabel', ['tampilkanIps' => true])
-    </div>
+    @include('siakad.khs._identitas-cetak')
 
-    <div class="mt-6 rounded-lg border border-slate-300 px-4 py-3 text-sm">
-        <p>IPK Akhir: <strong>{{ $ipk === null ? '-' : number_format($ipk, 2, ',', '.') }}</strong></p>
-        <p>Total SKS Lulus: <strong>{{ $sksLulus }}</strong></p>
-        <p>Predikat Kelulusan: <strong>{{ $predikat ?? 'Belum ditentukan' }}</strong></p>
-    </div>
+    @include('siakad.khs._tabel-cetak', ['tampilkanIps' => true])
 
-    <p class="mt-8 text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
+    <div class="kotak kotak-tegas" style="margin-top:10px">
+        <table class="tabel-identitas" style="margin:0">
+            <tr><td class="label" style="width:28%">IPK Akhir</td><td class="titik">:</td><td><strong>{{ $ipk === null ? '-' : number_format($ipk, 2, ',', '.') }}</strong></td></tr>
+            <tr><td class="label">Total SKS Lulus</td><td class="titik">:</td><td><strong>{{ $sksLulus }}</strong></td></tr>
+            <tr><td class="label">Predikat Kelulusan</td><td class="titik">:</td><td><strong>{{ $predikat ?? 'Belum ditentukan' }}</strong></td></tr>
+        </table>
+    </div>
 @endsection

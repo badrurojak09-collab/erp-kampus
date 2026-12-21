@@ -7,6 +7,8 @@
         <a href="{{ auth()->user()->isMahasiswa() ? route('keuangan.kuitansi-saya.index') : route('keuangan.kuitansi.index') }}"
            class="text-sm text-slate-600 hover:text-slate-900">&larr; Kembali</a>
 
+        @include('partials.dokumen-pratinjau')
+
         @include('keuangan.kuitansi._isi', ['kuitansi' => $kuitansi])
 
         <div class="flex flex-wrap gap-2">

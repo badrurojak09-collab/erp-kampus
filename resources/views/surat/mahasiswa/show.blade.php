@@ -6,6 +6,8 @@
     <div class="max-w-2xl space-y-4">
         <a href="{{ route('surat-saya.index') }}" class="text-sm text-slate-600 hover:text-slate-900">&larr; Kembali</a>
 
+        @include('partials.dokumen-pratinjau')
+
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>

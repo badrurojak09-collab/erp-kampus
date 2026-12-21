@@ -81,6 +81,10 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
     */
     Route::get('tagihan/{tagihan}', [TagihanController::class, 'show'])
         ->whereNumber('tagihan')->name('keuangan.tagihan.show');
+    Route::get('tagihan/{tagihan}/cetak', [TagihanController::class, 'cetak'])
+        ->whereNumber('tagihan')->name('keuangan.tagihan.cetak');
+    Route::get('tagihan/{tagihan}/pdf', [TagihanController::class, 'pdf'])
+        ->whereNumber('tagihan')->name('keuangan.tagihan.pdf');
     Route::get('kuitansi/{kuitansi}', [KuitansiController::class, 'show'])->name('keuangan.kuitansi.show');
     Route::get('kuitansi/{kuitansi}/cetak', [KuitansiController::class, 'cetak'])->name('keuangan.kuitansi.cetak');
     Route::get('kuitansi/{kuitansi}/pdf', [KuitansiController::class, 'pdf'])->name('keuangan.kuitansi.pdf');

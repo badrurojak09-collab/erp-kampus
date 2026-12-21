@@ -1,18 +1,54 @@
 @php
     $kopSistem = $kopSistem ?? \App\Models\PengaturanSistem::aktif();
+    $dok = $dok ?? $kopSistem->dokumenConfig();
+    $tampilLogo = ! empty($dok['tampilkan_logo']);
+    $logoKop = $tampilLogo ? ($kopSistem->logo_data_uri ?? $kopSistem->logo_url) : null;
+    $templatKop = $dok['templat_surat'];
 @endphp
 
-<div class="flex items-center gap-4 border-b-4 border-double border-slate-800 pb-4">
-    @if ($kopSistem->logo_data_uri)
-        <img src="{{ $kopSistem->logo_data_uri }}" alt="Logo {{ $kopSistem->nama_institusi }}" class="h-20 w-20 shrink-0 object-contain">
-    @elseif ($kopSistem->logo_url)
-        <img src="{{ $kopSistem->logo_url }}" alt="Logo {{ $kopSistem->nama_institusi }}" class="h-20 w-20 shrink-0 object-contain">
-    @endif
-    <div class="min-w-0 flex-1 text-center">
-        <p class="text-xs font-semibold uppercase tracking-wide">{{ $kopSistem->label_jenis }}</p>
-        <p class="text-xl font-bold uppercase">{{ $kopSistem->nama_institusi }}</p>
-        @if ($kopSistem->kontak !== '')
-            <p class="text-xs text-slate-600">{{ $kopSistem->kontak }}</p>
+<div class="kop">
+    @if ($templatKop === 'elegan_bingkai')
+        <p class="kop-jenis">{{ $kopSistem->label_jenis }}</p>
+        <p class="kop-nama">{{ $kopSistem->nama_institusi }}</p>
+        @if ($kopSistem->alamat)
+            <p class="kop-alamat">{{ $kopSistem->alamat }}</p>
         @endif
-    </div>
+        @if ($kopSistem->telepon || $kopSistem->email)
+            <p class="kop-kontak">
+                @if ($kopSistem->telepon) Telp. {{ $kopSistem->telepon }} @endif
+                @if ($kopSistem->telepon && $kopSistem->email) &middot; @endif
+                @if ($kopSistem->email) {{ $kopSistem->email }} @endif
+            </p>
+        @endif
+    @else
+        <table class="kop-tabel">
+            <tr>
+                @if ($logoKop)
+                    <td class="kop-logo"><img src="{{ $logoKop }}" alt="Logo {{ $kopSistem->nama_institusi }}"></td>
+                @endif
+                <td class="kop-teks">
+                    <p class="kop-jenis">{{ $kopSistem->label_jenis }}</p>
+                    <p class="kop-nama {{ $templatKop === 'klasik_resmi' ? 'kop-nama-serif' : '' }}">{{ $kopSistem->nama_institusi }}</p>
+                    @if ($kopSistem->alamat)
+                        <p class="kop-alamat">{{ $kopSistem->alamat }}</p>
+                    @endif
+                    @if ($kopSistem->telepon || $kopSistem->email)
+                        <p class="kop-kontak">
+                            @if ($kopSistem->telepon) Telp. {{ $kopSistem->telepon }} @endif
+                            @if ($kopSistem->telepon && $kopSistem->email) &middot; @endif
+                            @if ($kopSistem->email) {{ $kopSistem->email }} @endif
+                        </p>
+                    @endif
+                </td>
+                @if ($logoKop && $templatKop === 'klasik_resmi')
+                    <td class="kop-logo" style="width:74px"></td>
+                @endif
+            </tr>
+        </table>
+        @if ($templatKop === 'klasik_resmi')
+            <hr class="kop-garis">
+        @else
+            <hr class="kop-garis">
+        @endif
+    @endif
 </div>

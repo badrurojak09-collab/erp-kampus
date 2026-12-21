@@ -4,6 +4,8 @@
 
 @section('konten')
     <div class="space-y-5">
+        @include('partials.dokumen-pratinjau')
+
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0">

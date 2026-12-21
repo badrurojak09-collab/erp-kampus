@@ -8,6 +8,15 @@
     <div class="space-y-4">
         <a href="{{ $kembali }}" class="text-sm text-slate-600 hover:text-slate-900">&larr; Kembali ke daftar tagihan</a>
 
+        @include('partials.dokumen-pratinjau')
+
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('keuangan.tagihan.cetak', $tagihan) }}" target="_blank" rel="noopener"
+               class="inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak Invoice</a>
+            <a href="{{ route('keuangan.tagihan.pdf', $tagihan) }}"
+               class="inline-block rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Unduh Invoice PDF</a>
+        </div>
+
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div class="flex flex-wrap items-start justify-between gap-4">
                 <div>

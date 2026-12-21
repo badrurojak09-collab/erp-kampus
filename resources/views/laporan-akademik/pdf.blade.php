@@ -3,30 +3,38 @@
 @section('judul', $judul ?? 'Laporan')
 
 @section('konten')
-    @include('partials.kop')
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">{{ $judul }}</h1>
-    <p class="mt-1 text-center text-sm text-slate-600">{{ $keterangan }}</p>
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <table class="mt-6 w-full border-collapse text-xs">
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
+
+    <div class="judul-blok">
+        <h1>{{ $judul }}</h1>
+        <p class="judul-keterangan">{{ $keterangan }}</p>
+    </div>
+
+    <table class="tabel-data" style="font-size:8.4pt">
         <thead>
-            <tr class="border-b border-slate-300 text-left">
+            <tr>
                 @foreach ($kolom ?? [] as $item)
-                    <th class="py-1.5 pr-2">{{ $item }}</th>
+                    <th>{{ $item }}</th>
                 @endforeach
             </tr>
         </thead>
         <tbody>
             @forelse ($baris ?? [] as $data)
-                <tr class="border-b border-slate-100">
+                <tr>
                     @foreach ($data as $nilai)
-                        <td class="py-1.5 pr-2">{{ $nilai }}</td>
+                        <td>{{ $nilai }}</td>
                     @endforeach
                 </tr>
             @empty
-                <tr><td colspan="{{ count($kolom ?? []) }}" class="py-3 text-center text-slate-500">Belum ada data.</td></tr>
+                <tr><td colspan="{{ count($kolom ?? []) }}" class="teks-redup" style="text-align:center">Belum ada data.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <p class="mt-8 text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
+    <p class="teks-kecil" style="margin-top:10px">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
 @endsection

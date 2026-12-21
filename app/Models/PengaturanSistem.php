@@ -46,6 +46,11 @@ class PengaturanSistem extends Model
         'feeder_password',
         'feeder_aktif',
         'mode_blok',
+        'templat_surat',
+        'templat_keuangan',
+        'dokumen_tampilkan_logo',
+        'dokumen_warna_aksen',
+        'dokumen_footer',
     ];
 
     protected function casts(): array
@@ -60,6 +65,7 @@ class PengaturanSistem extends Model
             'google_drive_kredensial' => 'encrypted',
             'feeder_password' => 'encrypted',
             'feeder_aktif' => 'boolean',
+            'dokumen_tampilkan_logo' => 'boolean',
         ];
     }
 
@@ -85,6 +91,136 @@ class PengaturanSistem extends Model
     /**
      * Persentase kehadiran minimal untuk syarat ujian. Default 75%.
      */
+    /**
+     * Pilihan templat surat dan keuangan untuk Pengaturan Sistem.
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function pilihanTemplatSurat(): array
+    {
+        return (array) config('dokumen.templat_surat', []);
+    }
+
+    /**
+     * @return array<string, array<string, string>>
+     */
+    public static function pilihanTemplatKeuangan(): array
+    {
+        return (array) config('dokumen.templat_keuangan', []);
+    }
+
+    /**
+     * @return array<string, array<string, string|null>>
+     */
+    public static function pilihanAksenDokumen(): array
+    {
+        return (array) config('dokumen.aksen', []);
+    }
+
+    /**
+     * Nilai kolom dokumen dengan cadangan aman bila kolom belum ada di database lama.
+     */
+    public function nilaiDokumen(string $kolom, mixed $bawaan = null): mixed
+    {
+        static $kolomAda = [];
+        $kunci = $kolom;
+
+        if (! array_key_exists($kunci, $kolomAda)) {
+            $kolomAda[$kunci] = static::query()->getConnection()->getSchemaBuilder()->hasColumn($this->getTable(), $kolom);
+        }
+
+        if (! $kolomAda[$kunci]) {
+            return $bawaan;
+        }
+
+        $nilai = $this->getAttribute($kolom);
+
+        return $nilai === null || $nilai === '' ? $bawaan : $nilai;
+    }
+
+    /**
+     * Konfigurasi dokumen aktif untuk view cetak, PDF, dan pratinjau.
+     *
+     * @return array<string, mixed>
+     */
+    public function dokumenConfig(): array
+    {
+        $templatSurat = (string) $this->nilaiDokumen('templat_surat', 'klasik_resmi');
+        if (! isset(self::pilihanTemplatSurat()[$templatSurat])) {
+            $templatSurat = 'klasik_resmi';
+        }
+
+        $templatKeuangan = (string) $this->nilaiDokumen('templat_keuangan', 'klasik_kotak');
+        if (! isset(self::pilihanTemplatKeuangan()[$templatKeuangan])) {
+            $templatKeuangan = 'klasik_kotak';
+        }
+
+        $aksen = (string) $this->nilaiDokumen('dokumen_warna_aksen', (string) config('dokumen.default_aksen', 'hijau_hutan'));
+        $palet = self::paletAksen($aksen);
+
+        return [
+            'templat_surat' => $templatSurat,
+            'label_templat_surat' => self::pilihanTemplatSurat()[$templatSurat]['label'] ?? $templatSurat,
+            'templat_keuangan' => $templatKeuangan,
+            'label_templat_keuangan' => self::pilihanTemplatKeuangan()[$templatKeuangan]['label'] ?? $templatKeuangan,
+            'tampilkan_logo' => (bool) $this->nilaiDokumen('dokumen_tampilkan_logo', true),
+            'aksen' => $aksen,
+            'aksen_label' => $palet['label'],
+            'primer' => $palet['primer'],
+            'gelap' => $palet['gelap'],
+            'lembut' => $palet['lembut'],
+            'garis' => $palet['garis'],
+            'emas' => $palet['emas'],
+            'footer' => trim((string) $this->nilaiDokumen('dokumen_footer', '')) ?: (string) config('dokumen.footer_bawaan', ''),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function paletAksen(string $kunci): array
+    {
+        $pilihan = self::pilihanAksenDokumen();
+        $tema = self::temaAktif();
+        $dasar = [
+            'primer' => (string) ($tema['primer_600'] ?? '#234B39'),
+            'gelap' => (string) ($tema['primer_800'] ?? '#153024'),
+            'lembut' => (string) ($tema['primer_50'] ?? '#F0F5F0'),
+            'garis' => (string) ($tema['primer_200'] ?? '#C5D9CA'),
+            'emas' => '#B8874B',
+        ];
+
+        if ($kunci === 'tema' || ! isset($pilihan[$kunci])) {
+            if ($kunci !== 'tema' && isset($pilihan[$kunci])) {
+                $data = $pilihan[$kunci];
+                $dasar = array_merge($dasar, array_filter([
+                    'primer' => $data['primer'] ?? null,
+                    'gelap' => $data['gelap'] ?? null,
+                    'lembut' => $data['lembut'] ?? null,
+                    'garis' => $data['garis'] ?? null,
+                    'emas' => $data['emas'] ?? null,
+                ]));
+
+                return array_merge(['label' => $data['label'] ?? $kunci], $dasar);
+            }
+
+            $label = $pilihan['tema']['label'] ?? 'Ikuti Tema Aplikasi';
+
+            return array_merge(['label' => $label], $dasar);
+        }
+
+        $data = $pilihan[$kunci];
+        $dasar = array_merge($dasar, array_filter([
+            'primer' => $data['primer'] ?? null,
+            'gelap' => $data['gelap'] ?? null,
+            'lembut' => $data['lembut'] ?? null,
+            'garis' => $data['garis'] ?? null,
+            'emas' => $data['emas'] ?? null,
+        ]));
+
+        return array_merge(['label' => $data['label'] ?? $kunci], $dasar);
+    }
+
     public static function kehadiranMinimal(): float
     {
         $nilai = static::aktif()->kehadiran_minimal;

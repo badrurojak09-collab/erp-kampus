@@ -2,138 +2,145 @@
 
 @section('judul', 'Laporan Keuangan')
 
+@section('jenis', 'keuangan')
+
 @section('konten')
-    @include('partials.kop')
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Laporan Keuangan</h1>
-    <p class="text-center text-sm text-slate-600">Periode {{ $laporan['dari']->format('d/m/Y') }} – {{ $laporan['sampai']->format('d/m/Y') }}</p>
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
-    <div class="mt-6 grid grid-cols-2 gap-4 text-sm">
-        <div class="rounded-lg border border-slate-300 px-4 py-3">
-            <p class="text-xs uppercase tracking-wide text-slate-500">Total Penerimaan</p>
-            <p class="mt-1 text-lg font-bold text-emerald-700">Rp {{ number_format($laporan['total_penerimaan'], 0, ',', '.') }}</p>
-        </div>
-        <div class="rounded-lg border border-slate-300 px-4 py-3">
-            <p class="text-xs uppercase tracking-wide text-slate-500">Total Tunggakan</p>
-            <p class="mt-1 text-lg font-bold text-rose-700">Rp {{ number_format($laporan['total_tunggakan'], 0, ',', '.') }}</p>
-        </div>
+    <div class="judul-blok">
+        <h1>Laporan Keuangan</h1>
+        <p class="judul-keterangan">Periode {{ $laporan['dari']->format('d/m/Y') }} – {{ $laporan['sampai']->format('d/m/Y') }}</p>
     </div>
 
-    <h2 class="mt-6 text-sm font-semibold uppercase">Penerimaan per Bulan</h2>
-    <table class="mt-2 w-full border-collapse text-sm">
+    <table class="ringkasan">
+        <tr>
+            <td>
+                <p class="label">Total Penerimaan</p>
+                <p class="nilai">Rp {{ number_format($laporan['total_penerimaan'], 0, ',', '.') }}</p>
+            </td>
+            <td>
+                <p class="label">Total Tunggakan</p>
+                <p class="nilai">Rp {{ number_format($laporan['total_tunggakan'], 0, ',', '.') }}</p>
+            </td>
+            <td>
+                <p class="label">Jumlah Pembayaran</p>
+                <p class="nilai">{{ $laporan['pembayaran']->count() }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <h2 class="bagian-judul">Penerimaan per Bulan</h2>
+    <table class="tabel-data">
         <thead>
-            <tr class="border-b border-slate-300 text-left">
-                <th class="py-1.5">Bulan</th>
-                <th class="py-1.5 text-right">Total</th>
-            </tr>
+            <tr><th>Bulan</th><th class="kanan" style="width:28%">Total</th></tr>
         </thead>
         <tbody>
             @forelse ($laporan['penerimaan_bulanan'] as $baris)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $baris['bulan'] }}</td>
-                    <td class="py-1.5 text-right">Rp {{ number_format($baris['total'], 0, ',', '.') }}</td>
+                <tr>
+                    <td>{{ $baris['bulan'] }}</td>
+                    <td class="kanan">Rp {{ number_format($baris['total'], 0, ',', '.') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="2" class="py-2 text-slate-500">Belum ada penerimaan.</td></tr>
+                <tr><td colspan="2" class="teks-redup">Belum ada penerimaan.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2 class="mt-6 text-sm font-semibold uppercase">Penerimaan per Program Studi</h2>
-    <table class="mt-2 w-full border-collapse text-sm">
+    <h2 class="bagian-judul">Penerimaan per Program Studi</h2>
+    <table class="tabel-data">
         <thead>
-            <tr class="border-b border-slate-300 text-left">
-                <th class="py-1.5">Program Studi</th>
-                <th class="py-1.5 text-right">Total</th>
-            </tr>
+            <tr><th>Program Studi</th><th class="kanan" style="width:28%">Total</th></tr>
         </thead>
         <tbody>
             @forelse ($laporan['per_prodi'] as $baris)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $baris['nama'] }}</td>
-                    <td class="py-1.5 text-right">Rp {{ number_format($baris['total'], 0, ',', '.') }}</td>
+                <tr>
+                    <td>{{ $baris['nama'] }}</td>
+                    <td class="kanan">Rp {{ number_format($baris['total'], 0, ',', '.') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="2" class="py-2 text-slate-500">Belum ada penerimaan.</td></tr>
+                <tr><td colspan="2" class="teks-redup">Belum ada penerimaan.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2 class="mt-6 text-sm font-semibold uppercase">Penerimaan per Jenis Tagihan</h2>
-    <table class="mt-2 w-full border-collapse text-sm">
+    <h2 class="bagian-judul">Penerimaan per Jenis Tagihan</h2>
+    <table class="tabel-data">
         <thead>
-            <tr class="border-b border-slate-300 text-left">
-                <th class="py-1.5">Jenis Tagihan</th>
-                <th class="py-1.5 text-right">Total</th>
-            </tr>
+            <tr><th>Jenis Tagihan</th><th class="kanan" style="width:28%">Total</th></tr>
         </thead>
         <tbody>
             @forelse ($laporan['per_jenis'] as $baris)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $baris['nama'] }}</td>
-                    <td class="py-1.5 text-right">Rp {{ number_format($baris['total'], 0, ',', '.') }}</td>
+                <tr>
+                    <td>{{ $baris['nama'] }}</td>
+                    <td class="kanan">Rp {{ number_format($baris['total'], 0, ',', '.') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="2" class="py-2 text-slate-500">Belum ada penerimaan.</td></tr>
+                <tr><td colspan="2" class="teks-redup">Belum ada penerimaan.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2 class="mt-6 text-sm font-semibold uppercase">Daftar Pembayaran</h2>
-    <table class="mt-2 w-full border-collapse text-xs">
+    <div class="page-break"></div>
+    <h2 class="bagian-judul" style="margin-top:0">Daftar Pembayaran</h2>
+    <table class="tabel-data" style="font-size:8.4pt">
         <thead>
-            <tr class="border-b border-slate-300 text-left">
-                <th class="py-1.5">Tanggal</th>
-                <th class="py-1.5">NIM</th>
-                <th class="py-1.5">Nama</th>
-                <th class="py-1.5">Prodi</th>
-                <th class="py-1.5">Jenis</th>
-                <th class="py-1.5 text-right">Nominal</th>
+            <tr>
+                <th>Tanggal</th>
+                <th>NIM</th>
+                <th>Nama</th>
+                <th>Prodi</th>
+                <th>Jenis</th>
+                <th class="kanan">Nominal</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($laporan['pembayaran'] as $bayar)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
-                    <td class="py-1.5">{{ $bayar->tagihan?->mahasiswa?->nim }}</td>
-                    <td class="py-1.5">{{ $bayar->tagihan?->mahasiswa?->nama }}</td>
-                    <td class="py-1.5">{{ $bayar->tagihan?->mahasiswa?->prodi?->nama ?? '-' }}</td>
-                    <td class="py-1.5">{{ $bayar->tagihan?->jenisTagihan?->nama ?? '-' }}</td>
-                    <td class="py-1.5 text-right">Rp {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</td>
+                <tr>
+                    <td>{{ $bayar->tanggal_bayar->format('d/m/Y') }}</td>
+                    <td class="kode">{{ $bayar->tagihan?->mahasiswa?->nim }}</td>
+                    <td>{{ $bayar->tagihan?->mahasiswa?->nama }}</td>
+                    <td>{{ $bayar->tagihan?->mahasiswa?->prodi?->nama ?? '-' }}</td>
+                    <td>{{ $bayar->tagihan?->jenisTagihan?->nama ?? '-' }}</td>
+                    <td class="kanan">Rp {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="py-2 text-slate-500">Belum ada pembayaran.</td></tr>
+                <tr><td colspan="6" class="teks-redup">Belum ada pembayaran.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <h2 class="mt-6 text-sm font-semibold uppercase">Tunggakan</h2>
-    <table class="mt-2 w-full border-collapse text-xs">
+    <h2 class="bagian-judul">Tunggakan</h2>
+    <table class="tabel-data" style="font-size:8.4pt">
         <thead>
-            <tr class="border-b border-slate-300 text-left">
-                <th class="py-1.5">NIM</th>
-                <th class="py-1.5">Nama</th>
-                <th class="py-1.5">Prodi</th>
-                <th class="py-1.5">Jenis</th>
-                <th class="py-1.5">Jatuh Tempo</th>
-                <th class="py-1.5 text-right">Sisa</th>
+            <tr>
+                <th>NIM</th>
+                <th>Nama</th>
+                <th>Prodi</th>
+                <th>Jenis</th>
+                <th>Jatuh Tempo</th>
+                <th class="kanan">Sisa</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($laporan['tunggakan'] as $tagihan)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $tagihan->mahasiswa?->nim }}</td>
-                    <td class="py-1.5">{{ $tagihan->mahasiswa?->nama }}</td>
-                    <td class="py-1.5">{{ $tagihan->mahasiswa?->prodi?->nama ?? '-' }}</td>
-                    <td class="py-1.5">{{ $tagihan->jenisTagihan?->nama ?? '-' }}</td>
-                    <td class="py-1.5">{{ $tagihan->jatuh_tempo?->format('d/m/Y') ?? '-' }}</td>
-                    <td class="py-1.5 text-right">Rp {{ number_format($tagihan->sisa(), 0, ',', '.') }}</td>
+                <tr>
+                    <td class="kode">{{ $tagihan->mahasiswa?->nim }}</td>
+                    <td>{{ $tagihan->mahasiswa?->nama }}</td>
+                    <td>{{ $tagihan->mahasiswa?->prodi?->nama ?? '-' }}</td>
+                    <td>{{ $tagihan->jenisTagihan?->nama ?? '-' }}</td>
+                    <td>{{ $tagihan->jatuh_tempo?->format('d/m/Y') ?? '-' }}</td>
+                    <td class="kanan">Rp {{ number_format($tagihan->sisa(), 0, ',', '.') }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6" class="py-2 text-slate-500">Tidak ada tunggakan.</td></tr>
+                <tr><td colspan="6" class="teks-redup">Tidak ada tunggakan.</td></tr>
             @endforelse
         </tbody>
     </table>
 
-    <p class="mt-8 text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
+    <p class="teks-kecil" style="margin-top:10px">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
 @endsection

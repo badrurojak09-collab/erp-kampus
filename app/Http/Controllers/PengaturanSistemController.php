@@ -26,6 +26,10 @@ class PengaturanSistemController extends Controller
             'jenis' => config('sistem.jenis', []),
             'pilihanTema' => PengaturanSistem::pilihanTema(),
             'temaAktif' => PengaturanSistem::temaAktif($pengaturan)['kunci'],
+            'pilihanTemplatSurat' => PengaturanSistem::pilihanTemplatSurat(),
+            'pilihanTemplatKeuangan' => PengaturanSistem::pilihanTemplatKeuangan(),
+            'pilihanAksenDokumen' => PengaturanSistem::pilihanAksenDokumen(),
+            'dokumenConfig' => $pengaturan->dokumenConfig(),
         ]);
     }
 
@@ -50,6 +54,23 @@ class PengaturanSistemController extends Controller
         }
 
         $data['feeder_aktif'] = $request->boolean('feeder_aktif');
+        $data['dokumen_tampilkan_logo'] = $request->boolean('dokumen_tampilkan_logo');
+
+        if (array_key_exists('dokumen_footer', $data) && trim((string) $data['dokumen_footer']) === '') {
+            $data['dokumen_footer'] = null;
+        }
+
+        if (array_key_exists('dokumen_warna_aksen', $data) && trim((string) $data['dokumen_warna_aksen']) === '') {
+            $data['dokumen_warna_aksen'] = (string) config('dokumen.default_aksen', 'hijau_hutan');
+        }
+
+        if (empty($data['templat_surat'])) {
+            $data['templat_surat'] = 'klasik_resmi';
+        }
+
+        if (empty($data['templat_keuangan'])) {
+            $data['templat_keuangan'] = 'klasik_kotak';
+        }
 
         foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari', 'kehadiran_minimal'] as $kolom) {
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {

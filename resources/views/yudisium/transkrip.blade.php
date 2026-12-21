@@ -3,32 +3,47 @@
 @section('judul', 'Transkrip Final '.($mahasiswa?->nim ?? ''))
 
 @section('konten')
-    @include('partials.kop')
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Transkrip Nilai Akademik Final</h1>
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <div class="mt-4">
-        @include('siakad.khs._identitas')
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
+
+    <div class="judul-blok">
+        <h1>Transkrip Nilai Akademik Final</h1>
+        <p class="judul-keterangan">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
     </div>
 
-    <div class="mt-2">
-        @include('siakad.khs._tabel', ['tampilkanIps' => true])
+    @include('siakad.khs._identitas-cetak')
+
+    @include('siakad.khs._tabel-cetak', ['tampilkanIps' => true])
+
+    <div class="kotak kotak-tegas" style="margin-top:10px">
+        <table class="tabel-identitas" style="margin:0">
+            <tr><td class="label" style="width:30%">IPK Akhir</td><td class="titik">:</td><td><strong>{{ $ipk === null ? '-' : number_format($ipk, 2, ',', '.') }}</strong></td></tr>
+            <tr><td class="label">Total SKS Lulus</td><td class="titik">:</td><td><strong>{{ $sksLulus }}</strong></td></tr>
+            <tr><td class="label">Predikat Kelulusan</td><td class="titik">:</td><td><strong>{{ $predikat ?? $yudisium->gelar ?? 'Belum ditentukan' }}</strong></td></tr>
+            <tr><td class="label">Nomor Ijazah</td><td class="titik">:</td><td><strong>{{ $yudisium->nomor_ijazah ?? '-' }}</strong></td></tr>
+        </table>
     </div>
 
-    <div class="mt-6 rounded-lg border border-slate-300 px-4 py-3 text-sm">
-        <p>IPK Akhir: <strong>{{ $ipk === null ? '-' : number_format($ipk, 2, ',', '.') }}</strong></p>
-        <p>Total SKS Lulus: <strong>{{ $sksLulus }}</strong></p>
-        <p>Predikat Kelulusan: <strong>{{ $predikat ?? $yudisium->gelar ?? 'Belum ditentukan' }}</strong></p>
-        <p>Nomor Ijazah: <strong>{{ $yudisium->nomor_ijazah ?? '-' }}</strong></p>
-    </div>
-
-    <div class="mt-8 flex flex-wrap items-end justify-between gap-6 text-xs text-slate-600">
-        <div>
-            @if ($qrDataUri)
-                <p class="mb-1 font-medium text-slate-800">Verifikasi keaslian transkrip</p>
-                <img src="{{ $qrDataUri }}" alt="QR verifikasi" width="100" height="100" class="h-24 w-24">
-                <p class="mt-1 max-w-xs break-all text-[9px]">{{ $verifikasiUrl }}</p>
-            @endif
+    @if ($qrDataUri)
+        <div style="margin-top:12px">
+            <table class="ttd-baris" style="margin-top:4px">
+                <tr>
+                    <td class="ttd-kiri" style="width:46%">
+                        <div class="ttd-kotak" style="width:190px">
+                            <strong>Verifikasi keaslian transkrip</strong>
+                            <img src="{{ $qrDataUri }}" alt="QR verifikasi">
+                            @if ($verifikasiUrl)
+                                <div class="ttd-url">{{ $verifikasiUrl }}</div>
+                            @endif
+                        </div>
+                    </td>
+                    <td></td>
+                </tr>
+            </table>
         </div>
-        <p>Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.</p>
-    </div>
+    @endif
 @endsection

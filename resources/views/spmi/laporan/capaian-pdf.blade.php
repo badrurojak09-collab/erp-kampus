@@ -3,40 +3,47 @@
 @section('judul', 'Laporan Capaian Mutu')
 
 @section('konten')
-    @include('partials.kop')
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Laporan Capaian Mutu per Standar</h1>
-    <p class="text-center text-xs text-slate-500">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
-    <table class="mt-6 w-full border-collapse text-sm">
+    <div class="judul-blok">
+        <h1>Laporan Capaian Mutu per Standar</h1>
+        <p class="judul-keterangan">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
+    </div>
+
+    <table class="tabel-data" style="font-size:7.8pt">
         <thead>
-            <tr class="border-b border-slate-400 text-left">
-                <th class="py-2">Kode</th>
-                <th class="py-2">Standar</th>
-                <th class="py-2 text-right">Sasaran</th>
-                <th class="py-2 text-right">Target</th>
-                <th class="py-2 text-right">Realisasi</th>
-                <th class="py-2 text-right">Capaian</th>
-                <th class="py-2 text-right">Tercapai</th>
-                <th class="py-2 text-right">Belum</th>
-                <th class="py-2">Dasar Hukum / Rujukan</th>
+            <tr>
+                <th style="width:7%">Kode</th>
+                <th>Standar</th>
+                <th class="kanan">Sasaran</th>
+                <th class="kanan">Target</th>
+                <th class="kanan">Realisasi</th>
+                <th class="kanan">Capaian</th>
+                <th class="kanan">Tercapai</th>
+                <th class="kanan">Belum</th>
+                <th>Dasar Hukum / Rujukan</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($capaian as $item)
-                <tr class="border-b border-slate-100">
-                    <td class="py-1.5">{{ $item['kode'] }}</td>
-                    <td class="py-1.5">{{ $item['nama'] }}</td>
-                    <td class="py-1.5 text-right">{{ $item['jumlah'] }}</td>
-                    <td class="py-1.5 text-right">{{ number_format($item['total_target'], 0, ',', '.') }}</td>
-                    <td class="py-1.5 text-right">{{ number_format($item['total_realisasi'], 0, ',', '.') }}</td>
-                    <td class="py-1.5 text-right">{{ $item['persentase'] !== null ? number_format($item['persentase'], 1, ',', '.').'%' : '-' }}</td>
-                    <td class="py-1.5 text-right">{{ $item['tercapai'] }}</td>
-                    <td class="py-1.5 text-right">{{ $item['belum'] }}</td>
-                    <td class="py-1.5">{{ $item['dasar_hukum'] ?? '-' }}</td>
+                <tr>
+                    <td class="kode">{{ $item['kode'] }}</td>
+                    <td>{{ $item['nama'] }}</td>
+                    <td class="kanan">{{ $item['jumlah'] }}</td>
+                    <td class="kanan">{{ number_format($item['total_target'], 0, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($item['total_realisasi'], 0, ',', '.') }}</td>
+                    <td class="kanan">{{ $item['persentase'] !== null ? number_format($item['persentase'], 1, ',', '.').'%' : '-' }}</td>
+                    <td class="kanan">{{ $item['tercapai'] }}</td>
+                    <td class="kanan">{{ $item['belum'] }}</td>
+                    <td>{{ $item['dasar_hukum'] ?? '-' }}</td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="py-4 text-center text-slate-500">Belum ada data capaian.</td></tr>
+                <tr><td colspan="9" class="teks-redup" style="text-align:center">Belum ada data capaian.</td></tr>
             @endforelse
         </tbody>
     </table>

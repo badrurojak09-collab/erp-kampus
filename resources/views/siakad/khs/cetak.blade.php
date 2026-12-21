@@ -3,18 +3,23 @@
 @section('judul', 'KHS '.$mahasiswa->nim)
 
 @section('konten')
-    @include('partials.kop')
-    <h1 class="mt-6 text-center text-lg font-bold uppercase">Kartu Hasil Studi</h1>
+    @php
+        $sistem = \App\Models\PengaturanSistem::aktif();
+        $dok = $sistem->dokumenConfig();
+    @endphp
 
-    <div class="mt-6">
-        @include('siakad.khs._identitas')
+    @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
+
+    <div class="judul-blok">
+        <h1>Kartu Hasil Studi</h1>
+        <p class="judul-keterangan">{{ $tahunAkademik?->label ?? 'Semester Berjalan' }} &middot; Dicetak {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
     </div>
 
-    <div class="mt-4">
-        @include('siakad.khs._tabel', ['tampilkanIps' => true])
-    </div>
+    @include('siakad.khs._identitas-cetak')
 
-    <p class="mt-8 text-xs text-slate-500">
-        Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB.
+    @include('siakad.khs._tabel-cetak', ['tampilkanIps' => true])
+
+    <p class="teks-kecil" style="margin-top:10px">
+        KHS ini diterbitkan secara elektronik oleh {{ $sistem->nama_institusi }}. Nilai pengakuan MBKM/RPL yang telah disahkan tercantum pada semester yang sesuai.
     </p>
 @endsection
