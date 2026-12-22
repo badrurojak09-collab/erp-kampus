@@ -153,6 +153,7 @@ class LaporanPengajarController extends Controller
             'tahun_akademik_id' => ['nullable', 'integer'],
             'prodi_id' => ['nullable', 'integer'],
             'dosen_id' => ['nullable', 'integer'],
+            'bagian' => ['nullable', 'string', 'in:pengajaran,bimbingan,penguji,tugas'],
             'cari' => ['nullable', 'string', 'max:100'],
         ]);
     }
