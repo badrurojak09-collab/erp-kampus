@@ -8,6 +8,7 @@ use App\Http\Controllers\EksemplarBukuController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\KategoriBukuController;
 use App\Http\Controllers\LaporanAsetController;
+use App\Http\Controllers\LaporanPerpustakaanController;
 use App\Http\Controllers\MutasiAsetController;
 use App\Http\Controllers\NotifikasiPerpustakaanController;
 use App\Http\Controllers\PeminjamanController;
@@ -121,6 +122,10 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
             ->whereNumber('peminjaman')->name('perpustakaan.denda.bayar');
         Route::post('denda/{peminjaman}/bebaskan', [DendaPerpustakaanController::class, 'bebaskan'])
             ->whereNumber('peminjaman')->name('perpustakaan.denda.bebaskan');
+
+        Route::get('laporan', [LaporanPerpustakaanController::class, 'index'])->name('perpustakaan.laporan.index');
+        Route::get('laporan/ekspor/xlsx', [LaporanPerpustakaanController::class, 'eksporXlsx'])->name('perpustakaan.laporan.ekspor.xlsx');
+        Route::get('laporan/ekspor/csv', [LaporanPerpustakaanController::class, 'eksporCsv'])->name('perpustakaan.laporan.ekspor.csv');
 
         Route::get('pengaturan', [PengaturanPerpustakaanController::class, 'edit'])->name('perpustakaan.pengaturan.edit');
         Route::put('pengaturan', [PengaturanPerpustakaanController::class, 'update'])->name('perpustakaan.pengaturan.update');

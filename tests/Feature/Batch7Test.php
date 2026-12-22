@@ -276,6 +276,7 @@ class Batch7Test extends TestCase
             'perpustakaan.reservasi.index',
             'perpustakaan.denda.index',
             'perpustakaan.notifikasi.index',
+            'perpustakaan.laporan.index',
             'perpustakaan.katalog.index',
             'inventaris.aset.index',
             'inventaris.laporan.index',

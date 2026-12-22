@@ -243,6 +243,7 @@ class MenuNavigasi
             $penunjang[] = ['label' => 'Reservasi Buku', 'rute' => 'perpustakaan.reservasi.index', 'aktif' => ['perpustakaan.reservasi.*']];
             $penunjang[] = ['label' => 'Denda & Blokir', 'rute' => 'perpustakaan.denda.index', 'aktif' => ['perpustakaan.denda.*']];
             $penunjang[] = ['label' => 'Notifikasi Perpustakaan', 'rute' => 'perpustakaan.notifikasi.index', 'aktif' => ['perpustakaan.notifikasi.*']];
+            $penunjang[] = ['label' => 'Laporan Perpustakaan', 'rute' => 'perpustakaan.laporan.index', 'aktif' => ['perpustakaan.laporan.*']];
             $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
             $penunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
             $penunjang[] = ['label' => 'Laporan Nilai Aset', 'rute' => 'inventaris.laporan.index', 'aktif' => ['inventaris.laporan.*']];
@@ -259,6 +260,7 @@ class MenuNavigasi
             $penunjang[] = ['label' => 'Reservasi Buku', 'rute' => 'perpustakaan.reservasi.index', 'aktif' => ['perpustakaan.reservasi.*']];
             $penunjang[] = ['label' => 'Denda & Blokir', 'rute' => 'perpustakaan.denda.index', 'aktif' => ['perpustakaan.denda.*']];
             $penunjang[] = ['label' => 'Notifikasi Perpustakaan', 'rute' => 'perpustakaan.notifikasi.index', 'aktif' => ['perpustakaan.notifikasi.*']];
+            $penunjang[] = ['label' => 'Laporan Perpustakaan', 'rute' => 'perpustakaan.laporan.index', 'aktif' => ['perpustakaan.laporan.*']];
             $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
             $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
         } elseif ($pengguna->hasRole('admin_umum')) {
