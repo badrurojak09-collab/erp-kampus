@@ -34,6 +34,7 @@
 
             @if ($bisaKelola)
                 <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('perpustakaan.label.pdf', ['buku_id' => $buku->id]) }}" target="_blank" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-800 hover:bg-indigo-100">Cetak Label QR</a>
                     <a href="{{ route('perpustakaan.katalog.show', $buku) }}" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Lihat di Katalog</a>
                     <a href="{{ route('perpustakaan.buku.edit', $buku) }}" class="rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Ubah Buku</a>
                 </div>
@@ -192,6 +193,8 @@
                                 @if ($bisaKelola)
                                     <td class="px-5 py-3">
                                         <div class="flex flex-wrap items-center justify-end gap-2">
+                                            <a href="{{ route('perpustakaan.eksemplar.label', $eks) }}" target="_blank" class="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100">Label QR</a>
+                                            <a href="{{ route('perpustakaan.eksemplar.label', ['eksemplar' => $eks, 'unduh' => 1]) }}" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">PDF</a>
                                             <details class="inline-block text-left">
                                                 <summary class="cursor-pointer list-none rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</summary>
                                                 <form method="POST" action="{{ route('perpustakaan.eksemplar.update', $eks) }}" class="mt-2 flex flex-col gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:min-w-[240px]">
