@@ -2,103 +2,198 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
+use App\Models\Dosen;
+use App\Models\Prodi;
+use App\Models\TahunAkademik;
+use App\Models\User;
 use App\Services\LaporanPengajarService;
+use App\Services\PdfService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\Response;
 
 class LaporanPengajarController extends Controller
 {
-    protected $service;
-
-    public function __construct()
+    public function index(Request $request, LaporanPengajarService $laporanService): View
     {
-        $this->service = new LaporanPengajarService();
+        $pengguna = $request->user();
+        abort_unless($pengguna !== null && ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi()), 403);
+
+        $input = $this->validasiFilter($request);
+        $filter = $laporanService->normalisasiFilter($input, $pengguna);
+        $hasil = $laporanService->susunLaporan($filter);
+
+        $adalahOperator = $pengguna->isOperatorProdi() && ! $pengguna->isAdminAkademik();
+
+        $daftarProdi = Prodi::query()
+            ->when($adalahOperator, fn (Builder $query) => $query->where('id', $pengguna->prodi_id ?? 0))
+            ->orderBy('nama')
+            ->get();
+
+        $daftarDosen = Dosen::query()
+            ->when($adalahOperator, fn (Builder $query) => $query->where('prodi_id', $pengguna->prodi_id ?? 0))
+            ->when(! $adalahOperator && $filter['prodi_id'] !== null, fn (Builder $query) => $query->where('prodi_id', $filter['prodi_id']))
+            ->orderBy('nama')
+            ->get();
+
+        return view('laporan-pengajar.index', [
+            'filter' => $filter,
+            'queryEkspor' => $this->queryEkspor($filter, false),
+            'tahunAkademik' => $this->daftarTahunAkademik(),
+            'prodi' => $daftarProdi,
+            'daftarDosen' => $daftarDosen,
+            'bolehPilihProdi' => ! $adalahOperator,
+            'grupDosen' => $hasil['dosen'],
+            'ringkasan' => $hasil['ringkasan'],
+            'keteranganFilter' => $laporanService->teksFilter($filter),
+        ]);
     }
 
-    public function index(Request $request)
+    public function saya(Request $request, LaporanPengajarService $laporanService): View
     {
-        $filters = $this->service->normalisasiFilter($request);
+        $pengguna = $request->user();
+        abort_unless($pengguna !== null && $pengguna->isDosen(), 403);
 
-        $laporan = $this->service->laporantDosen($filters);
+        $input = $request->validate([
+            'tahun_akademik_id' => ['nullable', 'integer'],
+        ]);
 
-        $title = 'Laporan Pengajaran Dosen';
+        $filter = $laporanService->normalisasiFilter($input, $pengguna, true);
+        $dosen = $pengguna->dosen;
 
-        return view('laporan-pengajar.index', compact('laporan', 'filters', 'title'));
+        $laporan = $dosen !== null
+            ? $laporanService->laporanUntukDosen($dosen, $filter['tahun_akademik_id'])
+            : [
+                'dosen' => null,
+                'baris' => collect(),
+                'ringkasan' => [
+                    'total_kelas' => 0,
+                    'total_sks' => 0,
+                    'total_mahasiswa' => 0,
+                    'rata_rata_kehadiran' => null,
+                ],
+            ];
+
+        return view('laporan-pengajar.saya', [
+            'filter' => $filter,
+            'queryEkspor' => $this->queryEkspor($filter, true),
+            'tahunAkademik' => $this->daftarTahunAkademik(),
+            'dosen' => $laporan['dosen'],
+            'baris' => $laporan['baris'],
+            'ringkasan' => $laporan['ringkasan'],
+            'keteranganFilter' => $laporanService->teksFilter($filter, true),
+        ]);
     }
 
-    public function saya(Request $request)
+    public function eksporXlsx(Request $request, LaporanPengajarService $laporanService): BinaryFileResponse
     {
-        $filters = $this->service->normalisasiFilter($request);
+        [$filter, $modeSaya] = $this->siapkanFilterEkspor($request, $laporanService);
 
-        // Auto-set dosen_id to the current logged-in user's dosen record
-        $user = auth()->user();
-        if ($user && $user->isDosen() && !$filters['dosen_id']) {
-            $dosen = $user->dosen; // Assuming User has relationship to Dosen
-            if ($dosen) {
-                $filters['dosen_id'] = $dosen->id;
-            }
-        }
-
-        $laporan = $this->service->laporantDosen($filters);
-
-        $title = 'Laporan Pengajaran Saya';
-
-        return view('laporan-pengajar.saya', compact('laporan', 'filters', 'title'));
+        return $laporanService->eksporXlsx($filter, $modeSaya);
     }
 
-    public function eksporXlsx(Request $request)
+    public function eksporCsv(Request $request, LaporanPengajarService $laporanService): BinaryFileResponse
     {
-        $filters = $this->service->normalisasiFilter($request);
+        [$filter, $modeSaya] = $this->siapkanFilterEkspor($request, $laporanService);
 
-        $laporan = $this->service->laporantDosen($filters);
+        return $laporanService->eksporCsv($filter, $modeSaya);
+    }
 
-        $bagian = $filters['bagian'] ?? 'pengajaran';
+    public function pdf(Request $request, LaporanPengajarService $laporanService, PdfService $pdf): Response
+    {
+        [$filter, $modeSaya] = $this->siapkanFilterEkspor($request, $laporanService);
+        $hasil = $laporanService->susunLaporan($filter);
 
-        return response()->download(
-            storage_path('app/laporan/' . $this->service->namaBerkas($filters)),
-            basename($this->service->namaBerkas($filters)),
-            ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']
+        return $pdf->render('laporan-pengajar.pdf', [
+            'judul' => $modeSaya ? 'Laporan Pengajaran Saya' : 'Laporan Pengajaran Dosen',
+            'keterangan' => $laporanService->teksFilter($filter, $modeSaya),
+            'modeSaya' => $modeSaya,
+            'grupDosen' => $hasil['dosen'],
+            'ringkasan' => $hasil['ringkasan'],
+        ], $laporanService->namaBerkas('pdf', $modeSaya, $filter), ! $request->boolean('pratinjau'));
+    }
+
+    /**
+     * @return array{0:array{tahun_akademik_id:int|null, prodi_id:int|null, dosen_id:int|null, cari:string}, 1:bool}
+     */
+    private function siapkanFilterEkspor(Request $request, LaporanPengajarService $laporanService): array
+    {
+        $pengguna = $request->user();
+        $this->pastikanBolehEkspor($pengguna);
+
+        $input = $this->validasiFilter($request);
+        $hanyaDosen = $pengguna->isDosen()
+            && ! $pengguna->isAdminAkademik()
+            && ! $pengguna->isOperatorProdi();
+        $modeSaya = $hanyaDosen || ($pengguna->isDosen() && $request->boolean('saya'));
+
+        return [
+            $laporanService->normalisasiFilter($input, $pengguna, $modeSaya),
+            $modeSaya,
+        ];
+    }
+
+    private function pastikanBolehEkspor(?User $pengguna): void
+    {
+        abort_unless(
+            $pengguna !== null
+            && ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi() || $pengguna->isDosen()),
+            403,
         );
     }
 
-    public function eksporCsv(Request $request)
+    /**
+     * @return array<string, mixed>
+     */
+    private function validasiFilter(Request $request): array
     {
-        $filters = $this->service->normalisasiFilter($request);
-
-        $laporan = $this->service->laporantDosen($filters);
-
-        $bagian = $filters['bagian'] ?? 'pengajaran';
-
-        $filename = str_replace('.xlsx', '.csv', $this->service->namaBerkas($filters));
-
-        $callback = function () use ($laporan, $filename) {
-            $file = fopen('php://output', 'w');
-            // Header
-            fputcsv($file, ['Kategori', 'Value', 'Detail']);
-            foreach ($laporan['data'] as $row) {
-                fputcsv($file, [$row['kategori'] ?? '', $row['value'] ?? '', $row['detail'] ?? '']);
-            }
-            fclose($file);
-        };
-
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-        ];
-
-        return response()->stream($callback, 200, $headers);
+        return $request->validate([
+            'tahun_akademik_id' => ['nullable', 'integer'],
+            'prodi_id' => ['nullable', 'integer'],
+            'dosen_id' => ['nullable', 'integer'],
+            'cari' => ['nullable', 'string', 'max:100'],
+        ]);
     }
 
-    public function pdf(Request $request)
+    /**
+     * @param  array{tahun_akademik_id:int|null, prodi_id:int|null, dosen_id:int|null, cari:string}  $filter
+     * @return array<string, string|int>
+     */
+    private function queryEkspor(array $filter, bool $modeSaya): array
     {
-        $filters = $this->service->normalisasiFilter($request);
+        $query = [
+            'tahun_akademik_id' => $filter['tahun_akademik_id'] ?? '',
+        ];
 
-        $laporan = $this->service->laporantDosen($filters);
+        if ($modeSaya) {
+            $query['saya'] = 1;
 
-        $bagian = $filters['bagian'] ?? 'pengajaran';
+            return $query;
+        }
 
-        return view('laporan-pengajar.pdf', compact('laporan', 'filters', 'bagian'));
+        if ($filter['prodi_id'] !== null) {
+            $query['prodi_id'] = $filter['prodi_id'];
+        }
+
+        if ($filter['dosen_id'] !== null) {
+            $query['dosen_id'] = $filter['dosen_id'];
+        }
+
+        if ($filter['cari'] !== '') {
+            $query['cari'] = $filter['cari'];
+        }
+
+        return $query;
+    }
+
+    private function daftarTahunAkademik()
+    {
+        return TahunAkademik::query()
+            ->orderByDesc('tahun')
+            ->orderByDesc('semester')
+            ->orderByDesc('id')
+            ->get();
     }
 }

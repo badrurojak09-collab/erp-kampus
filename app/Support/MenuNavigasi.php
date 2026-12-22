@@ -122,6 +122,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
             $siakad[] = ['label' => 'Laporan Skripsi & Yudisium', 'rute' => 'laporan-akademik.index', 'aktif' => ['laporan-akademik.*']];
+            $siakad[] = ['label' => 'Laporan Pengajaran', 'rute' => 'laporan-pengajar.index', 'aktif' => ['laporan-pengajar.index']];
         }
 
         if ($pengguna->isAdminAkademik()) {
@@ -135,6 +136,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*', 'rekap-presensi.*']];
             $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
             $siakad[] = ['label' => 'Bimbingan Skripsi', 'rute' => 'skripsi.bimbingan.index', 'aktif' => ['skripsi.bimbingan.*', 'skripsi.show', 'skripsi.nilai']];
+            $siakad[] = ['label' => 'Laporan Pengajaran Saya', 'rute' => 'laporan-pengajar.saya', 'aktif' => ['laporan-pengajar.saya']];
             $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
             $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
             $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];

@@ -7,6 +7,7 @@ use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KhsController;
 use App\Http\Controllers\KrsController;
 use App\Http\Controllers\KurikulumController;
+use App\Http\Controllers\LaporanPengajarController;
 use App\Http\Controllers\NilaiKelasController;
 use App\Http\Controllers\PemantauanKrsController;
 use App\Http\Controllers\PersetujuanKrsController;
@@ -186,3 +187,27 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
         Route::put('pengaturan-nilai', [BatasNilaiController::class, 'update'])->name('pengaturan-nilai.update');
     });
 });
+
+/*
+|--------------------------------------------------------------------------
+| Laporan pengajaran dosen per semester
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')
+    ->prefix('laporan-pengajar')
+    ->name('laporan-pengajar.')
+    ->group(function () {
+        Route::get('/', [LaporanPengajarController::class, 'index'])
+            ->middleware('role:super_admin|admin_akademik|operator_prodi')
+            ->name('index');
+
+        Route::get('saya', [LaporanPengajarController::class, 'saya'])
+            ->middleware('role:dosen')
+            ->name('saya');
+
+        Route::middleware('role:super_admin|admin_akademik|operator_prodi|dosen')->group(function () {
+            Route::get('ekspor/xlsx', [LaporanPengajarController::class, 'eksporXlsx'])->name('ekspor.xlsx');
+            Route::get('ekspor/csv', [LaporanPengajarController::class, 'eksporCsv'])->name('ekspor.csv');
+            Route::get('pdf', [LaporanPengajarController::class, 'pdf'])->name('pdf');
+        });
+    });
