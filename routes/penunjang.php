@@ -46,6 +46,10 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
     Route::get('anggota/{anggota}/kartu', [AnggotaPerpustakaanController::class, 'kartu'])
         ->whereNumber('anggota')->name('perpustakaan.anggota.kartu');
 
+    // Otorisasi di policy: petugas bebas cetak, anggota hanya bukti miliknya sendiri.
+    Route::get('peminjaman/{peminjaman}/bukti', [PeminjamanController::class, 'bukti'])
+        ->whereNumber('peminjaman')->name('perpustakaan.peminjaman.bukti');
+
     // Notifikasi internal perpustakaan (anggota hanya miliknya, pengelola dapat memantau semua).
     Route::get('notifikasi', [NotifikasiPerpustakaanController::class, 'index'])->name('perpustakaan.notifikasi.index');
     Route::post('notifikasi/baca-semua', [NotifikasiPerpustakaanController::class, 'tandaiSemuaDibaca'])->name('perpustakaan.notifikasi.baca-semua');
@@ -89,6 +93,10 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
         Route::post('buku/{buku}/eksemplar', [EksemplarBukuController::class, 'store'])->whereNumber('buku')->name('perpustakaan.eksemplar.store');
         Route::put('eksemplar/{eksemplar}', [EksemplarBukuController::class, 'update'])->whereNumber('eksemplar')->name('perpustakaan.eksemplar.update');
         Route::delete('eksemplar/{eksemplar}', [EksemplarBukuController::class, 'destroy'])->whereNumber('eksemplar')->name('perpustakaan.eksemplar.destroy');
+        Route::get('eksemplar/{eksemplar}/label', [EksemplarBukuController::class, 'label'])->whereNumber('eksemplar')->name('perpustakaan.eksemplar.label');
+
+        Route::get('label-qr', [EksemplarBukuController::class, 'labelIndex'])->name('perpustakaan.label.index');
+        Route::get('label-qr/pdf', [EksemplarBukuController::class, 'labelPdf'])->name('perpustakaan.label.pdf');
 
         Route::get('anggota', [AnggotaPerpustakaanController::class, 'index'])->name('perpustakaan.anggota.index');
         Route::get('anggota/create', [AnggotaPerpustakaanController::class, 'create'])->name('perpustakaan.anggota.create');
