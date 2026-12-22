@@ -219,8 +219,7 @@ Route::middleware('auth')
 | Beban Kerja Dosen (BKD): kegiatan, lembar, dan rekap
 |--------------------------------------------------------------------------
 */
-Route::middleware('auth')
-    ->middleware('role:super_admin|admin_akademik|admin_sdm|operator_prodi|dosen')
+Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_prodi|dosen'])
     ->group(function () {
         Route::prefix('bkd')
             ->name('bkd.')
