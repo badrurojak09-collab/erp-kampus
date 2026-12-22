@@ -59,6 +59,12 @@ class PengaturanSistem extends Model
         'qris_batas_jam',
         'nama_perpustakaan',
         'nama_kepala_pustakawan',
+        'lama_pinjam_default',
+        'maks_eksemplar_per_anggota',
+        'maks_perpanjangan_perpustakaan',
+        'denda_maksimal_perpustakaan',
+        'blokir_denda_melebihi',
+        'blokir_terlambat_hari',
     ];
 
     protected function casts(): array
@@ -76,6 +82,12 @@ class PengaturanSistem extends Model
             'dokumen_tampilkan_logo' => 'boolean',
             'qris_aktif' => 'boolean',
             'qris_batas_jam' => 'integer',
+            'lama_pinjam_default' => 'integer',
+            'maks_eksemplar_per_anggota' => 'integer',
+            'maks_perpanjangan_perpustakaan' => 'integer',
+            'denda_maksimal_perpustakaan' => 'decimal:2',
+            'blokir_denda_melebihi' => 'decimal:2',
+            'blokir_terlambat_hari' => 'integer',
         ];
     }
 
@@ -254,17 +266,34 @@ class PengaturanSistem extends Model
     }
 
     /**
-     * Konfigurasi identitas perpustakaan untuk cetak, dengan cadangan aman bila kolom belum ada.
+     * Konfigurasi identitas dan sirkulasi perpustakaan, dengan cadangan aman bila kolom belum ada.
      *
-     * @return array{nama_perpustakaan: string, nama_kepala_pustakawan: string}
+     * @return array<string, mixed>
      */
     public function perpustakaanConfig(): array
     {
         $namaDefault = 'Perpustakaan '.$this->nama_institusi;
+        $skema = static::query()->getConnection()->getSchemaBuilder();
+        $tabel = $this->getTable();
+        $ambil = function (string $kolom, mixed $bawaan) use ($skema, $tabel): mixed {
+            if (! $skema->hasColumn($tabel, $kolom)) {
+                return $bawaan;
+            }
+            $nilai = $this->getAttribute($kolom);
+
+            return $nilai === null || $nilai === '' ? $bawaan : $nilai;
+        };
 
         return [
-            'nama_perpustakaan' => trim((string) $this->nilaiDokumen('nama_perpustakaan', '')) ?: $namaDefault,
-            'nama_kepala_pustakawan' => trim((string) $this->nilaiDokumen('nama_kepala_pustakawan', '')) ?: 'Kepala Perpustakaan',
+            'nama_perpustakaan' => trim((string) $ambil('nama_perpustakaan', '')) ?: $namaDefault,
+            'nama_kepala_pustakawan' => trim((string) $ambil('nama_kepala_pustakawan', '')) ?: 'Kepala Perpustakaan',
+            'denda_per_hari' => (float) $ambil('denda_perpustakaan', config('perpustakaan.denda_per_hari', 1000)),
+            'lama_pinjam_default' => (int) $ambil('lama_pinjam_default', config('perpustakaan.lama_pinjam_hari', 7)),
+            'maks_eksemplar_per_anggota' => (int) $ambil('maks_eksemplar_per_anggota', config('perpustakaan.maks_pinjam', 3)),
+            'maks_perpanjangan_perpustakaan' => (int) $ambil('maks_perpanjangan_perpustakaan', config('perpustakaan.maks_perpanjangan', 2)),
+            'denda_maksimal_perpustakaan' => (float) $ambil('denda_maksimal_perpustakaan', config('perpustakaan.denda_maksimal', 50000)),
+            'blokir_denda_melebihi' => (float) $ambil('blokir_denda_melebihi', config('perpustakaan.blokir_denda_melebihi', 50000)),
+            'blokir_terlambat_hari' => (int) $ambil('blokir_terlambat_hari', config('perpustakaan.blokir_terlambat_hari', 14)),
         ];
     }
 

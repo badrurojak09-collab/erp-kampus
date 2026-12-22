@@ -10,6 +10,7 @@ use App\Models\Pegawai;
 use App\Models\PengaturanSistem;
 use App\Services\AnggotaPerpustakaanService;
 use App\Services\PdfService;
+use App\Services\PerpustakaanService;
 use App\Services\QrCodeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -147,6 +148,29 @@ class AnggotaPerpustakaanController extends Controller
         $anggota->delete();
 
         return redirect()->route('perpustakaan.anggota.index')->with('sukses', 'Anggota perpustakaan berhasil dihapus.');
+    }
+
+    public function bukaBlokir(Request $request, AnggotaPerpustakaan $anggota, PerpustakaanService $service): RedirectResponse
+    {
+        $this->authorize('update', AnggotaPerpustakaan::class);
+
+        $service->bukaBlokir($anggota, $request->user(), $request->input('catatan'));
+
+        return back()->with('sukses', 'Blokir anggota '.$anggota->nomor_anggota.' berhasil dibuka.');
+    }
+
+    public function cekBlokir(PerpustakaanService $service): RedirectResponse
+    {
+        $this->authorize('update', AnggotaPerpustakaan::class);
+
+        $diblokir = 0;
+        foreach (AnggotaPerpustakaan::query()->aktif()->get() as $anggota) {
+            if ($service->evaluasiBlokirAnggota($anggota)) {
+                $diblokir++;
+            }
+        }
+
+        return back()->with('sukses', 'Evaluasi blokir selesai. '.$diblokir.' anggota diblokir otomatis.');
     }
 
     /**
