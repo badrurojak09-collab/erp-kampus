@@ -11,8 +11,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @include('partials.tema')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
-    <header class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+<body class="site-shell min-h-screen bg-slate-50 text-slate-800 antialiased">
+    <header class="site-header sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
             <a href="{{ route('beranda') }}" class="flex items-center gap-3">
                 @if ($sistem->logo_url)
@@ -38,10 +38,10 @@
     </header>
 
     <main>
-        <section class="bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100">
+        <section class="site-hero bg-gradient-to-b from-indigo-50 via-slate-50 to-slate-100">
             <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-12 sm:py-16 lg:grid-cols-2 lg:py-20">
-                <div>
-                    <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">
+                <div class="site-hero-copy">
+                    <span class="site-kicker inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-indigo-700">
                         {{ $sistem->label_jenis }}
                     </span>
                     <h1 class="mt-4 text-3xl font-bold leading-tight text-slate-900 sm:text-4xl lg:text-5xl">
@@ -60,7 +60,7 @@
                     </div>
                 </div>
 
-                <div class="flex justify-center lg:justify-end">
+                <div class="site-hero-media flex justify-center lg:justify-end">
                     @if ($sistem->foto_url)
                         <img src="{{ $sistem->foto_url }}" alt="Foto {{ $sistem->nama_institusi }}" class="h-56 w-full max-w-lg rounded-2xl border border-slate-200 object-cover shadow-sm sm:h-72">
                     @else
@@ -81,7 +81,7 @@
         </section>
 
         @if ($sistem->keunggulan_tampil !== [])
-            <section class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
+        <section class="site-section mx-auto max-w-6xl px-4 py-10 sm:py-12">
                 <h2 class="text-center text-2xl font-bold text-slate-900">Keunggulan Kami</h2>
                 <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($sistem->keunggulan_tampil as $keunggulan)
@@ -94,7 +94,7 @@
             </section>
         @endif
 
-        <section id="profil" class="scroll-mt-20 border-y border-slate-200 bg-white">
+        <section id="profil" class="site-section scroll-mt-20 border-y border-slate-200 bg-white">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
                 <h2 class="text-2xl font-bold text-slate-900">Profil Institusi</h2>
                 <div class="mt-6 grid gap-5 lg:grid-cols-2">
@@ -114,7 +114,7 @@
             </div>
         </section>
 
-        <section id="prodi" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-12">
+        <section id="prodi" class="site-section mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-12">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900">Program Studi</h2>
@@ -142,7 +142,7 @@
             @endif
         </section>
 
-        <section id="pengumuman" class="scroll-mt-20 border-y border-slate-200 bg-white">
+        <section id="pengumuman" class="site-section scroll-mt-20 border-y border-slate-200 bg-white">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:py-12">
                 <h2 class="text-2xl font-bold text-slate-900">Pengumuman Kampus</h2>
                 <p class="mt-1 text-sm text-slate-500">Informasi terbaru untuk publik dan seluruh civitas akademika.</p>
@@ -168,7 +168,7 @@
             </div>
         </section>
 
-        <section id="kontak" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-12">
+        <section id="kontak" class="site-section mx-auto max-w-6xl scroll-mt-20 px-4 py-10 sm:py-12">
             <h2 class="text-2xl font-bold text-slate-900">Kontak</h2>
             <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

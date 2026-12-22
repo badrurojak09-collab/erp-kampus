@@ -22,14 +22,35 @@
 
     <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         @foreach ([
-            ['judul' => 'Mahasiswa Aktif', 'nilai' => $statistik['mahasiswa_aktif'], 'warna' => 'text-indigo-600'],
-            ['judul' => 'Dosen Aktif', 'nilai' => $statistik['dosen'], 'warna' => 'text-emerald-600'],
-            ['judul' => 'Program Studi', 'nilai' => $statistik['prodi'], 'warna' => 'text-amber-600'],
-            ['judul' => 'Mata Kuliah', 'nilai' => $statistik['mata_kuliah'], 'warna' => 'text-rose-600'],
+            ['judul' => 'Mahasiswa Aktif', 'nilai' => $statistik['mahasiswa_aktif'], 'warna' => 'text-indigo-700', 'ikon' => 'mahasiswa'],
+            ['judul' => 'Dosen Aktif', 'nilai' => $statistik['dosen'], 'warna' => 'text-indigo-700', 'ikon' => 'dosen'],
+            ['judul' => 'Program Studi', 'nilai' => $statistik['prodi'], 'warna' => 'text-indigo-700', 'ikon' => 'prodi'],
+            ['judul' => 'Mata Kuliah', 'nilai' => $statistik['mata_kuliah'], 'warna' => 'text-indigo-700', 'ikon' => 'mata-kuliah'],
         ] as $kartu)
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm text-slate-500">{{ $kartu['judul'] }}</p>
-                <p class="mt-2 text-3xl font-bold {{ $kartu['warna'] }}">{{ number_format($kartu['nilai'], 0, ',', '.') }}</p>
+            <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">{{ $kartu['judul'] }}</p>
+                        <p class="mt-3 text-3xl font-bold tracking-tight {{ $kartu['warna'] }}">{{ number_format($kartu['nilai'], 0, ',', '.') }}</p>
+                    </div>
+                    <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-700">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
+                            @switch($kartu['ikon'])
+                                @case('mahasiswa')
+                                    <path d="M16 20v-1.5a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4V20"/><circle cx="10" cy="7" r="3.5"/><path d="M16 11a3.5 3.5 0 1 0 0-7M20 20v-1.5a4 4 0 0 0-2.8-3.8"/>
+                                    @break
+                                @case('dosen')
+                                    <path d="M4 19.5h16M6 16V5.5h12V16M9 9h6M9 12h6M9 15h3"/>
+                                    @break
+                                @case('prodi')
+                                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5v-16Z"/><path d="M4 5.5v16M8 7h8M8 10h8"/>
+                                    @break
+                                @default
+                                    <path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z"/><path d="M6 9v5.5c3.6 2.7 8.4 2.7 12 0V9M20.5 8v6"/>
+                            @endswitch
+                        </svg>
+                    </span>
+                </div>
             </div>
         @endforeach
     </div>

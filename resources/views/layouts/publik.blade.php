@@ -12,9 +12,9 @@
     @include('partials.tema')
     @stack('gaya')
 </head>
-<body class="min-h-screen bg-slate-100 text-slate-800 antialiased">
-    <header class="border-b border-slate-200 bg-white">
-        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+<body class="public-site-shell min-h-screen bg-slate-100 text-slate-800 antialiased">
+    <header class="public-site-header sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:py-4">
             <a href="{{ route('pmb.publik.create') }}" class="flex items-center gap-3">
                 <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 font-bold text-white">EK</span>
                 <div>
@@ -23,6 +23,7 @@
                 </div>
             </a>
             <nav class="flex flex-wrap items-center gap-2 text-sm">
+                <a href="{{ route('beranda') }}" class="rounded-lg px-3 py-1.5 text-slate-600 hover:bg-slate-100">Beranda</a>
                 <a href="{{ route('pmb.publik.create') }}"
                    class="rounded-lg px-3 py-1.5 {{ request()->routeIs('pmb.publik.create') ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-100' }}">
                     Pendaftaran
@@ -38,11 +39,11 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-4xl px-4 py-6 sm:py-8">
+    <main class="public-site-content mx-auto max-w-4xl px-4 py-6 sm:py-8">
         @yield('konten')
     </main>
 
-    <footer class="mx-auto max-w-4xl px-4 pb-8 text-xs text-slate-500">
+    <footer class="mx-auto max-w-5xl px-4 pb-8 text-xs text-slate-500">
         &copy; {{ date('Y') }} {{ $sistem->nama_institusi }} &middot; Zona waktu Asia/Jakarta
     </footer>
 </body>

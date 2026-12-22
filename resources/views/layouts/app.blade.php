@@ -104,12 +104,12 @@
                         <span class="hidden sm:inline">Menu</span>
                     </button>
                     <div class="min-w-0">
-                        <p class="truncate text-[0.68rem] font-medium uppercase tracking-[0.14em] text-slate-500">
+                        <p class="truncate text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-slate-500">
                             {{ $modulAktif['label'] ?? $sistem->label_jenis }}
                             <span class="text-slate-400">&middot;</span>
                             <span class="normal-case tracking-normal">{{ $sistem->label_jenis }}</span>
                         </p>
-                        <h1 class="line-clamp-2 text-base font-semibold leading-snug text-slate-900 sm:line-clamp-1 sm:text-lg">@yield('judul', 'Dasbor')</h1>
+                        <h1 class="line-clamp-2 text-base font-semibold leading-snug tracking-tight text-slate-900 sm:line-clamp-1 sm:text-lg">@yield('judul', 'Dasbor')</h1>
                     </div>
                 </div>
 
@@ -145,8 +145,11 @@
             @yield('konten')
         </main>
 
-        <footer class="border-t border-slate-200 bg-white/60 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
-            {{ $sistem->nama_institusi }} &middot; Zona waktu Asia/Jakarta
+        <footer class="app-footer border-t border-slate-200 bg-white/60 px-4 py-4 text-xs text-slate-500 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span>{{ $sistem->nama_institusi }} &middot; Zona waktu Asia/Jakarta</span>
+                <span class="font-medium tracking-wide">PORTAL AKADEMIK</span>
+            </div>
         </footer>
     </div>
 </div>
