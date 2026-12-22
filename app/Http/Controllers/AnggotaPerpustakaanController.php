@@ -7,9 +7,13 @@ use App\Models\AnggotaPerpustakaan;
 use App\Models\Dosen;
 use App\Models\Mahasiswa;
 use App\Models\Pegawai;
+use App\Models\PengaturanSistem;
 use App\Services\AnggotaPerpustakaanService;
+use App\Services\PdfService;
+use App\Services\QrCodeService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class AnggotaPerpustakaanController extends Controller
@@ -18,10 +22,21 @@ class AnggotaPerpustakaanController extends Controller
     {
         $this->authorize('viewAny', AnggotaPerpustakaan::class);
 
+        $kata = trim((string) $request->query('q', ''));
+
         $anggota = AnggotaPerpustakaan::query()
-            ->with(['mahasiswa.prodi', 'dosen.prodi', 'pegawai'])
+            ->with(['mahasiswa.prodi', 'dosen.prodi', 'pegawai.unitKerja'])
             ->withCount(['peminjaman as pinjaman_aktif' => fn ($query) => $query->where('status', 'dipinjam')])
             ->when($request->filled('tipe'), fn ($query) => $query->where('tipe', $request->query('tipe')))
+            ->when($request->filled('status'), fn ($query) => $query->where('status', $request->query('status')))
+            ->when($kata !== '', function ($query) use ($kata): void {
+                $query->where(function ($q) use ($kata): void {
+                    $q->where('nomor_anggota', 'like', '%'.$kata.'%')
+                        ->orWhereHas('mahasiswa', fn ($m) => $m->where('nama', 'like', '%'.$kata.'%')->orWhere('nim', 'like', '%'.$kata.'%'))
+                        ->orWhereHas('dosen', fn ($d) => $d->where('nama', 'like', '%'.$kata.'%')->orWhere('nidn', 'like', '%'.$kata.'%'))
+                        ->orWhereHas('pegawai', fn ($p) => $p->where('nama', 'like', '%'.$kata.'%')->orWhere('nip', 'like', '%'.$kata.'%'));
+                });
+            })
             ->orderBy('nomor_anggota')
             ->paginate(15)
             ->withQueryString();
@@ -29,6 +44,8 @@ class AnggotaPerpustakaanController extends Controller
         return view('perpustakaan.anggota.index', [
             'anggota' => $anggota,
             'tipeTerpilih' => $request->query('tipe'),
+            'statusTerpilih' => $request->query('status'),
+            'kataKunci' => $kata,
         ]);
     }
 
@@ -37,26 +54,80 @@ class AnggotaPerpustakaanController extends Controller
         $this->authorize('create', AnggotaPerpustakaan::class);
 
         return view('perpustakaan.anggota.form', [
+            'anggota' => new AnggotaPerpustakaan([
+                'tanggal_daftar' => today(),
+                'masa_berlaku' => today()->addYears(4),
+                'status' => 'aktif',
+                'aktif' => true,
+            ]),
             'mahasiswa' => Mahasiswa::with('prodi')->orderBy('nama')->get(),
             'dosen' => Dosen::with('prodi')->orderBy('nama')->get(),
             'pegawai' => Pegawai::orderBy('nama')->get(),
         ]);
     }
 
-    public function store(AnggotaPerpustakaanRequest $request): RedirectResponse
+    public function store(AnggotaPerpustakaanRequest $request, AnggotaPerpustakaanService $service): RedirectResponse
     {
         $data = $request->validated();
-        $data['nomor_anggota'] = $this->nomorBerikutnya();
-        $data['aktif'] = $request->boolean('aktif', true);
+        $data['nomor_anggota'] = $service->nomorBerikutnya();
+        $status = $data['status'] ?? ($request->boolean('aktif', true) ? 'aktif' : 'nonaktif');
+        $data['status'] = $status;
+        $data['aktif'] = $status === 'aktif';
+
+        if (empty($data['masa_berlaku'])) {
+            $tahun = $data['tipe'] === 'mahasiswa' ? 4 : 5;
+            $data['masa_berlaku'] = now()->parse($data['tanggal_daftar'])->addYears($tahun)->toDateString();
+        }
 
         AnggotaPerpustakaan::create($data);
 
         return redirect()->route('perpustakaan.anggota.index')->with('sukses', 'Anggota perpustakaan berhasil ditambahkan.');
     }
 
-    public function sinkron(AnggotaPerpustakaanService $service): RedirectResponse
+    public function edit(AnggotaPerpustakaan $anggota): View
+    {
+        $this->authorize('update', AnggotaPerpustakaan::class);
+
+        $anggota->load(['mahasiswa.prodi', 'dosen.prodi', 'pegawai.unitKerja']);
+
+        return view('perpustakaan.anggota.form', [
+            'anggota' => $anggota,
+            'mahasiswa' => collect(),
+            'dosen' => collect(),
+            'pegawai' => collect(),
+        ]);
+    }
+
+    public function update(AnggotaPerpustakaanRequest $request, AnggotaPerpustakaan $anggota): RedirectResponse
+    {
+        $data = $request->validated();
+        $data['aktif'] = ($data['status'] ?? 'nonaktif') === 'aktif';
+
+        $anggota->update($data);
+
+        return redirect()->route('perpustakaan.anggota.index')->with('sukses', 'Data anggota perpustakaan berhasil diperbarui.');
+    }
+
+    public function sinkron(Request $request, AnggotaPerpustakaanService $service): RedirectResponse
     {
         $this->authorize('create', AnggotaPerpustakaan::class);
+
+        $mode = (string) $request->input('mode', 'mahasiswa');
+
+        if ($mode === 'dosen') {
+            $hasil = $service->sinkronDosenAktif();
+
+            return redirect()->route('perpustakaan.anggota.index')
+                ->with('sukses', 'Sinkron anggota dosen selesai: '.$hasil['berhasil'].' dosen aktif ditambahkan dari '.$hasil['total'].' dosen aktif.');
+        }
+
+        if ($mode === 'semua') {
+            $mhs = $service->sinkronMahasiswaAktif();
+            $dsn = $service->sinkronDosenAktif();
+
+            return redirect()->route('perpustakaan.anggota.index')
+                ->with('sukses', 'Sinkron anggota selesai: '.$mhs['berhasil'].' mahasiswa dan '.$dsn['berhasil'].' dosen aktif ditambahkan.');
+        }
 
         $hasil = $service->sinkronMahasiswaAktif();
 
@@ -78,15 +149,49 @@ class AnggotaPerpustakaanController extends Controller
         return redirect()->route('perpustakaan.anggota.index')->with('sukses', 'Anggota perpustakaan berhasil dihapus.');
     }
 
-    private function nomorBerikutnya(): string
+    /**
+     * Cetak kartu anggota PDF (inline untuk cetak browser maupun unduh).
+     */
+    public function kartu(
+        Request $request,
+        AnggotaPerpustakaan $anggota,
+        PdfService $pdf,
+        QrCodeService $qr,
+    ): Response {
+        $this->authorize('kartu', $anggota);
+
+        return $this->renderKartuPdf($anggota, $pdf, $qr, $request->boolean('unduh'));
+    }
+
+    /**
+     * Cetak kartu anggota milik pengguna login sendiri.
+     */
+    public function kartuSaya(Request $request, PdfService $pdf, QrCodeService $qr): Response
     {
-        $urut = (int) AnggotaPerpustakaan::query()->max('id') + 1;
+        $anggota = AnggotaPerpustakaan::untukPengguna($request->user());
+        abort_if($anggota === null, 404, 'Akun Anda belum terdaftar sebagai anggota perpustakaan.');
 
-        do {
-            $nomor = 'AGT-'.str_pad((string) $urut, 4, '0', STR_PAD_LEFT);
-            $urut++;
-        } while (AnggotaPerpustakaan::where('nomor_anggota', $nomor)->exists());
+        $this->authorize('kartu', $anggota);
 
-        return $nomor;
+        return $this->renderKartuPdf($anggota, $pdf, $qr, $request->boolean('unduh'));
+    }
+
+    private function renderKartuPdf(
+        AnggotaPerpustakaan $anggota,
+        PdfService $pdf,
+        QrCodeService $qr,
+        bool $unduh = false,
+    ): Response {
+        $anggota->load(['mahasiswa.prodi', 'dosen.prodi', 'pegawai.unitKerja']);
+        $sistem = PengaturanSistem::aktif();
+        $perpus = $sistem->perpustakaanConfig();
+        $namaBerkas = 'kartu-anggota-'.preg_replace('/[^A-Za-z0-9_-]/', '-', $anggota->nomor_anggota).'.pdf';
+
+        return $pdf->render('perpustakaan.anggota.kartu', [
+            'anggota' => $anggota,
+            'sistem' => $sistem,
+            'perpustakaan' => $perpus,
+            'qrDataUri' => $qr->dataUri($anggota->nomor_anggota, 180),
+        ], $namaBerkas, $unduh);
     }
 }

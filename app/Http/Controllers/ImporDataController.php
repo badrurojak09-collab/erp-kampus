@@ -242,7 +242,7 @@ class ImporDataController extends Controller
         $email = $data['email'] ?? '';
         $tanggalLahir = $data['tanggal_lahir'] ?? '';
 
-        Dosen::create([
+        $dosen = Dosen::create([
             'nidn' => $data['nidn'],
             'nama' => $data['nama'],
             'email' => $email !== '' ? $email : null,
@@ -252,6 +252,8 @@ class ImporDataController extends Controller
             'pendidikan_terakhir' => $data['pendidikan_terakhir'],
             'status' => $data['status'],
         ]);
+
+        app(AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosen);
 
         return null;
     }

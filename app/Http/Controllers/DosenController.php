@@ -46,6 +46,7 @@ class DosenController extends Controller
 
         if ($dosen->status === 'aktif') {
             app(AkunDosenService::class)->pastikanAkun($dosen);
+            app(\App\Services\AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosen);
         }
 
         return redirect()
@@ -71,7 +72,9 @@ class DosenController extends Controller
         $dosen->update($request->validated());
 
         if ($dosen->status === 'aktif') {
-            app(AkunDosenService::class)->pastikanAkun($dosen->fresh());
+            $dosenSegar = $dosen->fresh();
+            app(AkunDosenService::class)->pastikanAkun($dosenSegar);
+            app(\App\Services\AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosenSegar);
         }
 
         return redirect()

@@ -19,13 +19,27 @@ class AnggotaPerpustakaanRequest extends FormRequest
      */
     public function rules(): array
     {
+        $anggota = $this->route('anggota');
+
+        if ($anggota !== null) {
+            return [
+                'tanggal_daftar' => ['required', 'date'],
+                'masa_berlaku' => ['nullable', 'date', 'after_or_equal:tanggal_daftar'],
+                'status' => ['required', Rule::in(array_keys(AnggotaPerpustakaan::STATUS))],
+                'catatan' => ['nullable', 'string', 'max:255'],
+            ];
+        }
+
         return [
             'tipe' => ['required', Rule::in(array_keys(AnggotaPerpustakaan::TIPE))],
             'mahasiswa_id' => ['nullable', 'required_if:tipe,mahasiswa', 'exists:mahasiswa,id'],
             'dosen_id' => ['nullable', 'required_if:tipe,dosen', 'exists:dosen,id'],
             'pegawai_id' => ['nullable', 'required_if:tipe,pegawai', 'exists:pegawai,id'],
             'tanggal_daftar' => ['required', 'date'],
+            'masa_berlaku' => ['nullable', 'date', 'after_or_equal:tanggal_daftar'],
+            'status' => ['nullable', Rule::in(array_keys(AnggotaPerpustakaan::STATUS))],
             'aktif' => ['nullable', 'boolean'],
+            'catatan' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -36,7 +50,7 @@ class AnggotaPerpustakaanRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
-                if ($validator->errors()->isNotEmpty()) {
+                if ($validator->errors()->isNotEmpty() || $this->route('anggota') !== null) {
                     return;
                 }
 

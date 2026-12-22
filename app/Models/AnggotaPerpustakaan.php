@@ -18,6 +18,12 @@ class AnggotaPerpustakaan extends Model
         'pegawai' => 'Pegawai',
     ];
 
+    public const STATUS = [
+        'aktif' => 'Aktif',
+        'blokir' => 'Diblokir',
+        'nonaktif' => 'Nonaktif',
+    ];
+
     protected $table = 'anggota_perpustakaan';
 
     protected $fillable = [
@@ -27,7 +33,10 @@ class AnggotaPerpustakaan extends Model
         'dosen_id',
         'pegawai_id',
         'aktif',
+        'status',
         'tanggal_daftar',
+        'masa_berlaku',
+        'catatan',
     ];
 
     protected function casts(): array
@@ -35,6 +44,7 @@ class AnggotaPerpustakaan extends Model
         return [
             'aktif' => 'boolean',
             'tanggal_daftar' => 'date',
+            'masa_berlaku' => 'date',
         ];
     }
 
@@ -60,7 +70,7 @@ class AnggotaPerpustakaan extends Model
 
     public function scopeAktif(Builder $query): Builder
     {
-        return $query->where('aktif', true);
+        return $query->where('aktif', true)->where('status', 'aktif');
     }
 
     /**
@@ -108,8 +118,35 @@ class AnggotaPerpustakaan extends Model
             ?? '-';
     }
 
+    public function getUnitAttribute(): string
+    {
+        return $this->mahasiswa?->prodi?->nama
+            ?? $this->dosen?->prodi?->nama
+            ?? $this->pegawai?->unitKerja?->nama
+            ?? '-';
+    }
+
     public function getLabelTipeAttribute(): string
     {
         return self::TIPE[$this->tipe] ?? $this->tipe;
+    }
+
+    public function getStatusEfektifAttribute(): string
+    {
+        if (! empty($this->status)) {
+            return (string) $this->status;
+        }
+
+        return $this->aktif ? 'aktif' : 'nonaktif';
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        return self::STATUS[$this->status_efektif] ?? ucfirst($this->status_efektif);
+    }
+
+    public function isKadaluarsa(): bool
+    {
+        return $this->masa_berlaku !== null && $this->masa_berlaku->isBefore(today());
     }
 }

@@ -4,9 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Models\AnggotaPerpustakaan;
 use App\Models\Buku;
+use App\Models\KategoriBuku;
 use App\Models\Peminjaman;
 use App\Models\PengaturanPerpustakaan;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class KatalogController extends Controller
@@ -15,20 +18,33 @@ class KatalogController extends Controller
     {
         $this->authorize('viewAny', Buku::class);
 
-        $buku = Buku::query()
-            ->cari($request->query('q'), ['judul', 'pengarang', 'isbn'])
-            ->when($request->filled('kategori'), fn ($query) => $query->where('kategori', $request->query('kategori')))
-            ->orderBy('judul')
-            ->paginate(12)
-            ->withQueryString();
+        return view('perpustakaan.katalog.index', $this->dataKatalog($request));
+    }
 
-        return view('perpustakaan.katalog.index', [
+    public function show(Buku $buku): View
+    {
+        $this->authorize('view', $buku);
+
+        $buku->load(['kategoriBuku', 'eksemplar' => fn ($query) => $query->orderBy('kode_inventaris')]);
+
+        return view('perpustakaan.katalog.show', [
             'buku' => $buku,
-            'kategori' => Buku::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori'),
-            'filter' => [
-                'q' => $request->query('q'),
-                'kategori' => $request->query('kategori'),
-            ],
+            'publik' => false,
+        ]);
+    }
+
+    public function opacIndex(Request $request): View
+    {
+        return view('perpustakaan.katalog.opac', $this->dataKatalog($request));
+    }
+
+    public function opacShow(Buku $buku): View
+    {
+        $buku->load(['kategoriBuku', 'eksemplar' => fn ($query) => $query->orderBy('kode_inventaris')]);
+
+        return view('perpustakaan.katalog.show', [
+            'buku' => $buku,
+            'publik' => true,
         ]);
     }
 
@@ -37,6 +53,7 @@ class KatalogController extends Controller
         $this->authorize('viewAny', Peminjaman::class);
 
         $anggota = AnggotaPerpustakaan::untukPengguna($request->user());
+        $anggota?->load(['mahasiswa.prodi', 'dosen.prodi', 'pegawai.unitKerja']);
 
         $peminjaman = Peminjaman::query()
             ->with('buku')
@@ -50,5 +67,48 @@ class KatalogController extends Controller
             'anggota' => $anggota,
             'pengaturan' => PengaturanPerpustakaan::aktif(),
         ]);
+    }
+
+    /**
+     * @return array{
+     *     buku: LengthAwarePaginator,
+     *     daftarKategori: Collection<int, KategoriBuku>,
+     *     kategori: Collection<int, string>,
+     *     filter: array{q: mixed, kategori: mixed, ketersediaan: mixed}
+     * }
+     */
+    private function dataKatalog(Request $request): array
+    {
+        $kategoriFilter = (string) $request->query('kategori', '');
+
+        $buku = Buku::query()
+            ->with('kategoriBuku')
+            ->cari($request->query('q'), ['judul', 'pengarang', 'isbn'])
+            ->when($kategoriFilter !== '', function ($query) use ($kategoriFilter): void {
+                if (ctype_digit($kategoriFilter)) {
+                    $query->where('kategori_buku_id', (int) $kategoriFilter);
+                } else {
+                    $query->where(function ($q) use ($kategoriFilter): void {
+                        $q->where('kategori', $kategoriFilter)
+                            ->orWhereHas('kategoriBuku', fn ($kb) => $kb->where('nama', $kategoriFilter)->orWhere('kode', $kategoriFilter));
+                    });
+                }
+            })
+            ->when($request->query('ketersediaan') === 'tersedia', fn ($query) => $query->tersedia())
+            ->when($request->query('ketersediaan') === 'habis', fn ($query) => $query->habis())
+            ->orderBy('judul')
+            ->paginate(12)
+            ->withQueryString();
+
+        return [
+            'buku' => $buku,
+            'daftarKategori' => KategoriBuku::query()->orderBy('kode')->orderBy('nama')->get(),
+            'kategori' => Buku::query()->whereNotNull('kategori')->distinct()->orderBy('kategori')->pluck('kategori'),
+            'filter' => [
+                'q' => $request->query('q'),
+                'kategori' => $request->query('kategori'),
+                'ketersediaan' => $request->query('ketersediaan'),
+            ],
+        ];
     }
 }
