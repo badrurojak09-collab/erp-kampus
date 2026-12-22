@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AnggotaPerpustakaan;
 use App\Models\Buku;
+use App\Models\EksemplarBuku;
 use App\Models\KategoriBuku;
 use App\Models\Peminjaman;
 use App\Models\PengaturanPerpustakaan;
@@ -30,6 +31,7 @@ class KatalogController extends Controller
         return view('perpustakaan.katalog.show', [
             'buku' => $buku,
             'publik' => false,
+            'kodeBerikutnya' => EksemplarBuku::kodeBerikutnya($buku),
         ]);
     }
 
@@ -45,6 +47,7 @@ class KatalogController extends Controller
         return view('perpustakaan.katalog.show', [
             'buku' => $buku,
             'publik' => true,
+            'kodeBerikutnya' => EksemplarBuku::kodeBerikutnya($buku),
         ]);
     }
 
