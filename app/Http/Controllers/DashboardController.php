@@ -8,6 +8,7 @@ use App\Models\Aset;
 use App\Models\Buku;
 use App\Models\Cuti;
 use App\Models\Dosen;
+use App\Models\EksemplarBuku;
 use App\Models\GelombangPmb;
 use App\Models\Kelas;
 use App\Models\Krs;
@@ -18,6 +19,7 @@ use App\Models\Peminjaman;
 use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
 use App\Models\Prodi;
+use App\Models\ReservasiPerpustakaan;
 use App\Models\Rtm;
 use App\Models\SpmiDokumen;
 use App\Models\SpmiSiklus;
@@ -84,7 +86,52 @@ class DashboardController extends Controller
             'widgetSdm' => $pengguna->isAdminSdm() ? $this->widgetSdm() : null,
             'widgetPmb' => $pengguna->isAdminPmb() ? $this->widgetPmb() : null,
             'widgetMutu' => $pengguna->isAdminSpmi() ? $this->widgetMutu() : null,
+            'widgetPerpustakaan' => $pengguna->isPustakawan() ? $this->widgetPerpustakaan($ringkasanPenunjang) : null,
         ]);
+    }
+
+    /**
+     * Ringkasan operasional perpustakaan memakai query agregat ringan.
+     *
+     * @param  array<string, int>  $ringkasanPenunjang
+     * @return array<string, int|float>
+     */
+    private function widgetPerpustakaan(array $ringkasanPenunjang): array
+    {
+        $statEksemplar = EksemplarBuku::query()
+            ->whereHas('buku')
+            ->selectRaw("
+                SUM(CASE WHEN status != 'dihentikan' THEN 1 ELSE 0 END) as total_aktif,
+                SUM(CASE WHEN status = 'tersedia' THEN 1 ELSE 0 END) as tersedia,
+                SUM(CASE WHEN status = 'dipinjam' THEN 1 ELSE 0 END) as dipinjam
+            ")
+            ->first();
+
+        $stokTanpaEksemplar = Buku::query()
+            ->doesntHave('eksemplar')
+            ->selectRaw('COALESCE(SUM(jumlah_salinan), 0) as total_salinan, COALESCE(SUM(salinan_tersedia), 0) as tersedia')
+            ->first();
+
+        $statDenda = Peminjaman::query()
+            ->where('denda', '>', 0)
+            ->where('denda_dibebaskan', false)
+            ->whereColumn('denda_dibayar', '<', 'denda')
+            ->selectRaw('COUNT(*) as jumlah_kasus, COALESCE(SUM(denda - denda_dibayar), 0) as total_nominal')
+            ->first();
+
+        $eksemplarTotal = (int) ($statEksemplar->total_aktif ?? 0) + (int) ($stokTanpaEksemplar->total_salinan ?? 0);
+        $eksemplarTersedia = (int) ($statEksemplar->tersedia ?? 0) + (int) ($stokTanpaEksemplar->tersedia ?? 0);
+
+        return [
+            'koleksi' => (int) ($ringkasanPenunjang['buku'] ?? 0),
+            'eksemplar_total' => $eksemplarTotal,
+            'eksemplar_tersedia' => $eksemplarTersedia,
+            'dipinjam' => (int) ($ringkasanPenunjang['pinjaman_aktif'] ?? 0),
+            'terlambat' => (int) ($ringkasanPenunjang['pinjaman_terlambat'] ?? 0),
+            'reservasi_menunggu' => ReservasiPerpustakaan::query()->menunggu()->count(),
+            'denda_belum_lunas_jumlah' => (int) ($statDenda->jumlah_kasus ?? 0),
+            'denda_belum_lunas_total' => (float) ($statDenda->total_nominal ?? 0),
+        ];
     }
 
     /**
