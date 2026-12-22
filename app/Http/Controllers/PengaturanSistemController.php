@@ -98,6 +98,14 @@ class PengaturanSistemController extends Controller
             $data['logo'] = $request->file('logo')->store('sistem', 'unggahan');
         }
 
+        foreach (['nama_perpustakaan', 'nama_kepala_pustakawan'] as $kolomPerpus) {
+            if (! \Illuminate\Support\Facades\Schema::hasColumn($pengaturan->getTable(), $kolomPerpus)) {
+                unset($data[$kolomPerpus]);
+            } elseif (array_key_exists($kolomPerpus, $data) && trim((string) $data[$kolomPerpus]) === '') {
+                $data[$kolomPerpus] = null;
+            }
+        }
+
         $pengaturan->update($data);
 
         if ($request->hasAny(['qris_nama_merchant', 'qris_nmid', 'qris_catatan', 'qris_aktif', 'qris_batas_jam', 'qris_gambar', 'hapus_qris_gambar'])) {
