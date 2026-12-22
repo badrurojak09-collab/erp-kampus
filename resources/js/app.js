@@ -92,7 +92,10 @@ const siapkanTabelGulir = () => {
         pembungkus.forEach((elemen) => {
             const bisaDigeser = elemen.scrollWidth > elemen.clientWidth + 1;
             const tetangga = elemen.previousElementSibling;
-            const petunjuk = tetangga && tetangga.matches('[data-petunjuk-tabel]') ? tetangga : null;
+            const petunjuk = tetangga && tetangga.matches('.tabel-petunjuk') ? tetangga : null;
+            if (petunjuk && !petunjuk.hasAttribute('data-petunjuk-tabel')) {
+                petunjuk.setAttribute('data-petunjuk-tabel', '');
+            }
 
             elemen.classList.toggle('tabel-bisa-digeser', bisaDigeser);
 
