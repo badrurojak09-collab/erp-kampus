@@ -57,6 +57,8 @@ class PengaturanSistem extends Model
         'qris_catatan',
         'qris_aktif',
         'qris_batas_jam',
+        'nama_perpustakaan',
+        'nama_kepala_pustakawan',
     ];
 
     protected function casts(): array
@@ -248,6 +250,21 @@ class PengaturanSistem extends Model
             'catatan' => (string) $this->nilaiDokumen('qris_catatan', 'Cantumkan NIM dan nominal unik pada berita pembayaran.'),
             'aktif' => (bool) $this->nilaiDokumen('qris_aktif', false),
             'batas_jam' => max(1, (int) $this->nilaiDokumen('qris_batas_jam', 24)),
+        ];
+    }
+
+    /**
+     * Konfigurasi identitas perpustakaan untuk cetak, dengan cadangan aman bila kolom belum ada.
+     *
+     * @return array{nama_perpustakaan: string, nama_kepala_pustakawan: string}
+     */
+    public function perpustakaanConfig(): array
+    {
+        $namaDefault = 'Perpustakaan '.$this->nama_institusi;
+
+        return [
+            'nama_perpustakaan' => trim((string) $this->nilaiDokumen('nama_perpustakaan', '')) ?: $namaDefault,
+            'nama_kepala_pustakawan' => trim((string) $this->nilaiDokumen('nama_kepala_pustakawan', '')) ?: 'Kepala Perpustakaan',
         ];
     }
 
