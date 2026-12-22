@@ -6,6 +6,9 @@ use App\Models\Absensi;
 use App\Models\Dosen;
 use App\Models\Kelas;
 use App\Models\Prodi;
+use App\Models\RiwayatJabatan;
+use App\Models\Skripsi;
+use App\Models\SkripsiBimbingan;
 use App\Models\TahunAkademik;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,6 +28,30 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class LaporanPengajarService
 {
+    /**
+     * Daftar bagian laporan pengajar.
+     *
+     * @var array<string, string>
+     */
+    public const BAGIAN = [
+        'pengajaran' => 'Pengajaran',
+        'bimbingan' => 'Bimbingan',
+        'penguji' => 'Penguji',
+        'tugas' => 'Tugas Tambahan',
+    ];
+
+    /**
+     * Awalan nama berkas ekspor per bagian.
+     *
+     * @var array<string, string>
+     */
+    private const PREFIX_BERKAS = [
+        'pengajaran' => 'laporan-pengajaran',
+        'bimbingan' => 'laporan-bimbingan',
+        'penguji' => 'laporan-penguji',
+        'tugas' => 'laporan-tugas-tambahan',
+    ];
+
     /**
      * Header kolom untuk ekspor XLSX dan CSV.
      *
@@ -68,10 +95,12 @@ class LaporanPengajarService
      * Normalisasi parameter filter sesuai hak akses pengguna.
      *
      * @param  array<string, mixed>  $input
-     * @return array{tahun_akademik_id:int|null, prodi_id:int|null, dosen_id:int|null, cari:string}
+     * @return array{tahun_akademik_id:int|null, prodi_id:int|null, dosen_id:int|null, cari:string, bagian:string}
      */
     public function normalisasiFilter(array $input, User $pengguna, bool $modeSaya = false): array
     {
+        $bagian = $this->normalisasiBagian($input['bagian'] ?? 'pengajaran');
+
         if (array_key_exists('tahun_akademik_id', $input)) {
             $nilaiTa = $input['tahun_akademik_id'];
             $tahunAkademikId = ($nilaiTa !== null && $nilaiTa !== '' && (int) $nilaiTa > 0)
@@ -83,6 +112,7 @@ class LaporanPengajarService
 
         $hanyaDosen = $pengguna->isDosen()
             && ! $pengguna->isAdminAkademik()
+            && ! $pengguna->isAdminSdm()
             && ! $pengguna->isOperatorProdi();
 
         if ($modeSaya || $hanyaDosen) {
@@ -91,6 +121,7 @@ class LaporanPengajarService
                 'prodi_id' => null,
                 'dosen_id' => $pengguna->dosen?->id ?? 0,
                 'cari' => '',
+                'bagian' => $bagian,
             ];
         }
 
@@ -113,7 +144,28 @@ class LaporanPengajarService
             'prodi_id' => $prodiId,
             'dosen_id' => $dosenId,
             'cari' => trim((string) ($input['cari'] ?? '')),
+            'bagian' => $bagian,
         ];
+    }
+
+    /**
+     * Kembalikan kunci bagian yang valid; nilai lain jatuh ke pengajaran.
+     */
+    public function normalisasiBagian(mixed $bagian): string
+    {
+        $kunci = strtolower(trim((string) ($bagian ?? '')));
+
+        return array_key_exists($kunci, self::BAGIAN) ? $kunci : 'pengajaran';
+    }
+
+    /**
+     * Judul laporan untuk satu bagian.
+     */
+    public function judulLaporan(string $bagian, bool $modeSaya = false): string
+    {
+        $label = self::BAGIAN[$this->normalisasiBagian($bagian)];
+
+        return 'Laporan '.$label.($modeSaya ? ' Saya' : ' Dosen');
     }
 
     /**
@@ -125,28 +177,65 @@ class LaporanPengajarService
      *     ringkasan:array{total_kelas:int, total_sks:int, total_mahasiswa:int, rata_rata_kehadiran:float|null}
      * }
      */
-    public function laporanUntukDosen(Dosen $dosen, ?int $tahunAkademikId): array
+    public function laporanUntukDosen(Dosen $dosen, ?int $tahunAkademikId, string $bagian = 'pengajaran'): array
     {
+        $bagian = $this->normalisasiBagian($bagian);
+
         $hasil = $this->susunLaporan([
             'tahun_akademik_id' => $tahunAkademikId,
             'prodi_id' => null,
             'dosen_id' => $dosen->id,
             'cari' => '',
+            'bagian' => $bagian,
         ]);
 
         $grup = $hasil['dosen']->first();
-        $dosen->loadMissing('prodi');
+        $dosen->loadMissing([
+            'prodi',
+            'pegawai.unitKerja',
+            'pegawai.jabatan',
+            'pegawai.riwayatJabatan.jabatan',
+            'pegawai.riwayatJabatan.unitKerja',
+        ]);
 
         return [
             'dosen' => $dosen,
+            'bagian' => $bagian,
             'baris' => $grup['baris'] ?? collect(),
-            'ringkasan' => $grup['ringkasan'] ?? [
+            'ringkasan' => $grup['ringkasan'] ?? $this->ringkasanKosong($bagian),
+        ];
+    }
+
+    /**
+     * Ringkasan bawaan saat dosen belum memiliki data pada bagian terpilih.
+     *
+     * @return array<string, mixed>
+     */
+    private function ringkasanKosong(string $bagian): array
+    {
+        return match ($bagian) {
+            'bimbingan' => [
+                'total_aktif' => 0,
+                'total_selesai' => 0,
+                'total_bimbingan' => 0,
+                'sesi_disetujui' => 0,
+            ],
+            'penguji' => [
+                'total_sidang' => 0,
+                'total_ditugaskan' => 0,
+            ],
+            'tugas' => [
+                'jumlah_struktural_aktif' => 0,
+                'jumlah_riwayat' => 0,
+                'struktural_aktif' => '-',
+            ],
+            default => [
                 'total_kelas' => 0,
                 'total_sks' => 0,
                 'total_mahasiswa' => 0,
                 'rata_rata_kehadiran' => null,
             ],
-        ];
+        };
     }
 
     /**
@@ -163,6 +252,24 @@ class LaporanPengajarService
      * }
      */
     public function susunLaporan(array $filter): array
+    {
+        $bagian = $this->normalisasiBagian($filter['bagian'] ?? 'pengajaran');
+
+        return match ($bagian) {
+            'bimbingan' => $this->susunLaporanBimbingan($filter),
+            'penguji' => $this->susunLaporanPenguji($filter),
+            'tugas' => $this->susunLaporanTugas($filter),
+            default => $this->susunLaporanPengajaran($filter),
+        };
+    }
+
+    /**
+     * Susun data pengajaran (18A) yang dikelompokkan per dosen.
+     *
+     * @param  array<string, mixed>  $filter
+     * @return array{dosen:Collection<int, array<string, mixed>>, ringkasan:array<string, mixed>}
+     */
+    private function susunLaporanPengajaran(array $filter): array
     {
         $daftarKelas = Kelas::query()
             ->with(['dosen.prodi', 'mataKuliah.prodi', 'tahunAkademik'])
@@ -303,12 +410,292 @@ class LaporanPengajarService
     }
 
     /**
+     * Ambil dosen sesuai filter prodi, dosen, dan pencarian.
+     *
+     * @param  array<string, mixed>  $filter
+     * @return Collection<int, Dosen>
+     */
+    private function dosenTerfilter(array $filter, bool $denganRelasi = false): Collection
+    {
+        return Dosen::query()
+            ->when($denganRelasi, fn (Builder $query) => $query->with([
+                'prodi',
+                'pegawai.unitKerja',
+                'pegawai.jabatan',
+                'pegawai.riwayatJabatan.jabatan',
+                'pegawai.riwayatJabatan.unitKerja',
+            ]))
+            ->when($filter['prodi_id'] !== null, fn (Builder $query) => $query->where('prodi_id', $filter['prodi_id']))
+            ->when($filter['dosen_id'] !== null, fn (Builder $query) => $query->where('id', $filter['dosen_id']))
+            ->when($filter['cari'] !== '', fn (Builder $query) => $query->cari($filter['cari'], ['nama', 'nidn']))
+            ->orderBy('nama')
+            ->get();
+    }
+
+    /**
+     * Susun data bimbingan skripsi per dosen (18B).
+     *
+     * @param  array<string, mixed>  $filter
+     * @return array{dosen:Collection<int, array<string, mixed>>, ringkasan:array<string, int>}
+     */
+    private function susunLaporanBimbingan(array $filter): array
+    {
+        $daftarDosen = $this->dosenTerfilter($filter);
+        $kosong = ['total_dosen' => 0, 'total_aktif' => 0, 'total_selesai' => 0, 'total_sesi' => 0];
+
+        if ($daftarDosen->isEmpty()) {
+            return ['dosen' => collect(), 'ringkasan' => $kosong];
+        }
+
+        $dosenIds = $daftarDosen->pluck('id');
+
+        $daftarSkripsi = Skripsi::query()
+            ->with(['mahasiswa.prodi', 'tahunAkademik'])
+            ->where(function (Builder $query) use ($dosenIds): void {
+                $query->whereIn('dosen_pembimbing1_id', $dosenIds)
+                    ->orWhereIn('dosen_pembimbing2_id', $dosenIds);
+            })
+            ->when(
+                $filter['tahun_akademik_id'] !== null,
+                fn (Builder $query) => $query->where('tahun_akademik_id', $filter['tahun_akademik_id']),
+            )
+            ->orderByDesc('id')
+            ->get();
+
+        $skripsiIds = $daftarSkripsi->pluck('id');
+        $sesiPerDosen = SkripsiBimbingan::query()
+            ->whereIn('dosen_id', $dosenIds)
+            ->where('status', 'disetujui')
+            ->when($skripsiIds->isNotEmpty(), fn (Builder $query) => $query->whereIn('skripsi_id', $skripsiIds))
+            ->when($skripsiIds->isEmpty(), fn (Builder $query) => $query->whereRaw('1 = 0'))
+            ->selectRaw('dosen_id, skripsi_id, COUNT(*) as jumlah')
+            ->groupBy('dosen_id', 'skripsi_id')
+            ->get();
+
+        $sesiLookup = [];
+        $sesiDosen = [];
+        foreach ($sesiPerDosen as $item) {
+            $sesiLookup[$item->dosen_id.':'.$item->skripsi_id] = (int) $item->jumlah;
+            $sesiDosen[$item->dosen_id] = ($sesiDosen[$item->dosen_id] ?? 0) + (int) $item->jumlah;
+        }
+
+        $barisPerDosen = [];
+        foreach ($daftarSkripsi as $skripsi) {
+            $mahasiswa = $skripsi->mahasiswa;
+            $aktif = ! in_array($skripsi->status, ['selesai', 'ditolak'], true);
+
+            foreach ([1 => 'dosen_pembimbing1_id', 2 => 'dosen_pembimbing2_id'] as $ke => $kolom) {
+                $dosenId = $skripsi->{$kolom};
+                if ($dosenId === null || ! $dosenIds->contains($dosenId)) {
+                    continue;
+                }
+
+                $barisPerDosen[$dosenId][] = [
+                    'skripsi_id' => $skripsi->id,
+                    'mahasiswa_id' => $mahasiswa?->id,
+                    'nama' => $mahasiswa?->nama ?? '-',
+                    'nim' => $mahasiswa?->nim ?? '-',
+                    'prodi' => $mahasiswa?->prodi?->nama ?? '-',
+                    'judul' => $skripsi->judul,
+                    'peran' => 'Pembimbing '.$ke,
+                    'peran_ke' => $ke,
+                    'status' => $skripsi->status,
+                    'status_label' => $skripsi->label_status,
+                    'aktif' => $aktif,
+                    'sesi_disetujui' => $sesiLookup[$dosenId.':'.$skripsi->id] ?? 0,
+                    'tahun_akademik' => $skripsi->tahunAkademik?->label ?? '-',
+                ];
+            }
+        }
+
+        $grupDosen = $daftarDosen->map(function (Dosen $dosen) use ($barisPerDosen, $sesiDosen): ?array {
+            if (empty($barisPerDosen[$dosen->id])) {
+                return null;
+            }
+
+            $baris = collect($barisPerDosen[$dosen->id])->sortBy('nama')->values();
+
+            return [
+                'dosen' => $dosen,
+                'baris' => $baris,
+                'ringkasan' => [
+                    'total_aktif' => $baris->where('aktif', true)->count(),
+                    'total_selesai' => $baris->where('status', 'selesai')->count(),
+                    'total_bimbingan' => $baris->count(),
+                    'sesi_disetujui' => (int) ($sesiDosen[$dosen->id] ?? 0),
+                ],
+            ];
+        })->filter()->values();
+
+        return [
+            'dosen' => $grupDosen,
+            'ringkasan' => [
+                'total_dosen' => $grupDosen->count(),
+                'total_aktif' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['total_aktif']),
+                'total_selesai' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['total_selesai']),
+                'total_sesi' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['sesi_disetujui']),
+            ],
+        ];
+    }
+
+    /**
+     * Susun data penguji sidang skripsi per dosen (18B).
+     *
+     * @param  array<string, mixed>  $filter
+     * @return array{dosen:Collection<int, array<string, mixed>>, ringkasan:array<string, int>}
+     */
+    private function susunLaporanPenguji(array $filter): array
+    {
+        $daftarDosen = $this->dosenTerfilter($filter);
+        $kosong = ['total_dosen' => 0, 'total_sidang' => 0, 'total_ditugaskan' => 0];
+
+        if ($daftarDosen->isEmpty()) {
+            return ['dosen' => collect(), 'ringkasan' => $kosong];
+        }
+
+        $dosenIds = $daftarDosen->pluck('id');
+
+        $daftarSkripsi = Skripsi::query()
+            ->with(['mahasiswa.prodi', 'tahunAkademik'])
+            ->where(function (Builder $query) use ($dosenIds): void {
+                $query->whereIn('dosen_penguji1_id', $dosenIds)
+                    ->orWhereIn('dosen_penguji2_id', $dosenIds)
+                    ->orWhereIn('dosen_penguji3_id', $dosenIds);
+            })
+            ->when(
+                $filter['tahun_akademik_id'] !== null,
+                fn (Builder $query) => $query->where('tahun_akademik_id', $filter['tahun_akademik_id']),
+            )
+            ->orderByDesc('id')
+            ->get();
+
+        $barisPerDosen = [];
+        foreach ($daftarSkripsi as $skripsi) {
+            $mahasiswa = $skripsi->mahasiswa;
+            $sudahSidang = $skripsi->tanggal_sidang !== null;
+
+            foreach ([1 => 'dosen_penguji1_id', 2 => 'dosen_penguji2_id', 3 => 'dosen_penguji3_id'] as $ke => $kolom) {
+                $dosenId = $skripsi->{$kolom};
+                if ($dosenId === null || ! $dosenIds->contains($dosenId)) {
+                    continue;
+                }
+
+                $barisPerDosen[$dosenId][] = [
+                    'skripsi_id' => $skripsi->id,
+                    'mahasiswa_id' => $mahasiswa?->id,
+                    'nama' => $mahasiswa?->nama ?? '-',
+                    'nim' => $mahasiswa?->nim ?? '-',
+                    'prodi' => $mahasiswa?->prodi?->nama ?? '-',
+                    'judul' => $skripsi->judul,
+                    'peran' => 'Penguji '.$ke,
+                    'peran_ke' => $ke,
+                    'tanggal_sidang' => $skripsi->tanggal_sidang?->format('d/m/Y'),
+                    'tanggal_sidang_teks' => $skripsi->tanggal_sidang?->locale('id')->translatedFormat('d F Y') ?? '-',
+                    'sudah_sidang' => $sudahSidang,
+                    'nilai_akhir' => $skripsi->nilai_akhir !== null ? (float) $skripsi->nilai_akhir : null,
+                    'nilai_huruf' => $skripsi->nilai_huruf ?? '-',
+                    'status' => $skripsi->status,
+                    'status_label' => $skripsi->label_status,
+                    'tahun_akademik' => $skripsi->tahunAkademik?->label ?? '-',
+                ];
+            }
+        }
+
+        $grupDosen = $daftarDosen->map(function (Dosen $dosen) use ($barisPerDosen): ?array {
+            if (empty($barisPerDosen[$dosen->id])) {
+                return null;
+            }
+
+            $baris = collect($barisPerDosen[$dosen->id])->sortBy('nama')->values();
+
+            return [
+                'dosen' => $dosen,
+                'baris' => $baris,
+                'ringkasan' => [
+                    'total_sidang' => $baris->where('sudah_sidang', true)->count(),
+                    'total_ditugaskan' => $baris->count(),
+                ],
+            ];
+        })->filter()->values();
+
+        return [
+            'dosen' => $grupDosen,
+            'ringkasan' => [
+                'total_dosen' => $grupDosen->count(),
+                'total_sidang' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['total_sidang']),
+                'total_ditugaskan' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['total_ditugaskan']),
+            ],
+        ];
+    }
+
+    /**
+     * Susun data tugas tambahan (jabatan struktural dan riwayat) per dosen (18B).
+     *
+     * @param  array<string, mixed>  $filter
+     * @return array{dosen:Collection<int, array<string, mixed>>, ringkasan:array<string, int>}
+     */
+    private function susunLaporanTugas(array $filter): array
+    {
+        $daftarDosen = $this->dosenTerfilter($filter, true);
+        $grupDosen = $daftarDosen->map(function (Dosen $dosen): array {
+            $pegawai = $dosen->pegawai;
+            $riwayat = $pegawai !== null
+                ? $pegawai->riwayatJabatan
+                    ->sortByDesc(fn (RiwayatJabatan $item) => $item->tanggal_mulai?->timestamp ?? 0)
+                    ->values()
+                : collect();
+
+            $baris = $riwayat->map(function (RiwayatJabatan $item): array {
+                $aktif = $item->tanggal_selesai === null
+                    || $item->tanggal_selesai->toDateString() >= today()->toDateString();
+
+                return [
+                    'jabatan' => $item->jabatan?->nama ?? '-',
+                    'unit_kerja' => $item->unitKerja?->nama ?? '-',
+                    'tanggal_mulai' => $item->tanggal_mulai?->format('d/m/Y') ?? '-',
+                    'tanggal_selesai' => $item->tanggal_selesai?->format('d/m/Y') ?? '-',
+                    'aktif' => $aktif,
+                    'status_label' => $aktif ? 'Aktif' : 'Selesai',
+                ];
+            });
+
+            $aktif = $baris->where('aktif', true)->pluck('jabatan')->unique()->values();
+
+            return [
+                'dosen' => $dosen,
+                'baris' => $baris,
+                'unit_kerja' => $pegawai?->unitKerja?->nama ?? '-',
+                'jabatan_pegawai' => $pegawai?->jabatan?->nama ?? '-',
+                'ringkasan' => [
+                    'jumlah_struktural_aktif' => $aktif->count(),
+                    'jumlah_riwayat' => $baris->count(),
+                    'struktural_aktif' => $aktif->isNotEmpty() ? $aktif->implode(', ') : '-',
+                ],
+            ];
+        })->values();
+
+        return [
+            'dosen' => $grupDosen,
+            'ringkasan' => [
+                'total_dosen' => $grupDosen->count(),
+                'total_struktural_aktif' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['jumlah_struktural_aktif']),
+                'total_riwayat' => (int) $grupDosen->sum(fn (array $grup) => $grup['ringkasan']['jumlah_riwayat']),
+            ],
+        ];
+    }
+
+    /**
      * Ekspor laporan pengajaran ke berkas Excel (.xlsx).
      *
      * @param  array{tahun_akademik_id:int|null, prodi_id:int|null, dosen_id:int|null, cari:string}  $filter
      */
     public function eksporXlsx(array $filter, bool $modeSaya = false): BinaryFileResponse
     {
+        $bagian = $this->normalisasiBagian($filter['bagian'] ?? 'pengajaran');
+        if ($bagian !== 'pengajaran') {
+            return $this->eksporXlsxBagian($filter, $modeSaya, $bagian);
+        }
+
         $laporan = $this->susunLaporan($filter);
         $namaBerkas = $this->namaBerkas('xlsx', $modeSaya, $filter);
 
@@ -433,6 +820,11 @@ class LaporanPengajarService
      */
     public function eksporCsv(array $filter, bool $modeSaya = false): BinaryFileResponse
     {
+        $bagian = $this->normalisasiBagian($filter['bagian'] ?? 'pengajaran');
+        if ($bagian !== 'pengajaran') {
+            return $this->eksporCsvBagian($filter, $modeSaya, $bagian);
+        }
+
         $laporan = $this->susunLaporan($filter);
         $namaBerkas = $this->namaBerkas('csv', $modeSaya, $filter);
 
@@ -471,6 +863,10 @@ class LaporanPengajarService
     public function teksFilter(array $filter, bool $modeSaya = false): string
     {
         $bagian = [];
+        $bagianLaporan = $this->normalisasiBagian($filter['bagian'] ?? 'pengajaran');
+        if ($bagianLaporan !== 'pengajaran') {
+            $bagian[] = 'Bagian: '.self::BAGIAN[$bagianLaporan];
+        }
 
         if ($filter['tahun_akademik_id'] !== null) {
             $bagian[] = 'Tahun Akademik: '.(TahunAkademik::find($filter['tahun_akademik_id'])?->label ?? '-');
@@ -507,7 +903,8 @@ class LaporanPengajarService
      */
     public function namaBerkas(string $ekstensi, bool $modeSaya = false, ?array $filter = null): string
     {
-        $awalan = $modeSaya ? 'laporan-pengajaran-saya' : 'laporan-pengajaran-dosen';
+        $bagian = $this->normalisasiBagian($filter['bagian'] ?? 'pengajaran');
+        $awalan = self::PREFIX_BERKAS[$bagian].($modeSaya ? '-saya' : '-dosen');
         $bagianTa = '';
 
         if ($filter !== null && $filter['tahun_akademik_id'] !== null) {
@@ -518,6 +915,189 @@ class LaporanPengajarService
         }
 
         return $awalan.$bagianTa.'-'.now()->format('Y-m-d').'.'.$ekstensi;
+    }
+
+    /**
+     * Ekspor XLSX untuk bagian bimbingan, penguji, dan tugas tambahan.
+     *
+     * @param  array<string, mixed>  $filter
+     */
+    private function eksporXlsxBagian(array $filter, bool $modeSaya, string $bagian): BinaryFileResponse
+    {
+        [$header, $baris, $lebar] = $this->dataEksporBagian($filter, $bagian);
+        $label = self::BAGIAN[$bagian].($modeSaya ? ' Saya' : '');
+
+        return app(ExcelService::class)->ekspor(
+            $this->namaBerkas('xlsx', $modeSaya, $filter),
+            'Laporan '.$label,
+            $header,
+            $baris,
+            $lebar,
+        );
+    }
+
+    /**
+     * Ekspor CSV untuk bagian bimbingan, penguji, dan tugas tambahan.
+     *
+     * @param  array<string, mixed>  $filter
+     */
+    private function eksporCsvBagian(array $filter, bool $modeSaya, string $bagian): BinaryFileResponse
+    {
+        [$header, $baris] = $this->dataEksporBagian($filter, $bagian);
+        $namaBerkas = $this->namaBerkas('csv', $modeSaya, $filter);
+
+        $tmp = tempnam(sys_get_temp_dir(), 'csv-pengajar-');
+        $options = new CsvWriterOptions;
+        $options->FIELD_DELIMITER = ';';
+        $options->SHOULD_ADD_BOM = true;
+
+        $writer = new CsvWriter($options);
+        $writer->openToFile($tmp);
+        $writer->addRow(Row::fromValues($header));
+
+        foreach ($baris as $item) {
+            $cells = array_map(fn ($nilai) => new StringCell($this->amanUntukCsv($nilai), null), $item);
+            $writer->addRow(new Row($cells));
+        }
+
+        $writer->close();
+
+        return response()->download($tmp, $namaBerkas, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Susun header, baris, dan lebar kolom ekspor untuk bagian non-pengajaran.
+     *
+     * @param  array<string, mixed>  $filter
+     * @return array{0:array<int, string>, 1:array<int, array<int, mixed>>, 2:array<int, float>}
+     */
+    private function dataEksporBagian(array $filter, string $bagian): array
+    {
+        $laporan = $this->susunLaporan($filter);
+
+        if ($bagian === 'bimbingan') {
+            $header = ['NIDN', 'Nama Dosen', 'Prodi Dosen', 'NIM', 'Nama Mahasiswa', 'Judul Skripsi', 'Peran Pembimbing', 'Status Skripsi', 'Sesi Disetujui', 'Tahun Akademik'];
+            $baris = [];
+
+            foreach ($laporan['dosen'] as $grup) {
+                $dosen = $grup['dosen'];
+                foreach ($grup['baris'] as $item) {
+                    $baris[] = [
+                        $dosen->nidn,
+                        $dosen->nama,
+                        $dosen->prodi?->nama ?? '-',
+                        $item['nim'],
+                        $item['nama'],
+                        $item['judul'],
+                        $item['peran'],
+                        $item['status_label'],
+                        $item['sesi_disetujui'],
+                        $item['tahun_akademik'],
+                    ];
+                }
+            }
+
+            $baris[] = [
+                'TOTAL',
+                $laporan['ringkasan']['total_dosen'].' dosen',
+                '', '', '', '', '',
+                $laporan['ringkasan']['total_aktif'].' aktif / '.$laporan['ringkasan']['total_selesai'].' selesai',
+                $laporan['ringkasan']['total_sesi'],
+                '',
+            ];
+
+            return [$header, $baris, [1 => 16, 2 => 28, 3 => 24, 4 => 16, 5 => 28, 6 => 48, 7 => 18, 8 => 18, 9 => 16, 10 => 22]];
+        }
+
+        if ($bagian === 'penguji') {
+            $header = ['NIDN', 'Nama Dosen', 'Prodi Dosen', 'NIM', 'Nama Mahasiswa', 'Judul Skripsi', 'Peran Penguji', 'Tanggal Sidang', 'Nilai Akhir', 'Nilai Huruf', 'Status Skripsi', 'Tahun Akademik'];
+            $baris = [];
+
+            foreach ($laporan['dosen'] as $grup) {
+                $dosen = $grup['dosen'];
+                foreach ($grup['baris'] as $item) {
+                    $baris[] = [
+                        $dosen->nidn,
+                        $dosen->nama,
+                        $dosen->prodi?->nama ?? '-',
+                        $item['nim'],
+                        $item['nama'],
+                        $item['judul'],
+                        $item['peran'],
+                        $item['tanggal_sidang'] ?? '-',
+                        $item['nilai_akhir'] ?? '-',
+                        $item['nilai_huruf'],
+                        $item['status_label'],
+                        $item['tahun_akademik'],
+                    ];
+                }
+            }
+
+            $baris[] = [
+                'TOTAL',
+                $laporan['ringkasan']['total_dosen'].' dosen',
+                '', '', '', '', '',
+                $laporan['ringkasan']['total_sidang'].' sidang',
+                '', '', '', '',
+            ];
+
+            return [$header, $baris, [1 => 16, 2 => 28, 3 => 24, 4 => 16, 5 => 28, 6 => 48, 7 => 16, 8 => 16, 9 => 12, 10 => 12, 11 => 18, 12 => 22]];
+        }
+
+        $header = ['NIDN', 'Nama Dosen', 'Prodi Dosen', 'Jabatan Akademik', 'Unit Kerja', 'Jabatan Struktural Aktif', 'Riwayat Jabatan', 'Unit Kerja Riwayat', 'Tanggal Mulai', 'Tanggal Selesai', 'Status'];
+        $baris = [];
+
+        foreach ($laporan['dosen'] as $grup) {
+            $dosen = $grup['dosen'];
+            $ringkas = $grup['ringkasan'];
+
+            if ($grup['baris']->isEmpty()) {
+                $baris[] = [
+                    $dosen->nidn,
+                    $dosen->nama,
+                    $dosen->prodi?->nama ?? '-',
+                    $dosen->jabatan_akademik ?? '-',
+                    $grup['unit_kerja'] ?? '-',
+                    $ringkas['struktural_aktif'],
+                    '-',
+                    '-',
+                    '-',
+                    '-',
+                    '-',
+                ];
+
+                continue;
+            }
+
+            foreach ($grup['baris'] as $item) {
+                $baris[] = [
+                    $dosen->nidn,
+                    $dosen->nama,
+                    $dosen->prodi?->nama ?? '-',
+                    $dosen->jabatan_akademik ?? '-',
+                    $grup['unit_kerja'] ?? '-',
+                    $ringkas['struktural_aktif'],
+                    $item['jabatan'],
+                    $item['unit_kerja'],
+                    $item['tanggal_mulai'],
+                    $item['tanggal_selesai'],
+                    $item['status_label'],
+                ];
+            }
+        }
+
+        $baris[] = [
+            'TOTAL',
+            $laporan['ringkasan']['total_dosen'].' dosen',
+            '', '', '',
+            $laporan['ringkasan']['total_struktural_aktif'].' aktif',
+            $laporan['ringkasan']['total_riwayat'].' riwayat',
+            '', '', '', '',
+        ];
+
+        return [$header, $baris, [1 => 16, 2 => 28, 3 => 24, 4 => 18, 5 => 24, 6 => 28, 7 => 28, 8 => 24, 9 => 14, 10 => 14, 11 => 12]];
     }
 
     /**

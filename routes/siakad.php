@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AbsensiController;
 use App\Http\Controllers\BatasNilaiController;
+use App\Http\Controllers\BkdController;
+use App\Http\Controllers\BkdKegiatanController;
 use App\Http\Controllers\CutiAkademikController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\KhsController;
@@ -198,16 +200,48 @@ Route::middleware('auth')
     ->name('laporan-pengajar.')
     ->group(function () {
         Route::get('/', [LaporanPengajarController::class, 'index'])
-            ->middleware('role:super_admin|admin_akademik|operator_prodi')
+            ->middleware('role:super_admin|admin_akademik|admin_sdm|operator_prodi')
             ->name('index');
 
         Route::get('saya', [LaporanPengajarController::class, 'saya'])
             ->middleware('role:dosen')
             ->name('saya');
 
-        Route::middleware('role:super_admin|admin_akademik|operator_prodi|dosen')->group(function () {
+        Route::middleware('role:super_admin|admin_akademik|admin_sdm|operator_prodi|dosen')->group(function () {
             Route::get('ekspor/xlsx', [LaporanPengajarController::class, 'eksporXlsx'])->name('ekspor.xlsx');
             Route::get('ekspor/csv', [LaporanPengajarController::class, 'eksporCsv'])->name('ekspor.csv');
             Route::get('pdf', [LaporanPengajarController::class, 'pdf'])->name('pdf');
         });
+    });
+
+/*
+|--------------------------------------------------------------------------
+| Beban Kerja Dosen (BKD): kegiatan, lembar, dan rekap
+|--------------------------------------------------------------------------
+*/
+Route::middleware('auth')
+    ->middleware('role:super_admin|admin_akademik|admin_sdm|operator_prodi|dosen')
+    ->group(function () {
+        Route::prefix('bkd')
+            ->name('bkd.')
+            ->group(function () {
+                Route::get('lembar', [BkdController::class, 'lembar'])->name('lembar');
+                Route::get('lembar/cetak', [BkdController::class, 'lembarCetak'])->name('lembar.cetak');
+                Route::get('lembar/pdf', [BkdController::class, 'lembarPdf'])->name('lembar.pdf');
+                Route::get('rekap', [BkdController::class, 'rekap'])->name('rekap');
+                Route::get('rekap/xlsx', [BkdController::class, 'rekapXlsx'])->name('rekap.xlsx');
+                Route::get('rekap/csv', [BkdController::class, 'rekapCsv'])->name('rekap.csv');
+                Route::get('rekap/pdf', [BkdController::class, 'rekapPdf'])->name('rekap.pdf');
+            });
+
+        Route::prefix('bkd-kegiatan')
+            ->name('bkd-kegiatan.')
+            ->group(function () {
+                Route::get('/', [BkdKegiatanController::class, 'index'])->name('index');
+                Route::get('create', [BkdKegiatanController::class, 'create'])->name('create');
+                Route::post('/', [BkdKegiatanController::class, 'store'])->name('store');
+                Route::get('{kegiatan}/edit', [BkdKegiatanController::class, 'edit'])->name('edit');
+                Route::put('{kegiatan}', [BkdKegiatanController::class, 'update'])->name('update');
+                Route::delete('{kegiatan}', [BkdKegiatanController::class, 'destroy'])->name('destroy');
+            });
     });

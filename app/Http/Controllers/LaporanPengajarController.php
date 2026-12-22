@@ -19,13 +19,17 @@ class LaporanPengajarController extends Controller
     public function index(Request $request, LaporanPengajarService $laporanService): View
     {
         $pengguna = $request->user();
-        abort_unless($pengguna !== null && ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi()), 403);
+        abort_unless(
+            $pengguna !== null
+            && ($pengguna->isAdminAkademik() || $pengguna->isAdminSdm() || $pengguna->isOperatorProdi()),
+            403,
+        );
 
         $input = $this->validasiFilter($request);
         $filter = $laporanService->normalisasiFilter($input, $pengguna);
         $hasil = $laporanService->susunLaporan($filter);
 
-        $adalahOperator = $pengguna->isOperatorProdi() && ! $pengguna->isAdminAkademik();
+        $adalahOperator = $pengguna->isOperatorProdi() && ! $pengguna->isAdminAkademik() && ! $pengguna->isAdminSdm();
 
         $daftarProdi = Prodi::query()
             ->when($adalahOperator, fn (Builder $query) => $query->where('id', $pengguna->prodi_id ?? 0))
@@ -47,6 +51,8 @@ class LaporanPengajarController extends Controller
             'bolehPilihProdi' => ! $adalahOperator,
             'grupDosen' => $hasil['dosen'],
             'ringkasan' => $hasil['ringkasan'],
+            'bagian' => $filter['bagian'],
+            'daftarBagian' => LaporanPengajarService::BAGIAN,
             'keteranganFilter' => $laporanService->teksFilter($filter),
         ]);
     }
@@ -58,13 +64,14 @@ class LaporanPengajarController extends Controller
 
         $input = $request->validate([
             'tahun_akademik_id' => ['nullable', 'integer'],
+            'bagian' => ['nullable', 'string', 'max:20'],
         ]);
 
         $filter = $laporanService->normalisasiFilter($input, $pengguna, true);
         $dosen = $pengguna->dosen;
 
         $laporan = $dosen !== null
-            ? $laporanService->laporanUntukDosen($dosen, $filter['tahun_akademik_id'])
+            ? $laporanService->laporanUntukDosen($dosen, $filter['tahun_akademik_id'], $filter['bagian'])
             : [
                 'dosen' => null,
                 'baris' => collect(),
@@ -83,6 +90,8 @@ class LaporanPengajarController extends Controller
             'dosen' => $laporan['dosen'],
             'baris' => $laporan['baris'],
             'ringkasan' => $laporan['ringkasan'],
+            'bagian' => $filter['bagian'],
+            'daftarBagian' => LaporanPengajarService::BAGIAN,
             'keteranganFilter' => $laporanService->teksFilter($filter, true),
         ]);
     }
@@ -107,9 +116,10 @@ class LaporanPengajarController extends Controller
         $hasil = $laporanService->susunLaporan($filter);
 
         return $pdf->render('laporan-pengajar.pdf', [
-            'judul' => $modeSaya ? 'Laporan Pengajaran Saya' : 'Laporan Pengajaran Dosen',
+            'judul' => $laporanService->judulLaporan($filter['bagian'], $modeSaya),
             'keterangan' => $laporanService->teksFilter($filter, $modeSaya),
             'modeSaya' => $modeSaya,
+            'bagian' => $filter['bagian'],
             'grupDosen' => $hasil['dosen'],
             'ringkasan' => $hasil['ringkasan'],
         ], $laporanService->namaBerkas('pdf', $modeSaya, $filter), ! $request->boolean('pratinjau'));
@@ -126,6 +136,7 @@ class LaporanPengajarController extends Controller
         $input = $this->validasiFilter($request);
         $hanyaDosen = $pengguna->isDosen()
             && ! $pengguna->isAdminAkademik()
+            && ! $pengguna->isAdminSdm()
             && ! $pengguna->isOperatorProdi();
         $modeSaya = $hanyaDosen || ($pengguna->isDosen() && $request->boolean('saya'));
 
@@ -139,7 +150,7 @@ class LaporanPengajarController extends Controller
     {
         abort_unless(
             $pengguna !== null
-            && ($pengguna->isAdminAkademik() || $pengguna->isOperatorProdi() || $pengguna->isDosen()),
+            && ($pengguna->isAdminAkademik() || $pengguna->isAdminSdm() || $pengguna->isOperatorProdi() || $pengguna->isDosen()),
             403,
         );
     }
@@ -154,6 +165,7 @@ class LaporanPengajarController extends Controller
             'prodi_id' => ['nullable', 'integer'],
             'dosen_id' => ['nullable', 'integer'],
             'cari' => ['nullable', 'string', 'max:100'],
+            'bagian' => ['nullable', 'string', 'max:20'],
         ]);
     }
 
@@ -165,6 +177,7 @@ class LaporanPengajarController extends Controller
     {
         $query = [
             'tahun_akademik_id' => $filter['tahun_akademik_id'] ?? '',
+            'bagian' => $filter['bagian'] ?? 'pengajaran',
         ];
 
         if ($modeSaya) {

@@ -8,9 +8,23 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">Laporan Pengajaran Dosen per Semester</h2>
+                    <h2 class="text-base font-semibold text-slate-900">
+                        @if ($bagian === 'pengajaran')
+                            Laporan Pengajaran Dosen per Semester
+                        @else
+                            Laporan {{ $daftarBagian[$bagian] }} Dosen per Semester
+                        @endif
+                    </h2>
                     <p class="mt-0.5 text-xs text-slate-600 sm:text-sm">
-                        Beban mengajar, jumlah mahasiswa KRS disetujui, dan rekap kehadiran kelas per dosen.
+                        @if ($bagian === 'pengajaran')
+                            Beban mengajar, jumlah mahasiswa KRS disetujui, dan rekap kehadiran kelas per dosen.
+                        @elseif ($bagian === 'bimbingan')
+                            Jumlah mahasiswa bimbingan aktif dan selesai, sesi bimbingan disetujui, dan daftar bimbingan per dosen.
+                        @elseif ($bagian === 'penguji')
+                            Jumlah sidang yang diuji dan daftar mahasiswa yang diuji per dosen dengan peran penguji, tanggal sidang, dan nilai.
+                        @else
+                            Jabatan akademik, jabatan struktural aktif, riwayat jabatan, dan unit kerja dosen.
+                        @endif
                     </p>
                     <p class="mt-1 text-xs text-slate-500">{{ $keteranganFilter }}</p>
                 </div>
@@ -45,6 +59,7 @@
             </div>
 
             <form method="GET" action="{{ route('laporan-pengajar.index') }}" class="flex flex-wrap items-end gap-2">
+                <input type="hidden" name="bagian" value="{{ $bagian }}">
                 <div class="w-full sm:w-auto">
                     <label for="tahun_akademik_id" class="mb-1 block text-xs font-medium text-slate-600">Tahun Akademik</label>
                     <select id="tahun_akademik_id" name="tahun_akademik_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:w-48">
@@ -99,8 +114,16 @@
             </form>
         </div>
 
+        @include('laporan-pengajar._tabs', [
+            'bagian' => $bagian,
+            'daftarBagian' => $daftarBagian,
+            'routeTab' => 'laporan-pengajar.index',
+            'queryEkspor' => $queryEkspor,
+        ])
+
         @include('master.partials.kesalahan-validasi')
 
+        @if ($bagian === 'pengajaran')
         {{-- Kartu Ringkasan Keseluruhan --}}
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -224,5 +247,12 @@
                 <p class="mt-1 text-xs text-slate-500">Coba ubah tahun akademik, program studi, atau kata kunci pencarian.</p>
             </div>
         @endforelse
+        @else
+            @include('laporan-pengajar.bagian-'.$bagian, [
+                'grupDosen' => $grupDosen,
+                'filter' => $filter,
+                'modeSaya' => false,
+            ])
+        @endif
     </div>
 @endsection

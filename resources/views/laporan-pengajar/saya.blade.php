@@ -8,7 +8,13 @@
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">Laporan Pengajaran Saya</h2>
+                    <h2 class="text-base font-semibold text-slate-900">
+                        @if ($bagian === 'pengajaran')
+                            Laporan Pengajaran Saya
+                        @else
+                            Laporan {{ $daftarBagian[$bagian] }} Saya
+                        @endif
+                    </h2>
                     @if ($dosen !== null)
                         <p class="mt-0.5 text-xs text-slate-600 sm:text-sm">
                             {{ $dosen->nama }} &middot; NIDN <span class="font-mono">{{ $dosen->nidn }}</span>
@@ -49,6 +55,7 @@
             </div>
 
             <form method="GET" action="{{ route('laporan-pengajar.saya') }}" class="flex flex-wrap items-end gap-2">
+                <input type="hidden" name="bagian" value="{{ $bagian }}">
                 <div class="w-full sm:w-auto">
                     <label for="tahun_akademik_id" class="mb-1 block text-xs font-medium text-slate-600">Tahun Akademik</label>
                     <select id="tahun_akademik_id" name="tahun_akademik_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:w-48">
@@ -73,12 +80,20 @@
             </form>
         </div>
 
+        @include('laporan-pengajar._tabs', [
+            'bagian' => $bagian,
+            'daftarBagian' => $daftarBagian,
+            'routeTab' => 'laporan-pengajar.saya',
+            'queryEkspor' => $queryEkspor,
+        ])
+
         @if ($dosen === null)
             <div class="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-800">
                 Akun ini belum terhubung ke data dosen. Silakan hubungi admin akademik.
             </div>
         @endif
 
+        @if ($bagian === 'pengajaran')
         {{-- Ringkasan Beban Mengajar Saya --}}
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -175,5 +190,17 @@
                 </table>
             </div>
         </div>
+        @else
+            @php
+                $grupDosen = $dosen !== null
+                    ? collect([['dosen' => $dosen, 'baris' => $baris, 'ringkasan' => $ringkasan]])
+                    : collect();
+            @endphp
+            @include('laporan-pengajar.bagian-'.$bagian, [
+                'grupDosen' => $grupDosen,
+                'filter' => $filter,
+                'modeSaya' => true,
+            ])
+        @endif
     </div>
 @endsection
