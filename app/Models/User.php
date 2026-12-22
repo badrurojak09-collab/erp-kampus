@@ -77,7 +77,7 @@ class User extends Authenticatable
 
     public function isPustakawan(): bool
     {
-        return $this->hasAnyRole(['super_admin', 'pustakawan']);
+        return $this->hasAnyRole(['super_admin', 'admin_akademik', 'pustakawan']);
     }
 
     public function isAdminUmum(): bool
