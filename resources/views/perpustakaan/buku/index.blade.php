@@ -40,6 +40,7 @@
                 </a>
                 <a href="{{ route('perpustakaan.buku.ekspor.xlsx', request()->only(['q', 'kategori'])) }}" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor XLSX</a>
                 <a href="{{ route('perpustakaan.buku.ekspor.csv', request()->only(['q', 'kategori'])) }}" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Ekspor CSV</a>
+                <a href="{{ route('perpustakaan.label.index', request()->only(['q', 'kategori'])) }}" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-medium text-indigo-800 hover:bg-indigo-100">Label QR</a>
                 <a href="{{ route('perpustakaan.pengaturan.edit') }}" class="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Pengaturan</a>
                 <a href="{{ route('perpustakaan.buku.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Buku</a>
             </div>
@@ -97,6 +98,7 @@
                                 </td>
                                 <td class="px-5 py-3">
                                     <div class="flex justify-end gap-2">
+                                        <a href="{{ route('perpustakaan.label.pdf', ['buku_id' => $item->id]) }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Label QR</a>
                                         <a href="{{ route('perpustakaan.buku.show', $item) }}" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100">Eksemplar</a>
                                         <a href="{{ route('perpustakaan.buku.edit', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                         <form method="POST" action="{{ route('perpustakaan.buku.destroy', $item) }}" onsubmit="return confirm('Hapus buku ini?');">
