@@ -3,7 +3,9 @@
 use App\Http\Controllers\AnggotaPerpustakaanController;
 use App\Http\Controllers\AsetController;
 use App\Http\Controllers\BukuController;
+use App\Http\Controllers\EksemplarBukuController;
 use App\Http\Controllers\KatalogController;
+use App\Http\Controllers\KategoriBukuController;
 use App\Http\Controllers\LaporanAsetController;
 use App\Http\Controllers\MutasiAsetController;
 use App\Http\Controllers\PeminjamanController;
@@ -19,36 +21,69 @@ use Illuminate\Support\Facades\Route;
 Route::get('verifikasi-surat/{token}', [SuratVerifikasiController::class, 'show'])->name('surat.verifikasi');
 Route::get('surat/verifikasi/{token}', [SuratVerifikasiController::class, 'show'])->name('surat.verifikasi.alias');
 
+/*
+|--------------------------------------------------------------------------
+| OPAC publik perpustakaan (tanpa login)
+|--------------------------------------------------------------------------
+*/
+Route::get('opac', [KatalogController::class, 'opacIndex'])->name('opac.index');
+Route::get('opac/{buku}', [KatalogController::class, 'opacShow'])->whereNumber('buku')->name('opac.show');
+
 Route::middleware('auth')->prefix('perpustakaan')->group(function () {
     /*
     |--------------------------------------------------------------------------
-    | Katalog untuk semua pengguna, pinjaman sendiri untuk dosen dan mahasiswa
+    | Katalog untuk semua pengguna, pinjaman & kartu sendiri untuk dosen/mahasiswa
     |--------------------------------------------------------------------------
     */
     Route::get('katalog', [KatalogController::class, 'index'])->name('perpustakaan.katalog.index');
+    Route::get('katalog/{buku}', [KatalogController::class, 'show'])->whereNumber('buku')->name('perpustakaan.katalog.show');
+
+    // Otorisasi di policy: pengelola bebas cetak, anggota hanya kartu miliknya sendiri.
+    Route::get('anggota/{anggota}/kartu', [AnggotaPerpustakaanController::class, 'kartu'])
+        ->whereNumber('anggota')->name('perpustakaan.anggota.kartu');
 
     Route::middleware('role:mahasiswa|dosen')->group(function () {
         Route::get('pinjaman-saya', [KatalogController::class, 'pinjamanSaya'])->name('perpustakaan.pinjaman-saya.index');
+        Route::get('kartu-saya', [AnggotaPerpustakaanController::class, 'kartuSaya'])->name('perpustakaan.kartu-saya');
     });
 
     /*
     |--------------------------------------------------------------------------
-    | Pengelolaan perpustakaan: super admin dan pustakawan
+    | Pengelolaan perpustakaan: super admin, admin akademik, dan pustakawan
     |--------------------------------------------------------------------------
     */
-    Route::middleware('role:super_admin|pustakawan')->group(function () {
+    Route::middleware('role:super_admin|admin_akademik|pustakawan')->group(function () {
+        Route::get('kategori', [KategoriBukuController::class, 'index'])->name('perpustakaan.kategori.index');
+        Route::post('kategori', [KategoriBukuController::class, 'store'])->name('perpustakaan.kategori.store');
+        Route::put('kategori/{kategori}', [KategoriBukuController::class, 'update'])->whereNumber('kategori')->name('perpustakaan.kategori.update');
+        Route::delete('kategori/{kategori}', [KategoriBukuController::class, 'destroy'])->whereNumber('kategori')->name('perpustakaan.kategori.destroy');
+
+        Route::get('buku/ekspor/xlsx', [BukuController::class, 'eksporXlsx'])->name('perpustakaan.buku.ekspor.xlsx');
+        Route::get('buku/ekspor/csv', [BukuController::class, 'eksporCsv'])->name('perpustakaan.buku.ekspor.csv');
+        Route::get('buku/templat/xlsx', [BukuController::class, 'templatXlsx'])->name('perpustakaan.buku.templat.xlsx');
+        Route::get('buku/templat/csv', [BukuController::class, 'templatCsv'])->name('perpustakaan.buku.templat.csv');
+        Route::get('buku/impor', [BukuController::class, 'imporForm'])->name('perpustakaan.buku.impor');
+        Route::post('buku/impor', [BukuController::class, 'imporProses'])->name('perpustakaan.buku.impor.proses');
+
         Route::get('buku', [BukuController::class, 'index'])->name('perpustakaan.buku.index');
         Route::get('buku/create', [BukuController::class, 'create'])->name('perpustakaan.buku.create');
         Route::post('buku', [BukuController::class, 'store'])->name('perpustakaan.buku.store');
-        Route::get('buku/{buku}/edit', [BukuController::class, 'edit'])->name('perpustakaan.buku.edit');
-        Route::put('buku/{buku}', [BukuController::class, 'update'])->name('perpustakaan.buku.update');
-        Route::delete('buku/{buku}', [BukuController::class, 'destroy'])->name('perpustakaan.buku.destroy');
+        Route::get('buku/{buku}', [BukuController::class, 'show'])->whereNumber('buku')->name('perpustakaan.buku.show');
+        Route::get('buku/{buku}/edit', [BukuController::class, 'edit'])->whereNumber('buku')->name('perpustakaan.buku.edit');
+        Route::put('buku/{buku}', [BukuController::class, 'update'])->whereNumber('buku')->name('perpustakaan.buku.update');
+        Route::delete('buku/{buku}', [BukuController::class, 'destroy'])->whereNumber('buku')->name('perpustakaan.buku.destroy');
+
+        Route::post('buku/{buku}/eksemplar', [EksemplarBukuController::class, 'store'])->whereNumber('buku')->name('perpustakaan.eksemplar.store');
+        Route::put('eksemplar/{eksemplar}', [EksemplarBukuController::class, 'update'])->whereNumber('eksemplar')->name('perpustakaan.eksemplar.update');
+        Route::delete('eksemplar/{eksemplar}', [EksemplarBukuController::class, 'destroy'])->whereNumber('eksemplar')->name('perpustakaan.eksemplar.destroy');
 
         Route::get('anggota', [AnggotaPerpustakaanController::class, 'index'])->name('perpustakaan.anggota.index');
         Route::get('anggota/create', [AnggotaPerpustakaanController::class, 'create'])->name('perpustakaan.anggota.create');
         Route::post('anggota', [AnggotaPerpustakaanController::class, 'store'])->name('perpustakaan.anggota.store');
+        Route::get('anggota/{anggota}/edit', [AnggotaPerpustakaanController::class, 'edit'])->whereNumber('anggota')->name('perpustakaan.anggota.edit');
+        Route::put('anggota/{anggota}', [AnggotaPerpustakaanController::class, 'update'])->whereNumber('anggota')->name('perpustakaan.anggota.update');
         Route::post('anggota/sinkron', [AnggotaPerpustakaanController::class, 'sinkron'])->name('perpustakaan.anggota.sinkron');
-        Route::delete('anggota/{anggota}', [AnggotaPerpustakaanController::class, 'destroy'])->name('perpustakaan.anggota.destroy');
+        Route::delete('anggota/{anggota}', [AnggotaPerpustakaanController::class, 'destroy'])->whereNumber('anggota')->name('perpustakaan.anggota.destroy');
 
         Route::get('peminjaman', [PeminjamanController::class, 'index'])->name('perpustakaan.peminjaman.index');
         Route::get('peminjaman/create', [PeminjamanController::class, 'create'])->name('perpustakaan.peminjaman.create');
