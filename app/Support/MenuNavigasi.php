@@ -243,6 +243,7 @@ class MenuNavigasi
             $penunjang[] = ['label' => 'Reservasi Buku', 'rute' => 'perpustakaan.reservasi.index', 'aktif' => ['perpustakaan.reservasi.*']];
             $penunjang[] = ['label' => 'Denda & Blokir', 'rute' => 'perpustakaan.denda.index', 'aktif' => ['perpustakaan.denda.*']];
             $penunjang[] = ['label' => 'Notifikasi Perpustakaan', 'rute' => 'perpustakaan.notifikasi.index', 'aktif' => ['perpustakaan.notifikasi.*']];
+            $penunjang[] = ['label' => 'Label QR Eksemplar', 'rute' => 'perpustakaan.label.index', 'aktif' => ['perpustakaan.label.*']];
             $penunjang[] = ['label' => 'Laporan Perpustakaan', 'rute' => 'perpustakaan.laporan.index', 'aktif' => ['perpustakaan.laporan.*']];
             $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
             $penunjang[] = ['label' => 'Inventaris Aset', 'rute' => 'inventaris.aset.index', 'aktif' => ['inventaris.aset.*', 'inventaris.mutasi.*']];
@@ -260,6 +261,7 @@ class MenuNavigasi
             $penunjang[] = ['label' => 'Reservasi Buku', 'rute' => 'perpustakaan.reservasi.index', 'aktif' => ['perpustakaan.reservasi.*']];
             $penunjang[] = ['label' => 'Denda & Blokir', 'rute' => 'perpustakaan.denda.index', 'aktif' => ['perpustakaan.denda.*']];
             $penunjang[] = ['label' => 'Notifikasi Perpustakaan', 'rute' => 'perpustakaan.notifikasi.index', 'aktif' => ['perpustakaan.notifikasi.*']];
+            $penunjang[] = ['label' => 'Label QR Eksemplar', 'rute' => 'perpustakaan.label.index', 'aktif' => ['perpustakaan.label.*']];
             $penunjang[] = ['label' => 'Laporan Perpustakaan', 'rute' => 'perpustakaan.laporan.index', 'aktif' => ['perpustakaan.laporan.*']];
             $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
             $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];

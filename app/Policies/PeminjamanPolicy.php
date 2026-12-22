@@ -24,9 +24,9 @@ class PeminjamanPolicy
             return false;
         }
 
-        return ($anggota->tipe === 'mahasiswa' && $anggota->mahasiswa_id === $user->mahasiswa_id)
-            || ($anggota->tipe === 'dosen' && $anggota->dosen_id === $user->dosen_id)
-            || ($anggota->tipe === 'pegawai' && $anggota->pegawai_id === $user->pegawai_id);
+        return ($anggota->tipe === 'mahasiswa' && $user->mahasiswa_id !== null && $anggota->mahasiswa_id === $user->mahasiswa_id)
+            || ($anggota->tipe === 'dosen' && $user->dosen_id !== null && $anggota->dosen_id === $user->dosen_id)
+            || ($anggota->tipe === 'pegawai' && $user->pegawai_id !== null && $anggota->pegawai_id === $user->pegawai_id);
     }
 
     public function create(User $user): bool

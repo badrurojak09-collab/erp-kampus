@@ -89,6 +89,55 @@
         </div>
     @endif
 
+    @if ($widgetPerpustakaan)
+        <div class="mt-6">
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-slate-900">Ringkasan Perpustakaan</h2>
+                <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-800">
+                    Total {{ number_format($widgetPerpustakaan['eksemplar_total'], 0, ',', '.') }} eksemplar aktif
+                </span>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                <a href="{{ route('perpustakaan.buku.index') }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
+                    <p class="text-xs font-medium text-slate-500">Koleksi Buku</p>
+                    <p class="mt-2 text-2xl font-bold text-indigo-700">{{ number_format($widgetPerpustakaan['koleksi'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-500">Judul terdaftar</p>
+                </a>
+                <a href="{{ route('perpustakaan.buku.index', ['ketersediaan' => 'tersedia']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:bg-slate-50">
+                    <p class="text-xs font-medium text-slate-500">Eksemplar Tersedia</p>
+                    <p class="mt-2 text-2xl font-bold text-emerald-700">{{ number_format($widgetPerpustakaan['eksemplar_tersedia'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-500">Siap dipinjam</p>
+                </a>
+                <a href="{{ route('perpustakaan.peminjaman.index', ['status' => 'aktif']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
+                    <p class="text-xs font-medium text-slate-500">Sedang Dipinjam</p>
+                    <p class="mt-2 text-2xl font-bold text-indigo-600">{{ number_format($widgetPerpustakaan['dipinjam'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-500">Transaksi aktif</p>
+                </a>
+                <a href="{{ route('perpustakaan.peminjaman.index', ['status' => 'terlambat']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-amber-300 hover:bg-slate-50">
+                    <p class="text-xs font-medium text-slate-500">Pinjaman Terlambat</p>
+                    <p class="mt-2 text-2xl font-bold text-amber-700">{{ number_format($widgetPerpustakaan['terlambat'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-500">Lewat jatuh tempo</p>
+                </a>
+                <a href="{{ route('perpustakaan.reservasi.index', ['status' => 'menunggu']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
+                    <p class="text-xs font-medium text-slate-500">Reservasi Menunggu</p>
+                    <p class="mt-2 text-2xl font-bold text-slate-800">{{ number_format($widgetPerpustakaan['reservasi_menunggu'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-500">Antrean buku</p>
+                </a>
+                <a href="{{ route('perpustakaan.denda.index', ['status' => 'belum_lunas']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-rose-300 hover:bg-slate-50">
+                    <p class="text-xs font-medium text-slate-500">Denda Belum Lunas</p>
+                    <p class="mt-2 text-xl font-bold text-rose-700">Rp {{ number_format($widgetPerpustakaan['denda_belum_lunas_total'], 0, ',', '.') }}</p>
+                    <p class="mt-1 text-[11px] text-slate-500">{{ number_format($widgetPerpustakaan['denda_belum_lunas_jumlah'], 0, ',', '.') }} transaksi</p>
+                </a>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-2 text-sm">
+                <a href="{{ route('perpustakaan.peminjaman.create') }}" class="rounded-lg bg-indigo-600 px-3 py-2 font-semibold text-white hover:bg-indigo-700">Catat Peminjaman</a>
+                <a href="{{ route('perpustakaan.label.index') }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-100">Label QR Eksemplar</a>
+                <a href="{{ route('perpustakaan.laporan.index') }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-100">Laporan Perpustakaan</a>
+                <a href="{{ route('perpustakaan.anggota.index') }}" class="rounded-lg border border-slate-300 bg-white px-3 py-2 font-medium text-slate-700 hover:bg-slate-100">Anggota</a>
+            </div>
+        </div>
+    @endif
+
     @if ($widgetMahasiswa)
         <div class="mt-6">
             <h2 class="mb-3 text-base font-semibold text-slate-900">Ringkasan Saya</h2>

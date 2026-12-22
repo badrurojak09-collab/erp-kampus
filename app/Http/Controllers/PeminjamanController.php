@@ -8,9 +8,12 @@ use App\Models\Buku;
 use App\Models\EksemplarBuku;
 use App\Models\Peminjaman;
 use App\Models\PengaturanPerpustakaan;
+use App\Models\PengaturanSistem;
+use App\Services\PdfService;
 use App\Services\PerpustakaanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -160,5 +163,62 @@ class PeminjamanController extends Controller
         $hasil = $service->perpanjang($peminjaman, $request->user(), $data['catatan'] ?? null);
 
         return back()->with('sukses', 'Peminjaman diperpanjang. Jatuh tempo baru '.$hasil->jatuh_tempo->format('d/m/Y').' (perpanjangan ke-'.$hasil->jumlah_perpanjangan.').');
+    }
+
+    /**
+     * Cetak/unduh PDF bukti peminjaman atau bukti pengembalian per transaksi.
+     * Rute yang sama melayani mode inline (default) dan unduh (?unduh=1) agar hasil PDF identik.
+     */
+    public function bukti(Request $request, Peminjaman $peminjaman, PdfService $pdf): Response
+    {
+        $peminjaman->loadMissing('anggota');
+        $this->authorize('view', $peminjaman);
+
+        $jenisDiminta = strtolower(trim((string) $request->query('jenis', '')));
+
+        if ($jenisDiminta === '') {
+            $jenis = $peminjaman->status === 'dikembalikan' ? 'kembali' : 'pinjam';
+        } elseif (in_array($jenisDiminta, ['pinjam', 'kembali'], true)) {
+            $jenis = $jenisDiminta;
+        } else {
+            abort(404);
+        }
+
+        if ($jenis === 'kembali' && $peminjaman->status !== 'dikembalikan') {
+            abort(422, 'Bukti pengembalian hanya tersedia untuk transaksi yang sudah dikembalikan.');
+        }
+
+        $peminjaman->load([
+            'buku.kategoriBuku',
+            'eksemplar',
+            'anggota.mahasiswa.prodi',
+            'anggota.dosen.prodi',
+            'anggota.pegawai.unitKerja',
+            'petugas',
+            'petugasPerpanjang',
+            'petugasKembali',
+            'petugasBebasDenda',
+            'pembayaranDenda.penerima',
+        ]);
+
+        $sistem = PengaturanSistem::aktif();
+        $perpustakaan = $sistem->perpustakaanConfig();
+        $pengaturan = PengaturanPerpustakaan::aktif();
+
+        $tanggalBasis = $jenis === 'kembali'
+            ? ($peminjaman->tanggal_kembali ?? $peminjaman->tanggal_pinjam ?? now())
+            : ($peminjaman->tanggal_pinjam ?? now());
+        $prefix = $jenis === 'kembali' ? 'BPK' : 'BPT';
+        $nomorBukti = $prefix.'-'.$tanggalBasis->format('Y').'-'.str_pad((string) $peminjaman->id, 5, '0', STR_PAD_LEFT);
+        $namaBerkas = 'bukti-'.($jenis === 'kembali' ? 'pengembalian' : 'peminjaman').'-'.strtolower($nomorBukti).'.pdf';
+
+        return $pdf->render('perpustakaan.peminjaman.bukti', [
+            'peminjaman' => $peminjaman,
+            'jenisBukti' => $jenis,
+            'nomorBukti' => $nomorBukti,
+            'sistem' => $sistem,
+            'perpustakaan' => $perpustakaan,
+            'pengaturan' => $pengaturan,
+        ], $namaBerkas, $request->boolean('unduh'));
     }
 }

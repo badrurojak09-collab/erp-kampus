@@ -129,8 +129,10 @@
                                     @endif
                                 </td>
                                 <td class="px-5 py-3">
-                                    @if ($item->status === 'dipinjam')
-                                        <div class="flex flex-wrap items-start justify-end gap-2">
+                                    <div class="flex flex-wrap items-start justify-end gap-1.5">
+                                        @if ($item->status === 'dipinjam')
+                                            <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'pinjam']) }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Bukti Pinjam</a>
+                                            <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'pinjam', 'unduh' => 1]) }}" title="Unduh Bukti Peminjaman (PDF)" class="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">PDF</a>
                                             <form method="POST" action="{{ route('perpustakaan.peminjaman.perpanjang', $item) }}" onsubmit="return confirm('Perpanjang jatuh tempo peminjaman ini?');">
                                                 @csrf
                                                 <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100">Perpanjang</button>
@@ -149,15 +151,20 @@
                                                     <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">Simpan Pengembalian</button>
                                                 </form>
                                             </details>
-                                        </div>
-                                    @else
-                                        <div class="text-right text-xs text-slate-500">
-                                            <p>{{ $item->tanggal_kembali?->format('d/m/Y') }}</p>
-                                            @if ($item->sisa_denda > 0)
-                                                <a href="{{ route('perpustakaan.denda.index') }}" class="font-semibold text-indigo-700 hover:underline">Kelola Denda</a>
-                                            @endif
-                                        </div>
-                                    @endif
+                                        @else
+                                            <div class="text-right text-xs text-slate-500">
+                                                <p>{{ $item->tanggal_kembali?->format('d/m/Y') }}</p>
+                                                <div class="mt-1 flex flex-wrap justify-end gap-1.5">
+                                                    <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'pinjam']) }}" target="_blank" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">Bukti Pinjam</a>
+                                                    <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'kembali']) }}" target="_blank" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100">Bukti Kembali</a>
+                                                    <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'kembali', 'unduh' => 1]) }}" title="Unduh Bukti Pengembalian (PDF)" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">PDF</a>
+                                                </div>
+                                                @if ($item->sisa_denda > 0)
+                                                    <a href="{{ route('perpustakaan.denda.index') }}" class="mt-1 inline-block font-semibold text-indigo-700 hover:underline">Kelola Denda</a>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty
