@@ -126,6 +126,48 @@
                 </div>
             </div>
 
+            @php $bkdSistem = $bkdConfig ?? $pengaturan->bkdConfig(); @endphp
+            <div id="bobot-bkd" class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Bobot SKS BKD</h2>
+                <p class="mb-4 text-xs text-slate-500">
+                    Default mengikuti PO BKD (Kepdirjendikti 12/E/KPT/2021): pembimbing utama 0,5 SKS, pembimbing pendamping 0,25 SKS, penguji sidang 0,25 SKS, dan tugas tambahan 3 SKS per semester. Nilai disimpan sebagai angka desimal dan dipakai di Lembar serta Rekap BKD.
+                </p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="bkd_sks_pembimbing1" class="mb-1 block text-sm font-medium text-slate-700">SKS Pembimbing Utama per Mahasiswa</label>
+                        <input id="bkd_sks_pembimbing1" name="bkd_sks_pembimbing1" type="number" min="0" max="99.99" step="0.01"
+                               value="{{ old('bkd_sks_pembimbing1', number_format($bkdSistem['sks_pembimbing1'], 2, '.', '')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 0,50 SKS per mahasiswa per semester.</p>
+                        @error('bkd_sks_pembimbing1') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="bkd_sks_pembimbing2" class="mb-1 block text-sm font-medium text-slate-700">SKS Pembimbing Pendamping per Mahasiswa</label>
+                        <input id="bkd_sks_pembimbing2" name="bkd_sks_pembimbing2" type="number" min="0" max="99.99" step="0.01"
+                               value="{{ old('bkd_sks_pembimbing2', number_format($bkdSistem['sks_pembimbing2'], 2, '.', '')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 0,25 SKS per mahasiswa per semester.</p>
+                        @error('bkd_sks_pembimbing2') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="bkd_sks_penguji" class="mb-1 block text-sm font-medium text-slate-700">SKS Penguji Sidang per Mahasiswa</label>
+                        <input id="bkd_sks_penguji" name="bkd_sks_penguji" type="number" min="0" max="99.99" step="0.01"
+                               value="{{ old('bkd_sks_penguji', number_format($bkdSistem['sks_penguji'], 2, '.', '')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 0,25 SKS per mahasiswa per semester (sudah sidang).</p>
+                        @error('bkd_sks_penguji') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="bkd_sks_tugas" class="mb-1 block text-sm font-medium text-slate-700">SKS Tugas Tambahan Struktural Aktif</label>
+                        <input id="bkd_sks_tugas" name="bkd_sks_tugas" type="number" min="0" max="99.99" step="0.01"
+                               value="{{ old('bkd_sks_tugas', number_format($bkdSistem['sks_tugas'], 2, '.', '')) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 3,00 SKS per jabatan struktural aktif per semester.</p>
+                        @error('bkd_sks_tugas') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
             <div class="border-t border-slate-100 pt-4">
                 <h2 class="mb-3 text-sm font-semibold text-slate-900">Kalender Akademik dan Cuti</h2>
                 <div class="grid gap-4 sm:grid-cols-2">

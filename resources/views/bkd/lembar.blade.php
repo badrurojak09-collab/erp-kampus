@@ -108,19 +108,53 @@
                         <dt class="text-xs uppercase tracking-wide text-slate-500">Tahun Akademik</dt>
                         <dd class="mt-0.5 text-sm text-slate-800">{{ $data['tahun_akademik']?->label ?? 'Semua Tahun Akademik' }}</dd>
                     </div>
+                    <div>
+                        <dt class="text-xs uppercase tracking-wide text-slate-500">Ketua Program Studi</dt>
+                        <dd class="mt-0.5 text-sm text-slate-800">
+                            {{ $dosenData->prodi?->ketua_prodi_lengkap ?: '........................' }}
+                            @if ($dosenData->prodi?->ketua_prodi_nidn)
+                                <span class="block font-mono text-xs text-slate-500">NIDN/NIP {{ $dosenData->prodi->ketua_prodi_nidn }}</span>
+                            @endif
+                        </dd>
+                    </div>
                 </dl>
             </div>
 
-            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+            @php
+                $warnaStatus = match ($ringkas['status_beban']) {
+                    'kurang' => 'border-amber-200 bg-amber-50 text-amber-900',
+                    'lebih' => 'border-rose-200 bg-rose-50 text-rose-900',
+                    default => 'border-emerald-200 bg-emerald-50 text-emerald-900',
+                };
+            @endphp
+            <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                 <div class="dashboard-stat rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm">
                     <p class="text-xs font-medium uppercase tracking-wide text-emerald-800">Total SKS</p>
                     <p class="mt-1 text-xl font-bold text-emerald-800 sm:text-2xl">{{ number_format($ringkas['total_sks'], 2, ',', '.') }}</p>
-                    <p class="mt-0.5 text-xs text-emerald-700">Pengajaran + kegiatan BKD</p>
+                    <p class="mt-0.5 text-xs text-emerald-700">Pengajaran + kegiatan BKD + bimbingan + penguji + tugas tambahan</p>
                 </div>
                 <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Pengajaran</p>
                     <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($ringkas['sks_pengajaran'], 2, ',', '.') }}</p>
                     <p class="mt-0.5 text-xs text-slate-500">{{ number_format($data['pengajaran']['ringkasan']['total_kelas'] ?? 0, 0, ',', '.') }} kelas</p>
+                </div>
+                <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Bimbingan</p>
+                    <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($ringkas['sks_bimbingan'], 2, ',', '.') }}</p>
+                    <p class="mt-0.5 text-xs text-slate-500">
+                        Pembimbing 1: {{ $ringkas['jumlah_pembimbing1'] }} mhs ({{ number_format($ringkas['sks_pembimbing1'], 2, ',', '.') }}) &middot;
+                        Pembimbing 2: {{ $ringkas['jumlah_pembimbing2'] }} mhs ({{ number_format($ringkas['sks_pembimbing2'], 2, ',', '.') }})
+                    </p>
+                </div>
+                <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Penguji</p>
+                    <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($ringkas['sks_penguji'], 2, ',', '.') }}</p>
+                    <p class="mt-0.5 text-xs text-slate-500">{{ $ringkas['jumlah_penguji_sidang'] }} mahasiswa sudah sidang</p>
+                </div>
+                <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                    <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Tugas Tambahan</p>
+                    <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($ringkas['sks_tugas'], 2, ',', '.') }}</p>
+                    <p class="mt-0.5 text-xs text-slate-500">{{ $ringkas['tugas_struktural_aktif'] }} jabatan struktural aktif</p>
                 </div>
                 <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                     <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Penelitian</p>
@@ -138,6 +172,20 @@
                     <p class="mt-0.5 text-xs text-slate-500">{{ $data['kegiatan_per_jenis']['penunjang']->count() }} kegiatan</p>
                 </div>
             </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border {{ $warnaStatus }} p-4 shadow-sm">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wide">Status Beban Semester</p>
+                    <p class="mt-0.5 text-xs">Info status berdasarkan batas minimal {{ number_format($ringkas['batas_min_sks'], 0, ',', '.') }} SKS dan maksimal {{ number_format($ringkas['batas_maks_sks'], 0, ',', '.') }} SKS per semester. Status ini tidak memblokir data.</p>
+                </div>
+                <span class="rounded-full border border-current px-3 py-1 text-sm font-bold">{{ $ringkas['status_beban_label'] }}</span>
+            </div>
+
+            @if (! empty($ringkas['peringatan_pembimbing_utama']))
+                <div class="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    <strong>Peringatan:</strong> {{ $ringkas['peringatan_pembimbing_utama'] }}
+                </div>
+            @endif
 
             <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3">

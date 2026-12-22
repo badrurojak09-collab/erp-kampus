@@ -34,6 +34,7 @@ class PengaturanSistemController extends Controller
             'pilihanAksenDokumen' => PengaturanSistem::pilihanAksenDokumen(),
             'dokumenConfig' => $pengaturan->dokumenConfig(),
             'qris' => $pengaturan->qrisConfig(),
+            'bkdConfig' => $pengaturan->bkdConfig(),
             'qrisAction' => route('pengaturan-sistem.update'),
             'qrisDalamPengaturan' => true,
         ]);
@@ -119,6 +120,14 @@ class PengaturanSistemController extends Controller
                 } else {
                     unset($data[$kolomPerpus]);
                 }
+            }
+        }
+
+        foreach (PengaturanSistem::BKD_KOLOM as $kolomBkd) {
+            if (! Schema::hasColumn($pengaturan->getTable(), $kolomBkd)) {
+                unset($data[$kolomBkd]);
+            } elseif (array_key_exists($kolomBkd, $data) && ($data[$kolomBkd] === null || trim((string) $data[$kolomBkd]) === '')) {
+                unset($data[$kolomBkd]);
             }
         }
 

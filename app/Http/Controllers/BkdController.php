@@ -46,7 +46,7 @@ class BkdController extends Controller
     public function rekap(Request $request, BkdService $service, LaporanPengajarService $laporan): View
     {
         $pengguna = $request->user();
-        $this->pastikanBoleh($pengguna);
+        $this->pastikanBolehRekap($pengguna);
 
         $filter = $this->filterRekap($request, $pengguna, $laporan);
 
@@ -63,7 +63,7 @@ class BkdController extends Controller
     public function rekapXlsx(Request $request, BkdService $service, LaporanPengajarService $laporan, ExcelService $excel): BinaryFileResponse
     {
         $pengguna = $request->user();
-        $this->pastikanBoleh($pengguna);
+        $this->pastikanBolehRekap($pengguna);
 
         $filter = $this->filterRekap($request, $pengguna, $laporan);
         $hasil = $service->rekap($filter);
@@ -77,7 +77,11 @@ class BkdController extends Controller
             $item['sks_penelitian'],
             $item['sks_pengabdian'],
             $item['sks_penunjang'],
+            $item['sks_bimbingan'],
+            $item['sks_penguji'],
+            $item['sks_tugas'],
             $item['total_sks'],
+            $item['status_beban_label'],
         ])->all();
 
         $baris[] = [
@@ -89,23 +93,27 @@ class BkdController extends Controller
             $hasil['ringkasan']['sks_penelitian'],
             $hasil['ringkasan']['sks_pengabdian'],
             $hasil['ringkasan']['sks_penunjang'],
+            $hasil['ringkasan']['sks_bimbingan'],
+            $hasil['ringkasan']['sks_penguji'],
+            $hasil['ringkasan']['sks_tugas'],
             $hasil['ringkasan']['total_sks'],
+            '',
         ];
 
         return $excel->ekspor(
             $service->namaBerkasRekap('xlsx', $filter),
             'Rekap BKD',
-            ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'Total SKS'],
+            ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'SKS Bimbingan', 'SKS Penguji', 'SKS Tugas Tambahan', 'Total SKS', 'Status Beban'],
             $baris,
-            [1 => 16, 2 => 28, 3 => 28, 4 => 18, 5 => 14, 6 => 14, 7 => 14, 8 => 14, 9 => 12],
-            [4 => '#,##0.00', 5 => '#,##0.00', 6 => '#,##0.00', 7 => '#,##0.00', 8 => '#,##0.00'],
+            [1 => 16, 2 => 28, 3 => 28, 4 => 18, 5 => 14, 6 => 14, 7 => 14, 8 => 14, 9 => 14, 10 => 14, 11 => 16, 12 => 12, 13 => 14],
+            [4 => '#,##0.00', 5 => '#,##0.00', 6 => '#,##0.00', 7 => '#,##0.00', 8 => '#,##0.00', 9 => '#,##0.00', 10 => '#,##0.00', 11 => '#,##0.00'],
         );
     }
 
     public function rekapCsv(Request $request, BkdService $service, LaporanPengajarService $laporan): BinaryFileResponse
     {
         $pengguna = $request->user();
-        $this->pastikanBoleh($pengguna);
+        $this->pastikanBolehRekap($pengguna);
 
         $filter = $this->filterRekap($request, $pengguna, $laporan);
         $hasil = $service->rekap($filter);
@@ -113,7 +121,7 @@ class BkdController extends Controller
         $tmp = tempnam(sys_get_temp_dir(), 'csv-bkd-');
         $keluaran = fopen($tmp, 'w');
         fwrite($keluaran, "\xEF\xBB\xBF");
-        fputcsv($keluaran, ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'Total SKS'], ';');
+        fputcsv($keluaran, ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'SKS Bimbingan', 'SKS Penguji', 'SKS Tugas Tambahan', 'Total SKS', 'Status Beban'], ';');
 
         foreach ($hasil['baris'] as $item) {
             fputcsv($keluaran, [
@@ -125,7 +133,11 @@ class BkdController extends Controller
                 $item['sks_penelitian'],
                 $item['sks_pengabdian'],
                 $item['sks_penunjang'],
+                $item['sks_bimbingan'],
+                $item['sks_penguji'],
+                $item['sks_tugas'],
                 $item['total_sks'],
+                $item['status_beban_label'],
             ], ';');
         }
 
@@ -138,7 +150,11 @@ class BkdController extends Controller
             $hasil['ringkasan']['sks_penelitian'],
             $hasil['ringkasan']['sks_pengabdian'],
             $hasil['ringkasan']['sks_penunjang'],
+            $hasil['ringkasan']['sks_bimbingan'],
+            $hasil['ringkasan']['sks_penguji'],
+            $hasil['ringkasan']['sks_tugas'],
             $hasil['ringkasan']['total_sks'],
+            '',
         ], ';');
 
         fclose($keluaran);
@@ -151,7 +167,7 @@ class BkdController extends Controller
     public function rekapPdf(Request $request, BkdService $service, LaporanPengajarService $laporan, PdfService $pdf, QrCodeService $qr): Response
     {
         $pengguna = $request->user();
-        $this->pastikanBoleh($pengguna);
+        $this->pastikanBolehRekap($pengguna);
 
         $filter = $this->filterRekap($request, $pengguna, $laporan);
         $url = route('bkd.rekap', array_filter([
@@ -249,14 +265,14 @@ class BkdController extends Controller
         $prodiId = null;
         if ($this->operatorProdi($pengguna)) {
             $prodiId = $pengguna->prodi_id ?? 0;
-        } elseif (! $this->hanyaDosen($pengguna) && $request->filled('prodi_id')) {
+        } elseif ($request->filled('prodi_id')) {
             $prodiId = $request->integer('prodi_id');
         }
 
         return [
             'prodi_id' => $prodiId,
             'tahun_akademik_id' => $this->resolveTahunAkademik($request, $laporan),
-            'dosen_id' => $this->hanyaDosen($pengguna) ? ($pengguna->dosen?->id ?? 0) : null,
+            'dosen_id' => null,
         ];
     }
 
@@ -283,6 +299,17 @@ class BkdController extends Controller
         );
     }
 
+    private function pastikanBolehRekap(?User $pengguna): void
+    {
+        abort_unless(
+            $pengguna !== null
+            && ($pengguna->isAdminAkademik()
+                || $pengguna->isAdminSdm()
+                || $pengguna->isOperatorProdi()),
+            403,
+        );
+    }
+
     private function hanyaDosen(User $pengguna): bool
     {
         return $pengguna->isDosen()
@@ -300,7 +327,7 @@ class BkdController extends Controller
 
     private function bolehPilihProdi(User $pengguna): bool
     {
-        return ! $this->operatorProdi($pengguna) && ! $this->hanyaDosen($pengguna);
+        return ! $this->operatorProdi($pengguna);
     }
 
     private function lingkupDosen(User $pengguna): Builder

@@ -7,8 +7,21 @@
         $sistem = \App\Models\PengaturanSistem::aktif();
         $dok = $sistem->dokumenConfig();
         $kota = $sistem->alamat ? trim(explode(',', $sistem->alamat)[count(explode(',', $sistem->alamat)) - 1]) : 'Bandung';
-        $ringkas = $data['ringkasan'] ?? ['sks_pengajaran' => 0, 'sks_penelitian' => 0, 'sks_pengabdian' => 0, 'sks_penunjang' => 0, 'total_sks' => 0];
+        $ringkas = $data['ringkasan'] ?? [
+            'sks_pengajaran' => 0, 'sks_penelitian' => 0, 'sks_pengabdian' => 0, 'sks_penunjang' => 0,
+            'sks_bimbingan' => 0, 'sks_penguji' => 0, 'sks_tugas' => 0, 'total_sks' => 0,
+            'status_beban_label' => '-', 'batas_min_sks' => 12, 'batas_maks_sks' => 16,
+            'sks_pembimbing1' => 0, 'sks_pembimbing2' => 0, 'jumlah_pembimbing1' => 0,
+            'jumlah_pembimbing2' => 0, 'jumlah_penguji_sidang' => 0, 'tugas_struktural_aktif' => 0,
+        ];
         $dosenData = $dosen;
+        $prodiData = $dosenData?->prodi;
+        $ketuaNama = trim((string) ($prodiData?->ketua_prodi_nama ?? ''));
+        $ketuaGelar = trim(ltrim((string) ($prodiData?->ketua_prodi_gelar ?? ''), ', '));
+        if ($ketuaNama !== '' && $ketuaGelar !== '' && ! str_ends_with(mb_strtolower($ketuaNama), mb_strtolower($ketuaGelar))) {
+            $ketuaNama .= ', '.$ketuaGelar;
+        }
+        $ketuaNidn = trim((string) ($prodiData?->ketua_prodi_nidn ?? ''));
     @endphp
 
     @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
@@ -30,15 +43,34 @@
     </table>
 
     <h2 class="bagian-judul">Ringkasan SKS</h2>
-    <table class="ringkasan" style="margin-bottom:8px">
+    <table class="ringkasan" style="margin-bottom:6px">
         <tr>
             <td style="width:20%"><p class="label">Pengajaran</p><p class="nilai">{{ number_format($ringkas['sks_pengajaran'], 2, ',', '.') }}</p></td>
-            <td style="width:20%"><p class="label">Penelitian</p><p class="nilai">{{ number_format($ringkas['sks_penelitian'], 2, ',', '.') }}</p></td>
-            <td style="width:20%"><p class="label">Pengabdian</p><p class="nilai">{{ number_format($ringkas['sks_pengabdian'], 2, ',', '.') }}</p></td>
-            <td style="width:20%"><p class="label">Penunjang</p><p class="nilai">{{ number_format($ringkas['sks_penunjang'], 2, ',', '.') }}</p></td>
+            <td style="width:20%"><p class="label">Bimbingan</p><p class="nilai">{{ number_format($ringkas['sks_bimbingan'], 2, ',', '.') }}</p></td>
+            <td style="width:20%"><p class="label">Penguji</p><p class="nilai">{{ number_format($ringkas['sks_penguji'], 2, ',', '.') }}</p></td>
+            <td style="width:20%"><p class="label">Tugas Tambahan</p><p class="nilai">{{ number_format($ringkas['sks_tugas'], 2, ',', '.') }}</p></td>
             <td style="width:20%"><p class="label">Total SKS</p><p class="nilai">{{ number_format($ringkas['total_sks'], 2, ',', '.') }}</p></td>
         </tr>
+        <tr>
+            <td><p class="label">Penelitian</p><p class="nilai">{{ number_format($ringkas['sks_penelitian'], 2, ',', '.') }}</p></td>
+            <td><p class="label">Pengabdian</p><p class="nilai">{{ number_format($ringkas['sks_pengabdian'], 2, ',', '.') }}</p></td>
+            <td><p class="label">Penunjang</p><p class="nilai">{{ number_format($ringkas['sks_penunjang'], 2, ',', '.') }}</p></td>
+            <td><p class="label">Status Beban</p><p class="nilai">{{ $ringkas['status_beban_label'] }}</p></td>
+            <td><p class="label">Batas Semester</p><p class="nilai">{{ number_format($ringkas['batas_min_sks'], 0, ',', '.') }}–{{ number_format($ringkas['batas_maks_sks'], 0, ',', '.') }} SKS</p></td>
+        </tr>
     </table>
+    <p class="teks-kecil" style="margin:0 0 8px">
+        Rincian: pengajaran {{ number_format($ringkas['sks_pengajaran'], 2, ',', '.') }} SKS;
+        bimbingan {{ number_format($ringkas['sks_bimbingan'], 2, ',', '.') }} SKS
+        (pembimbing utama {{ number_format($ringkas['sks_pembimbing1'], 2, ',', '.') }} SKS dari {{ $ringkas['jumlah_pembimbing1'] }} mahasiswa,
+        pembimbing pendamping {{ number_format($ringkas['sks_pembimbing2'], 2, ',', '.') }} SKS dari {{ $ringkas['jumlah_pembimbing2'] }} mahasiswa);
+        penguji {{ number_format($ringkas['sks_penguji'], 2, ',', '.') }} SKS dari {{ $ringkas['jumlah_penguji_sidang'] }} mahasiswa;
+        tugas tambahan {{ number_format($ringkas['sks_tugas'], 2, ',', '.') }} SKS dari {{ $ringkas['tugas_struktural_aktif'] }} jabatan aktif;
+        kegiatan BKD mandiri {{ number_format($ringkas['sks_penelitian'] + $ringkas['sks_pengabdian'] + $ringkas['sks_penunjang'], 2, ',', '.') }} SKS.
+    </p>
+    @if (! empty($ringkas['peringatan_pembimbing_utama']))
+        <p class="teks-kecil" style="margin:0 0 8px;color:#92400e"><strong>Peringatan:</strong> {{ $ringkas['peringatan_pembimbing_utama'] }}</p>
+    @endif
 
     <h2 class="bagian-judul">A. Pengajaran</h2>
     <table class="tabel-data" style="font-size:8pt">
@@ -206,7 +238,7 @@
     <div class="kotak kotak-tegas" style="margin-top:10px">
         <strong>Catatan Verifikasi:</strong>
         Lembar BKD ini disusun dari data pengajaran, bimbingan, penguji, tugas tambahan, dan kegiatan BKD dosen pada sistem
-        {{ $sistem->nama_institusi }}. Keabsahan data diverifikasi oleh Program Studi {{ $dosenData?->prodi?->nama ?? '-' }}.
+        {{ $sistem->nama_institusi }}. Keabsahan data diverifikasi oleh Program Studi {{ $prodiData?->nama ?? '-' }}.
         @if (! empty($verifikasiUrl))
             <br>Tautan verifikasi data: <span class="ttd-url">{{ $verifikasiUrl }}</span>
         @endif
@@ -223,9 +255,9 @@
             ],
             [
                 'tempat_tanggal' => null,
-                'jabatan' => 'Ketua Program Studi '.($dosenData?->prodi?->nama ?? ''),
-                'nama' => '........................',
-                'keterangan' => 'Mengetahui dan memverifikasi',
+                'jabatan' => 'Ketua Program Studi '.($prodiData?->nama ?? ''),
+                'nama' => $ketuaNama !== '' ? $ketuaNama : '........................',
+                'keterangan' => $ketuaNidn !== '' ? 'NIDN/NIP '.$ketuaNidn : 'NIDN/NIP ........................',
             ],
         ];
     @endphp

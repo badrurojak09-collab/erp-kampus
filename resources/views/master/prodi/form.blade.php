@@ -69,6 +69,39 @@
                 @error('jenjang') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
             </div>
 
+            <div class="border-t border-slate-100 pt-4">
+                <h3 class="text-sm font-semibold text-slate-900">Identitas Ketua Program Studi</h3>
+                <p class="mb-3 mt-1 text-xs text-slate-500">
+                    Dipakai pada tanda tangan Ketua Program Studi di Lembar BKD. Kosongkan bila belum ada; tanda tangan akan memakai titik-titik.
+                </p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="ketua_prodi_nama" class="mb-1 block text-sm font-medium text-slate-700">Nama Lengkap Ketua Program Studi</label>
+                        <input id="ketua_prodi_nama" name="ketua_prodi_nama" type="text" maxlength="150"
+                               value="{{ old('ketua_prodi_nama', $prodi->ketua_prodi_nama) }}"
+                               placeholder="Contoh: Dr. Budi Santoso"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        @error('ketua_prodi_nama') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="ketua_prodi_gelar" class="mb-1 block text-sm font-medium text-slate-700">Gelar (opsional)</label>
+                        <input id="ketua_prodi_gelar" name="ketua_prodi_gelar" type="text" maxlength="100"
+                               value="{{ old('ketua_prodi_gelar', $prodi->ketua_prodi_gelar) }}"
+                               placeholder="Contoh: S.Kom., M.Kom."
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        @error('ketua_prodi_gelar') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label for="ketua_prodi_nidn" class="mb-1 block text-sm font-medium text-slate-700">NIDN/NIP Ketua Program Studi</label>
+                        <input id="ketua_prodi_nidn" name="ketua_prodi_nidn" type="text" maxlength="50"
+                               value="{{ old('ketua_prodi_nidn', $prodi->ketua_prodi_nidn) }}"
+                               placeholder="Contoh: 0512038501"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+                        @error('ketua_prodi_nidn') <p class="mt-1 text-sm text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
             <div class="flex items-center gap-3 pt-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700">Simpan</button>
                 <a href="{{ route('prodi.index') }}" class="text-sm text-slate-600 hover:text-slate-900">Batal</a>

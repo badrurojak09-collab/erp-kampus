@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\BkdKegiatan;
 use App\Models\Dosen;
+use App\Models\Fakultas;
 use App\Models\Jabatan;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
@@ -15,6 +16,7 @@ use App\Models\UnitKerja;
 use App\Models\User;
 use App\Services\BkdService;
 use App\Support\MenuNavigasi;
+use Database\Seeders\ProdiSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Schema;
@@ -217,6 +219,24 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertTrue(Schema::hasColumns('bkd_kegiatan', [
             'dosen_id', 'tahun_akademik_id', 'jenis', 'judul', 'peran', 'keterangan', 'jumlah_sks', 'file_bukti', 'deleted_at',
         ]));
+        $this->assertTrue(Schema::hasColumns('pengaturan_sistem', [
+            'bkd_sks_pembimbing1', 'bkd_sks_pembimbing2', 'bkd_sks_penguji', 'bkd_sks_tugas',
+        ]));
+        $this->assertTrue(Schema::hasColumns('prodi', [
+            'ketua_prodi_nama', 'ketua_prodi_gelar', 'ketua_prodi_nidn',
+        ]));
+
+        // Nilai default bobot mengikuti PO BKD (Kepdirjendikti 12/E/KPT/2021).
+        $this->assertSame([
+            'sks_pembimbing1' => 0.5,
+            'sks_pembimbing2' => 0.25,
+            'sks_penguji' => 0.25,
+            'sks_tugas' => 3.0,
+        ], PengaturanSistem::aktif()->bkdConfig());
+        $this->assertSame('0.50', PengaturanSistem::aktif()->bkd_sks_pembimbing1);
+        $this->assertSame('0.25', PengaturanSistem::aktif()->bkd_sks_pembimbing2);
+        $this->assertSame('0.25', PengaturanSistem::aktif()->bkd_sks_penguji);
+        $this->assertSame('3.00', PengaturanSistem::aktif()->bkd_sks_tugas);
 
         $this->assertSame($this->dosenA->id, $this->kegiatanA1->dosen->id);
         $this->assertSame($this->taAktif->id, $this->kegiatanA1->tahunAkademik->id);
@@ -250,13 +270,17 @@ class Batch18PengajarBagianCTest extends TestCase
 
         foreach ([$this->akunDosenA, $this->akunDosenB] as $dosen) {
             $this->actingAs($dosen)->get(route('bkd.lembar'))->assertOk();
-            $this->actingAs($dosen)->get(route('bkd.rekap'))->assertOk();
             $this->actingAs($dosen)->get(route('bkd-kegiatan.index'))->assertOk();
+
+            // Dosen tidak lagi boleh membuka Rekap BKD atau menunya.
+            foreach (['bkd.rekap', 'bkd.rekap.xlsx', 'bkd.rekap.csv', 'bkd.rekap.pdf'] as $ruteRekap) {
+                $this->actingAs($dosen)->get(route($ruteRekap))->assertForbidden();
+            }
 
             $labels = $this->kumpulkanLabelMenu($dosen);
             $this->assertContains('Lembar BKD', $labels);
             $this->assertContains('Kegiatan BKD', $labels);
-            $this->assertContains('Rekap BKD', $labels);
+            $this->assertNotContains('Rekap BKD', $labels);
         }
 
         foreach ([$this->akunMahasiswa, $this->pengguna('admin_keuangan'), $this->pengguna('pustakawan'), $this->pengguna('admin_umum')] as $terlarang) {
@@ -427,15 +451,33 @@ class Batch18PengajarBagianCTest extends TestCase
         $data = $service->lembar($dosenA, $this->taAktif->id);
 
         $this->assertSame(7.0, (float) $data['ringkasan']['sks_pengajaran']);
+        $this->assertSame(8.0, (float) $data['ringkasan']['sks_kegiatan_manual']);
         $this->assertSame(4.0, (float) $data['ringkasan']['sks_penelitian']);
         $this->assertSame(3.0, (float) $data['ringkasan']['sks_pengabdian']);
         $this->assertSame(1.0, (float) $data['ringkasan']['sks_penunjang']);
-        $this->assertSame(15.0, (float) $data['ringkasan']['total_sks']);
+        $this->assertSame(1, $data['ringkasan']['jumlah_pembimbing1']);
+        $this->assertSame(0, $data['ringkasan']['jumlah_pembimbing2']);
+        $this->assertSame(0.5, (float) $data['ringkasan']['sks_pembimbing1']);
+        $this->assertSame(0.0, (float) $data['ringkasan']['sks_pembimbing2']);
+        $this->assertSame(0.5, (float) $data['ringkasan']['sks_bimbingan']);
+        $this->assertSame(1, $data['ringkasan']['jumlah_penguji_sidang']);
+        $this->assertSame(0.25, (float) $data['ringkasan']['sks_penguji']);
+        $this->assertSame(1, $data['ringkasan']['tugas_struktural_aktif']);
+        $this->assertSame(3.0, (float) $data['ringkasan']['sks_tugas']);
+        $this->assertSame(18.75, (float) $data['ringkasan']['total_sks']);
+        $this->assertSame('lebih', $data['ringkasan']['status_beban']);
+        $this->assertSame('Lebih', $data['ringkasan']['status_beban_label']);
+        $this->assertNull($data['ringkasan']['peringatan_pembimbing_utama']);
+        $this->assertSame([
+            'sks_pembimbing1' => 0.5,
+            'sks_pembimbing2' => 0.25,
+            'sks_penguji' => 0.25,
+            'sks_tugas' => 3.0,
+        ], $data['ringkasan']['bobot']);
         $this->assertSame(4, $data['ringkasan']['jumlah_kegiatan']);
         $this->assertSame(1, $data['ringkasan']['bimbingan_aktif']);
         $this->assertSame(1, $data['ringkasan']['sesi_bimbingan']);
         $this->assertSame(1, $data['ringkasan']['sidang_penguji']);
-        $this->assertSame(1, $data['ringkasan']['tugas_struktural_aktif']);
         $this->assertCount(2, $data['pengajaran']['baris']);
         $this->assertCount(1, $data['bimbingan']['baris']);
         $this->assertCount(1, $data['penguji']['baris']);
@@ -444,9 +486,13 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertSame('Bagian Akademik TI', $data['unit_kerja']);
         $this->assertSame('Ketua Program Studi', $data['jabatan_struktural_aktif']);
 
-        // Lembar semester lama: hanya pengajaran 2 SKS, tanpa kegiatan TA aktif.
+        // Lembar semester lama: pengajaran 2 SKS + tugas tambahan aktif 3 SKS.
         $lama = $service->lembar($dosenA, $this->taLama->id);
-        $this->assertSame(2.0, (float) $lama['ringkasan']['total_sks']);
+        $this->assertSame(5.0, (float) $lama['ringkasan']['total_sks']);
+        $this->assertSame(2.0, (float) $lama['ringkasan']['sks_pengajaran']);
+        $this->assertSame(3.0, (float) $lama['ringkasan']['sks_tugas']);
+        $this->assertSame(0.0, (float) $lama['ringkasan']['sks_bimbingan']);
+        $this->assertSame(0.0, (float) $lama['ringkasan']['sks_penguji']);
         $this->assertSame(0, $lama['ringkasan']['jumlah_kegiatan']);
 
         // Halaman Lembar BKD admin.
@@ -463,7 +509,13 @@ class Batch18PengajarBagianCTest extends TestCase
             ->assertSee('Analisis Keamanan Jaringan Kampus')
             ->assertSee('Penelitian Model Prediksi Akademik')
             ->assertDontSee('Pengabdian Masyarakat Desa Digital')
-            ->assertSee('15,00');
+            ->assertSee('18,75')
+            ->assertSee('SKS Bimbingan')
+            ->assertSee('SKS Penguji')
+            ->assertSee('SKS Tugas Tambahan')
+            ->assertSee('Status Beban')
+            ->assertSee('Lebih')
+            ->assertSee('12 SKS dan maksimal 16 SKS');
 
         // Admin tanpa memilih dosen tetap aman.
         $this->actingAs($this->adminSdm)->get(route('bkd.lembar'))->assertOk()
@@ -502,6 +554,12 @@ class Batch18PengajarBagianCTest extends TestCase
             'dokumen_footer' => 'Footer Uji BKD',
         ]);
 
+        $this->prodiTi->update([
+            'ketua_prodi_nama' => 'Dr. Budi Santoso',
+            'ketua_prodi_gelar' => 'S.Kom., M.Kom.',
+            'ketua_prodi_nidn' => '0512038501',
+        ]);
+
         $query = ['dosen_id' => $this->dosenA->id, 'tahun_akademik_id' => $this->taAktif->id];
 
         $this->actingAs($this->adminAkademik)
@@ -514,11 +572,13 @@ class Batch18PengajarBagianCTest extends TestCase
             ->assertSee('0501018501')
             ->assertSee('Bagian Akademik TI')
             ->assertSee('Ringkasan SKS')
-            ->assertSee('15,00')
+            ->assertSee('18,75')
             ->assertSee('Catatan Verifikasi')
             ->assertSee('Verifikasi Lembar BKD')
             ->assertSee('Dosen yang bersangkutan')
             ->assertSee('Ketua Program Studi')
+            ->assertSee('Dr. Budi Santoso, S.Kom., M.Kom.')
+            ->assertSee('NIDN/NIP 0512038501')
             ->assertSee('data:image/svg+xml;base64,', false)
             ->assertSee('Footer Uji BKD');
 
@@ -529,6 +589,21 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertStringContainsString('lembar-bkd-0501018501', (string) $resPdf->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF-', (string) $resPdf->getContent());
         $this->assertGreaterThan(1000, strlen((string) $resPdf->getContent()));
+
+        // Bila identitas ketua prodi belum diisi, tanda tangan tetap titik-titik.
+        $this->prodiTi->update([
+            'ketua_prodi_nama' => null,
+            'ketua_prodi_gelar' => null,
+            'ketua_prodi_nidn' => null,
+        ]);
+
+        $this->actingAs($this->adminAkademik)
+            ->get(route('bkd.lembar.cetak', $query))
+            ->assertOk()
+            ->assertSee('Ketua Program Studi')
+            ->assertSee('........................')
+            ->assertSee('NIDN/NIP ........................')
+            ->assertDontSee('Dr. Budi Santoso');
 
         // Dosen A boleh mencetak & PDF miliknya sendiri.
         $this->actingAs($this->akunDosenA)->get(route('bkd.lembar.cetak', $query))->assertOk();
@@ -548,33 +623,53 @@ class Batch18PengajarBagianCTest extends TestCase
             ->assertSee('Rekap Beban Kerja Dosen (BKD)')
             ->assertSee('Dr. Andi Wijaya')
             ->assertSee('Siti Rahma, M.Kom.')
-            ->assertSee('15,00')
-            ->assertSee('20,00') // total 15 + (3 pengajaran + 2 pengabdian) = 20
+            ->assertSee('18,75')
+            ->assertSee('5,75')
+            ->assertSee('24,50') // 18,75 + 5,75
+            ->assertSee('Status Beban')
+            ->assertSee('Kurang')
+            ->assertSee('Memenuhi')
+            ->assertSee('Lebih')
             ->assertViewHas('hasil', function (array $hasil) {
                 $barisA = $hasil['baris']->firstWhere('dosen_id', $this->dosenA->id);
                 $barisB = $hasil['baris']->firstWhere('dosen_id', $this->dosenB->id);
 
                 return $barisA !== null
                     && $barisB !== null
-                    && (float) $barisA['total_sks'] === 15.0
-                    && (float) $barisB['total_sks'] === 5.0
-                    && (float) $hasil['ringkasan']['total_sks'] === 20.0
+                    && (float) $barisA['sks_pengajaran'] === 7.0
+                    && (float) $barisA['sks_bimbingan'] === 0.5
+                    && (float) $barisA['sks_penguji'] === 0.25
+                    && (float) $barisA['sks_tugas'] === 3.0
+                    && (float) $barisA['total_sks'] === 18.75
+                    && $barisA['status_beban'] === 'lebih'
+                    && (float) $barisB['sks_pengajaran'] === 3.0
+                    && (float) $barisB['sks_pembimbing1'] === 0.5 // pembimbing utama Skripsi2
+                    && (float) $barisB['sks_pembimbing2'] === 0.25 // pembimbing pendamping Skripsi1
+                    && (float) $barisB['sks_bimbingan'] === 0.75
+                    && (float) $barisB['sks_penguji'] === 0.0
+                    && (float) $barisB['sks_tugas'] === 0.0
+                    && (float) $barisB['total_sks'] === 5.75
+                    && $barisB['status_beban'] === 'kurang'
+                    && (float) $hasil['ringkasan']['sks_bimbingan'] === 1.25
+                    && (float) $hasil['ringkasan']['sks_penguji'] === 0.25
+                    && (float) $hasil['ringkasan']['sks_tugas'] === 3.0
+                    && (float) $hasil['ringkasan']['total_sks'] === 24.5
                     && $hasil['ringkasan']['total_dosen'] === 2;
             });
 
-        // Filter prodi SI.
+        // Filter prodi SI: B = 3 pengajaran + 2 pengabdian + 0,75 bimbingan (0,5 utama + 0,25 pendamping).
         $this->actingAs($this->adminAkademik)
             ->get(route('bkd.rekap', ['tahun_akademik_id' => $this->taAktif->id, 'prodi_id' => $this->prodiSi->id]))
             ->assertOk()
             ->assertSee('Siti Rahma, M.Kom.')
             ->assertDontSee('Dr. Andi Wijaya')
-            ->assertViewHas('hasil', fn (array $hasil) => (float) $hasil['ringkasan']['total_sks'] === 5.0 && $hasil['ringkasan']['total_dosen'] === 1);
+            ->assertViewHas('hasil', fn (array $hasil) => (float) $hasil['ringkasan']['total_sks'] === 5.75 && $hasil['ringkasan']['total_dosen'] === 1);
 
-        // Filter TA lama: hanya pengajaran 2 SKS milik A.
+        // Filter TA lama: pengajaran 2 SKS + tugas tambahan aktif 3 SKS milik A.
         $this->actingAs($this->adminAkademik)
             ->get(route('bkd.rekap', ['tahun_akademik_id' => $this->taLama->id]))
             ->assertOk()
-            ->assertViewHas('hasil', fn (array $hasil) => (float) $hasil['ringkasan']['total_sks'] === 2.0);
+            ->assertViewHas('hasil', fn (array $hasil) => (float) $hasil['ringkasan']['total_sks'] === 5.0);
 
         // Operator TI hanya melihat dosen prodi TI walau memaksa prodi SI.
         $this->actingAs($this->operatorTi)
@@ -582,15 +677,14 @@ class Batch18PengajarBagianCTest extends TestCase
             ->assertOk()
             ->assertSee('Dr. Andi Wijaya')
             ->assertDontSee('Siti Rahma, M.Kom.')
-            ->assertViewHas('hasil', fn (array $hasil) => $hasil['baris']->count() === 1 && (float) $hasil['ringkasan']['total_sks'] === 15.0);
+            ->assertViewHas('hasil', fn (array $hasil) => $hasil['baris']->count() === 1 && (float) $hasil['ringkasan']['total_sks'] === 18.75);
 
-        // Dosen hanya melihat miliknya sendiri.
-        $this->actingAs($this->akunDosenA)
-            ->get(route('bkd.rekap', ['tahun_akademik_id' => $this->taAktif->id]))
-            ->assertOk()
-            ->assertSee('Dr. Andi Wijaya')
-            ->assertDontSee('Siti Rahma, M.Kom.')
-            ->assertViewHas('hasil', fn (array $hasil) => $hasil['baris']->count() === 1 && $hasil['baris']->first()['dosen_id'] === $this->dosenA->id);
+        // Dosen ditolak di Rekap BKD dan seluruh ekspornya.
+        foreach (['bkd.rekap', 'bkd.rekap.xlsx', 'bkd.rekap.csv', 'bkd.rekap.pdf'] as $ruteRekap) {
+            $this->actingAs($this->akunDosenA)
+                ->get(route($ruteRekap, ['tahun_akademik_id' => $this->taAktif->id]))
+                ->assertForbidden();
+        }
 
         // Ekspor XLSX.
         $resXlsx = $this->actingAs($this->adminAkademik)
@@ -600,9 +694,17 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertStringContainsString('rekap-bkd-', (string) $resXlsx->headers->get('Content-Disposition'));
         $barisXlsx = $this->bacaXlsx($resXlsx->baseResponse);
         $this->assertSame(['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik'], array_slice($barisXlsx[0], 0, 4));
+        $this->assertCount(13, $barisXlsx[0]);
+        $this->assertSame('SKS Bimbingan', $barisXlsx[0][8]);
+        $this->assertSame('SKS Penguji', $barisXlsx[0][9]);
+        $this->assertSame('SKS Tugas Tambahan', $barisXlsx[0][10]);
+        $this->assertSame('Status Beban', $barisXlsx[0][12]);
         $this->assertCount(4, $barisXlsx); // header + 2 dosen + TOTAL
         $this->assertSame('TOTAL', $barisXlsx[3][0]);
-        $this->assertEquals(20, $barisXlsx[3][8]);
+        $this->assertEquals(24.5, $barisXlsx[3][11]);
+        $this->assertEquals(1.25, $barisXlsx[3][8]);
+        $this->assertEquals(0.25, $barisXlsx[3][9]);
+        $this->assertEquals(3, $barisXlsx[3][10]);
 
         // Ekspor CSV (BOM + titik koma).
         $resCsv = $this->actingAs($this->adminAkademik)
@@ -613,8 +715,12 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", (string) file_get_contents($resCsv->baseResponse->getFile()->getPathname()));
         $barisCsv = $this->bacaCsv($resCsv->baseResponse);
         $this->assertSame('NIDN', $barisCsv[0][0]);
+        $this->assertCount(13, $barisCsv[0]);
+        $this->assertSame('SKS Bimbingan', $barisCsv[0][8]);
+        $this->assertSame('Status Beban', $barisCsv[0][12]);
         $this->assertCount(4, $barisCsv);
         $this->assertSame('TOTAL', $barisCsv[3][0]);
+        $this->assertEquals(24.5, $barisCsv[3][11]);
 
         // Ekspor PDF.
         $resPdf = $this->actingAs($this->adminAkademik)
@@ -634,6 +740,182 @@ class Batch18PengajarBagianCTest extends TestCase
         $nidnOperator = array_column(array_slice($barisOperator, 1), 0);
         $this->assertContains('0501018501', $nidnOperator);
         $this->assertNotContains('0502028602', $nidnOperator);
+    }
+
+    public function test_pengaturan_bobot_sks_bkd_dapat_diubah_dan_dipakai_perhitungan(): void
+    {
+        $this->actingAs($this->adminAkademik)
+            ->put(route('pengaturan-sistem.update'), $this->payloadPengaturan(['bkd_sks_pembimbing1' => 1.5]))
+            ->assertForbidden();
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('pengaturan-sistem.edit'))
+            ->assertOk()
+            ->assertSee('Bobot SKS BKD')
+            ->assertSee('bkd_sks_pembimbing1', false);
+
+        $this->actingAs($this->superAdmin)
+            ->put(route('pengaturan-sistem.update'), $this->payloadPengaturan(['bkd_sks_pembimbing1' => -1]))
+            ->assertSessionHasErrors('bkd_sks_pembimbing1');
+
+        $this->actingAs($this->superAdmin)
+            ->put(route('pengaturan-sistem.update'), $this->payloadPengaturan([
+                'bkd_sks_pembimbing1' => 1.5,
+                'bkd_sks_pembimbing2' => 0.75,
+                'bkd_sks_penguji' => 1.0,
+                'bkd_sks_tugas' => 4.0,
+            ]))
+            ->assertRedirect(route('pengaturan-sistem.edit'))
+            ->assertSessionHas('sukses');
+
+        $sistem = PengaturanSistem::aktif();
+        $this->assertSame([
+            'sks_pembimbing1' => 1.5,
+            'sks_pembimbing2' => 0.75,
+            'sks_penguji' => 1.0,
+            'sks_tugas' => 4.0,
+        ], $sistem->bkdConfig());
+        $this->assertSame('1.50', $sistem->bkd_sks_pembimbing1);
+        $this->assertSame('0.75', $sistem->bkd_sks_pembimbing2);
+        $this->assertSame('1.00', $sistem->bkd_sks_penguji);
+        $this->assertSame('4.00', $sistem->bkd_sks_tugas);
+
+        $service = app(BkdService::class);
+        $dataA = $service->lembar($this->dosenA->fresh(), $this->taAktif->id);
+        $this->assertSame(1.5, (float) $dataA['ringkasan']['sks_bimbingan']);
+        $this->assertSame(1.0, (float) $dataA['ringkasan']['sks_penguji']);
+        $this->assertSame(4.0, (float) $dataA['ringkasan']['sks_tugas']);
+        $this->assertSame(21.5, (float) $dataA['ringkasan']['total_sks']);
+
+        $hasil = $service->rekap(['prodi_id' => null, 'tahun_akademik_id' => $this->taAktif->id, 'dosen_id' => null]);
+        $barisA = $hasil['baris']->firstWhere('dosen_id', $this->dosenA->id);
+        $barisB = $hasil['baris']->firstWhere('dosen_id', $this->dosenB->id);
+        $this->assertSame(21.5, (float) $barisA['total_sks']);
+        $this->assertSame(7.25, (float) $barisB['total_sks']);
+        $this->assertSame(28.75, (float) $hasil['ringkasan']['total_sks']);
+        $this->assertSame(3.75, (float) $hasil['ringkasan']['sks_bimbingan']);
+        $this->assertSame(1.0, (float) $hasil['ringkasan']['sks_penguji']);
+        $this->assertSame(4.0, (float) $hasil['ringkasan']['sks_tugas']);
+
+        $this->actingAs($this->adminAkademik)
+            ->get(route('bkd.lembar', ['dosen_id' => $this->dosenA->id, 'tahun_akademik_id' => $this->taAktif->id]))
+            ->assertOk()
+            ->assertSee('21,50');
+    }
+
+    public function test_status_beban_mengikuti_batas_12_dan_16_tanpa_memblokir(): void
+    {
+        $service = app(BkdService::class);
+
+        $this->assertSame('kurang', $service->statusBeban(11.99));
+        $this->assertSame('memenuhi', $service->statusBeban(12.0));
+        $this->assertSame('memenuhi', $service->statusBeban(16.0));
+        $this->assertSame('lebih', $service->statusBeban(16.01));
+        $this->assertSame('Kurang', $service->labelStatusBeban('kurang'));
+        $this->assertSame('Memenuhi', $service->labelStatusBeban('memenuhi'));
+        $this->assertSame('Lebih', $service->labelStatusBeban('lebih'));
+
+        // Dosen B hanya 5,75 SKS: status Kurang tetap ditampilkan, data tidak diblokir.
+        $this->actingAs($this->adminAkademik)
+            ->get(route('bkd.lembar', ['dosen_id' => $this->dosenB->id, 'tahun_akademik_id' => $this->taAktif->id]))
+            ->assertOk()
+            ->assertSee('Siti Rahma, M.Kom.')
+            ->assertSee('5,75')
+            ->assertSee('Kurang')
+            ->assertSee('tidak memblokir');
+    }
+
+    public function test_peringatan_batas_sepuluh_mahasiswa_pembimbing_utama_tanpa_memblokir(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            $mahasiswa = $this->buatMahasiswa($this->prodiTi, ['nama' => 'Mahasiswa Tambahan '.$i]);
+            Skripsi::create([
+                'mahasiswa_id' => $mahasiswa->id,
+                'tahun_akademik_id' => $this->taAktif->id,
+                'judul' => 'Judul Bimbingan Tambahan '.$i,
+                'dosen_pembimbing1_id' => $this->dosenA->id,
+                'status' => 'bimbingan',
+            ]);
+        }
+
+        // 1 mahasiswa dari setUp + 10 tambahan = 11 mahasiswa pembimbing utama.
+        $data = app(BkdService::class)->lembar($this->dosenA->fresh(), $this->taAktif->id);
+        $this->assertSame(11, $data['ringkasan']['jumlah_pembimbing1']);
+        $this->assertSame(5.5, (float) $data['ringkasan']['sks_pembimbing1']);
+        $this->assertNotNull($data['ringkasan']['peringatan_pembimbing_utama']);
+        $this->assertStringContainsString('11', $data['ringkasan']['peringatan_pembimbing_utama']);
+        $this->assertStringContainsString('10 mahasiswa', $data['ringkasan']['peringatan_pembimbing_utama']);
+        $this->assertStringContainsString('Pasal 30 Permendikbud 3/2020', $data['ringkasan']['peringatan_pembimbing_utama']);
+
+        $this->actingAs($this->adminAkademik)
+            ->get(route('bkd.lembar', ['dosen_id' => $this->dosenA->id, 'tahun_akademik_id' => $this->taAktif->id]))
+            ->assertOk()
+            ->assertSee('Peringatan:')
+            ->assertSee('Pasal 30 Permendikbud 3/2020')
+            ->assertSee('23,75');
+    }
+
+    public function test_identitas_ketua_prodi_diedit_dan_dipakai_di_tanda_tangan_lembar_bkd(): void
+    {
+        $this->actingAs($this->adminAkademik)
+            ->get(route('prodi.edit', $this->prodiTi))
+            ->assertOk()
+            ->assertSee('Identitas Ketua Program Studi')
+            ->assertSee('ketua_prodi_nama', false);
+
+        $this->actingAs($this->adminAkademik)
+            ->put(route('prodi.update', $this->prodiTi), [
+                'fakultas_id' => $this->prodiTi->fakultas_id,
+                'kode_prodi' => 'TI',
+                'nama' => 'Program Studi TI',
+                'jenjang' => 'S1',
+                'ketua_prodi_nama' => 'Dr. Ratna Sari',
+                'ketua_prodi_gelar' => 'M.Kom.',
+                'ketua_prodi_nidn' => '0011223344',
+            ])
+            ->assertRedirect(route('prodi.index'));
+
+        $this->prodiTi->refresh();
+        $this->assertSame('Dr. Ratna Sari', $this->prodiTi->ketua_prodi_nama);
+        $this->assertSame('0011223344', $this->prodiTi->ketua_prodi_nidn);
+        $this->assertSame('Dr. Ratna Sari, M.Kom.', $this->prodiTi->ketua_prodi_lengkap);
+
+        $this->actingAs($this->adminAkademik)
+            ->get(route('bkd.lembar.cetak', ['dosen_id' => $this->dosenA->id, 'tahun_akademik_id' => $this->taAktif->id]))
+            ->assertOk()
+            ->assertSee('Ketua Program Studi Program Studi TI')
+            ->assertSee('Dr. Ratna Sari, M.Kom.')
+            ->assertSee('NIDN/NIP 0011223344');
+    }
+
+    public function test_seeder_prodi_menyertakan_contoh_ketua_prodi(): void
+    {
+        Fakultas::firstOrCreate(['kode' => 'FEB'], ['nama' => 'Fakultas Ekonomi dan Bisnis']);
+        $this->seed(ProdiSeeder::class);
+
+        $prodi = Prodi::where('kode_prodi', 'TI')->firstOrFail();
+        $this->assertSame('Dr. Budi Santoso', $prodi->ketua_prodi_nama);
+        $this->assertSame('S.Kom., M.Kom.', $prodi->ketua_prodi_gelar);
+        $this->assertSame('0512038501', $prodi->ketua_prodi_nidn);
+        $this->assertSame('Dr. Budi Santoso, S.Kom., M.Kom.', $prodi->ketua_prodi_lengkap);
+    }
+
+    /**
+     * @param  array<string, mixed>  $tambahan
+     * @return array<string, mixed>
+     */
+    private function payloadPengaturan(array $tambahan = []): array
+    {
+        return array_merge([
+            'nama_institusi' => 'STMIK Nusantara Uji',
+            'jenis_perguruan_tinggi' => 'universitas',
+            'format_nim' => '{tahun}{kode_prodi}{urut}',
+            'denda_perpustakaan' => 1000,
+            'bkd_sks_pembimbing1' => 0.5,
+            'bkd_sks_pembimbing2' => 0.25,
+            'bkd_sks_penguji' => 0.25,
+            'bkd_sks_tugas' => 3.0,
+        ], $tambahan);
     }
 
     /**

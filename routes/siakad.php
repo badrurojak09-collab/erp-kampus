@@ -227,10 +227,6 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_p
                 Route::get('lembar', [BkdController::class, 'lembar'])->name('lembar');
                 Route::get('lembar/cetak', [BkdController::class, 'lembarCetak'])->name('lembar.cetak');
                 Route::get('lembar/pdf', [BkdController::class, 'lembarPdf'])->name('lembar.pdf');
-                Route::get('rekap', [BkdController::class, 'rekap'])->name('rekap');
-                Route::get('rekap/xlsx', [BkdController::class, 'rekapXlsx'])->name('rekap.xlsx');
-                Route::get('rekap/csv', [BkdController::class, 'rekapCsv'])->name('rekap.csv');
-                Route::get('rekap/pdf', [BkdController::class, 'rekapPdf'])->name('rekap.pdf');
             });
 
         Route::prefix('bkd-kegiatan')
@@ -242,5 +238,17 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_p
                 Route::get('{kegiatan}/edit', [BkdKegiatanController::class, 'edit'])->name('edit');
                 Route::put('{kegiatan}', [BkdKegiatanController::class, 'update'])->name('update');
                 Route::delete('{kegiatan}', [BkdKegiatanController::class, 'destroy'])->name('destroy');
+            });
+    });
+
+Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_prodi'])
+    ->group(function () {
+        Route::prefix('bkd')
+            ->name('bkd.')
+            ->group(function () {
+                Route::get('rekap', [BkdController::class, 'rekap'])->name('rekap');
+                Route::get('rekap/xlsx', [BkdController::class, 'rekapXlsx'])->name('rekap.xlsx');
+                Route::get('rekap/csv', [BkdController::class, 'rekapCsv'])->name('rekap.csv');
+                Route::get('rekap/pdf', [BkdController::class, 'rekapPdf'])->name('rekap.pdf');
             });
     });

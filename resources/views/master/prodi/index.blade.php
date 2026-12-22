@@ -33,6 +33,7 @@
                             @if (\App\Models\Fakultas::ada())
                                 <th class="px-5 py-3">Fakultas</th>
                             @endif
+                            <th class="px-5 py-3">Ketua Program Studi</th>
                             <th class="px-5 py-3">Mahasiswa</th>
                             @if (auth()->user()->bisaMengubahMasterData())
                                 <th class="px-5 py-3 text-right">Aksi</th>
@@ -50,6 +51,12 @@
                                 @if (\App\Models\Fakultas::ada())
                                     <td class="px-5 py-3 text-slate-600">{{ $prodi->fakultas?->nama ?? '-' }}</td>
                                 @endif
+                                <td class="px-5 py-3 text-slate-700">
+                                    {{ $prodi->ketua_prodi_lengkap ?: '-' }}
+                                    @if ($prodi->ketua_prodi_nidn)
+                                        <span class="block font-mono text-[11px] text-slate-500">{{ $prodi->ketua_prodi_nidn }}</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3 text-slate-600">{{ $prodi->mahasiswa_count }}</td>
                                 @if (auth()->user()->bisaMengubahMasterData())
                                     <td class="px-5 py-3">
@@ -69,7 +76,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-5 py-10 text-center text-slate-500">Data program studi tidak ditemukan.</td>
+                                <td colspan="7" class="px-5 py-10 text-center text-slate-500">Data program studi tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>

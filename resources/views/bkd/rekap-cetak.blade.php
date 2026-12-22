@@ -20,24 +20,39 @@
         <tr>
             <td style="width:20%"><p class="label">Total Dosen</p><p class="nilai">{{ number_format($hasil['ringkasan']['total_dosen'], 0, ',', '.') }}</p></td>
             <td style="width:20%"><p class="label">SKS Pengajaran</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_pengajaran'], 2, ',', '.') }}</p></td>
-            <td style="width:20%"><p class="label">SKS Penelitian</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_penelitian'], 2, ',', '.') }}</p></td>
-            <td style="width:20%"><p class="label">SKS Pengabdian</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_pengabdian'], 2, ',', '.') }}</p></td>
-            <td style="width:20%"><p class="label">Total SKS</p><p class="nilai">{{ number_format($hasil['ringkasan']['total_sks'], 2, ',', '.') }}</p></td>
+            <td style="width:20%"><p class="label">SKS Bimbingan</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_bimbingan'], 2, ',', '.') }}</p></td>
+            <td style="width:20%"><p class="label">SKS Penguji</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_penguji'], 2, ',', '.') }}</p></td>
+            <td style="width:20%"><p class="label">SKS Tugas Tambahan</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_tugas'], 2, ',', '.') }}</p></td>
+        </tr>
+        <tr>
+            <td><p class="label">SKS Penelitian</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_penelitian'], 2, ',', '.') }}</p></td>
+            <td><p class="label">SKS Pengabdian</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_pengabdian'], 2, ',', '.') }}</p></td>
+            <td><p class="label">SKS Penunjang</p><p class="nilai">{{ number_format($hasil['ringkasan']['sks_penunjang'], 2, ',', '.') }}</p></td>
+            <td><p class="label">Total SKS</p><p class="nilai">{{ number_format($hasil['ringkasan']['total_sks'], 2, ',', '.') }}</p></td>
+            <td><p class="label">Batas Semester</p><p class="nilai">12–16 SKS</p></td>
         </tr>
     </table>
 
-    <table class="tabel-data" style="font-size:8pt">
+    <p class="teks-kecil" style="margin:0 0 6px">
+        Status beban per dosen: Kurang (&lt; 12 SKS), Memenuhi (12–16 SKS), Lebih (&gt; 16 SKS). Status hanya informasi dan tidak memblokir data.
+    </p>
+
+    <table class="tabel-data" style="font-size:7.2pt">
         <thead>
             <tr>
                 <th>NIDN</th>
                 <th>Nama Dosen</th>
-                <th>Program Studi</th>
-                <th>Jabatan Akademik</th>
+                <th>Prodi</th>
+                <th>Jabatan</th>
                 <th class="kanan">Pengajaran</th>
+                <th class="kanan">Bimbingan</th>
+                <th class="kanan">Penguji</th>
+                <th class="kanan">Tugas</th>
                 <th class="kanan">Penelitian</th>
                 <th class="kanan">Pengabdian</th>
                 <th class="kanan">Penunjang</th>
                 <th class="kanan">Total SKS</th>
+                <th>Status</th>
             </tr>
         </thead>
         <tbody>
@@ -48,13 +63,17 @@
                     <td>{{ $item['prodi'] }}</td>
                     <td>{{ $item['jabatan_akademik'] }}</td>
                     <td class="kanan">{{ number_format($item['sks_pengajaran'], 2, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($item['sks_bimbingan'], 2, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($item['sks_penguji'], 2, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($item['sks_tugas'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($item['sks_penelitian'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($item['sks_pengabdian'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($item['sks_penunjang'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($item['total_sks'], 2, ',', '.') }}</td>
+                    <td>{{ $item['status_beban_label'] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="tengah">Belum ada data dosen atau kegiatan BKD sesuai filter.</td></tr>
+                <tr><td colspan="13" class="tengah">Belum ada data dosen atau kegiatan BKD sesuai filter.</td></tr>
             @endforelse
         </tbody>
         @if ($hasil['baris']->isNotEmpty())
@@ -62,10 +81,14 @@
                 <tr>
                     <td colspan="4">TOTAL ({{ number_format($hasil['ringkasan']['total_dosen'], 0, ',', '.') }} dosen)</td>
                     <td class="kanan">{{ number_format($hasil['ringkasan']['sks_pengajaran'], 2, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($hasil['ringkasan']['sks_bimbingan'], 2, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($hasil['ringkasan']['sks_penguji'], 2, ',', '.') }}</td>
+                    <td class="kanan">{{ number_format($hasil['ringkasan']['sks_tugas'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($hasil['ringkasan']['sks_penelitian'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($hasil['ringkasan']['sks_pengabdian'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($hasil['ringkasan']['sks_penunjang'], 2, ',', '.') }}</td>
                     <td class="kanan">{{ number_format($hasil['ringkasan']['total_sks'], 2, ',', '.') }}</td>
+                    <td></td>
                 </tr>
             </tfoot>
         @endif
@@ -73,7 +96,7 @@
 
     <div class="kotak kotak-tegas" style="margin-top:10px">
         <strong>Catatan Verifikasi:</strong>
-        Rekap BKD ini disusun dari data pengajaran dan kegiatan BKD dosen pada sistem {{ $sistem->nama_institusi }}.
+        Rekap BKD ini disusun dari data pengajaran, bimbingan, penguji, tugas tambahan, dan kegiatan BKD dosen pada sistem {{ $sistem->nama_institusi }}.
         @if (! empty($verifikasiUrl))
             <br>Tautan verifikasi data: <span class="ttd-url">{{ $verifikasiUrl }}</span>
         @endif

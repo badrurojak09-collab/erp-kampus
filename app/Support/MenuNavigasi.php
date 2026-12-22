@@ -149,7 +149,6 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Laporan Pengajaran Saya', 'rute' => 'laporan-pengajar.saya', 'aktif' => ['laporan-pengajar.saya']];
             $siakad[] = ['label' => 'Lembar BKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
             $siakad[] = ['label' => 'Kegiatan BKD', 'rute' => 'bkd-kegiatan.index', 'aktif' => ['bkd-kegiatan.*']];
-            $siakad[] = ['label' => 'Rekap BKD', 'rute' => 'bkd.rekap', 'aktif' => ['bkd.rekap', 'bkd.rekap.*']];
             $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
             $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
             $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];
