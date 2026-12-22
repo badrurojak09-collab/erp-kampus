@@ -245,4 +245,121 @@
                         <p class="mt-1 text-xs text-slate-500">Kosongkan saat menyimpan agar password lama tetap dipakai.</p>
                         @if ($pengaturan->feederPasswordTerisi())
                             <label class="mt-2 flex items-center gap-2 text-sm text-slate-600">
-                                <input type="checkbox" name="hapus_feeder_password" value="1" c
+                                <input type="checkbox" name="hapus_feeder_password" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600">
+                                Hapus password Feeder
+                            </label>
+                        @endif
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="flex items-center gap-2 text-sm text-slate-600">
+                            <input type="checkbox" name="feeder_aktif" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600" @checked(old('feeder_aktif', $pengaturan->feeder_aktif))>
+                            Aktifkan sinkronisasi PDDIKTI Feeder
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div id="qris" class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Pembayaran QRIS Statis</h2>
+                <p class="mb-4 text-xs text-slate-500">
+                    QRIS statis milik kampus. Admin keuangan juga dapat mengubah bagian ini dari menu Pengaturan QRIS.
+                </p>
+                @include('keuangan.qris._form', ['qris' => $qris])
+            </div>
+
+            <div id="templat-dokumen" class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Templat Dokumen PDF dan Cetak</h2>
+                <p class="mb-4 text-xs text-slate-500">
+                    Pilihan ini dipakai di semua surat, laporan, kuitansi, dan invoice. Font dan warna bersifat lokal, tanpa CDN.
+                </p>
+
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Templat Surat dan Laporan</p>
+                <div class="mb-4 grid gap-3 sm:grid-cols-3">
+                    @foreach ($pilihanTemplatSurat as $kunci => $opsi)
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="templat_surat" value="{{ $kunci }}" class="peer sr-only"
+                                   @checked(old('templat_surat', $dokumenConfig['templat_surat']) === $kunci)>
+                            <span class="flex h-full flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-indigo-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-2 peer-checked:ring-indigo-200">
+                                <span class="text-sm font-semibold text-slate-900">{{ $opsi['label'] ?? $kunci }}</span>
+                                <span class="text-xs leading-relaxed text-slate-600">{{ $opsi['deskripsi'] ?? '' }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('templat_surat')
+                    <p class="mb-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
+
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Templat Kuitansi dan Invoice</p>
+                <div class="mb-4 grid gap-3 sm:grid-cols-3">
+                    @foreach ($pilihanTemplatKeuangan as $kunci => $opsi)
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="templat_keuangan" value="{{ $kunci }}" class="peer sr-only"
+                                   @checked(old('templat_keuangan', $dokumenConfig['templat_keuangan']) === $kunci)>
+                            <span class="flex h-full flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-indigo-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-2 peer-checked:ring-indigo-200">
+                                <span class="text-sm font-semibold text-slate-900">{{ $opsi['label'] ?? $kunci }}</span>
+                                <span class="text-xs leading-relaxed text-slate-600">{{ $opsi['deskripsi'] ?? '' }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('templat_keuangan')
+                    <p class="mb-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="dokumen_warna_aksen" class="mb-1 block text-sm font-medium text-slate-700">Warna Aksen Dokumen</label>
+                        <select id="dokumen_warna_aksen" name="dokumen_warna_aksen" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                            @foreach ($pilihanAksenDokumen as $kunci => $opsi)
+                                <option value="{{ $kunci }}" @selected(old('dokumen_warna_aksen', $dokumenConfig['aksen']) === $kunci)>{{ $opsi['label'] ?? $kunci }}</option>
+                            @endforeach
+                        </select>
+                        <p class="mt-1 text-xs text-slate-500">Warna tetap cetak rapi di kertas putih.</p>
+                    </div>
+                    <div>
+                        <label for="dokumen_footer" class="mb-1 block text-sm font-medium text-slate-700">Teks Footer Dokumen (opsional)</label>
+                        <input id="dokumen_footer" name="dokumen_footer" type="text" maxlength="300"
+                               value="{{ old('dokumen_footer', $pengaturan->dokumenConfig()['footer'] === config('dokumen.footer_bawaan') ? '' : $pengaturan->dokumenConfig()['footer']) }}"
+                               placeholder="Contoh: Jl. Pendidikan No. 1, Bandung · Telp. 022-000000"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Dikosongkan untuk memakai teks bawaan.</p>
+                        @error('dokumen_footer')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="flex items-center gap-2 text-sm text-slate-600">
+                            <input type="checkbox" name="dokumen_tampilkan_logo" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                                   @checked(old('dokumen_tampilkan_logo', $dokumenConfig['tampilkan_logo']))>
+                            Tampilkan logo institusi di kop dokumen
+                        </label>
+                    </div>
+                </div>
+                @error('dokumen_warna_aksen')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
+            </div>
+        </form>
+
+        <div class="mt-5 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+            <form method="POST" action="{{ route('pengaturan-sistem.google-drive.tes') }}">
+                @csrf
+                <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Tes Koneksi Google Drive</button>
+            </form>
+            <form method="POST" action="{{ route('pengaturan-sistem.google-drive.sinkron') }}" onsubmit="return confirm('Unggah dokumen lama yang belum ada di Google Drive?');">
+                @csrf
+                <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkronkan Dokumen ke Google Drive</button>
+            </form>
+            <form method="POST" action="{{ route('pengaturan-sistem.feeder.tes') }}">
+                @csrf
+                <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Tes Koneksi Feeder</button>
+            </form>
+            <a href="{{ route('feeder.index') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Buka Sinkron PDDIKTI</a>
+        </div>
+    </div>
+@endsection
