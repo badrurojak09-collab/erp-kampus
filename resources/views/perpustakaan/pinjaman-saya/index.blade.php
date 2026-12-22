@@ -75,6 +75,7 @@
                                 <th class="px-5 py-3">Tanggal Kembali</th>
                                 <th class="px-5 py-3">Status</th>
                                 <th class="px-5 py-3">Denda</th>
+                                <th class="px-5 py-3 text-right">Bukti</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -127,9 +128,20 @@
                                             -
                                         @endif
                                     </td>
+                                    <td class="px-5 py-3 text-right">
+                                        <div class="flex flex-wrap justify-end gap-1.5">
+                                            @if ($item->status === 'dikembalikan')
+                                                <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'kembali']) }}" target="_blank" class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100">Bukti Kembali</a>
+                                                <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'kembali', 'unduh' => 1]) }}" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">PDF</a>
+                                            @else
+                                                <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'pinjam']) }}" target="_blank" class="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-medium text-indigo-800 hover:bg-indigo-100">Bukti Pinjam</a>
+                                                <a href="{{ route('perpustakaan.peminjaman.bukti', ['peminjaman' => $item, 'jenis' => 'pinjam', 'unduh' => 1]) }}" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100">PDF</a>
+                                            @endif
+                                        </div>
+                                    </td>
                                 </tr>
                             @empty
-                                <tr><td colspan="6" class="px-5 py-10 text-center text-slate-500">Belum ada pinjaman.</td></tr>
+                                <tr><td colspan="7" class="px-5 py-10 text-center text-slate-500">Belum ada pinjaman.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
