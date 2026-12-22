@@ -236,7 +236,8 @@ class MenuNavigasi
         $penunjang = [];
 
         if ($pengguna->hasRole('super_admin')) {
-            $penunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.pengaturan.*']];
+            $penunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.eksemplar.*', 'perpustakaan.pengaturan.*']];
+            $penunjang[] = ['label' => 'Kategori Buku', 'rute' => 'perpustakaan.kategori.index', 'aktif' => ['perpustakaan.kategori.*']];
             $penunjang[] = ['label' => 'Anggota Perpustakaan', 'rute' => 'perpustakaan.anggota.index', 'aktif' => ['perpustakaan.anggota.*']];
             $penunjang[] = ['label' => 'Peminjaman', 'rute' => 'perpustakaan.peminjaman.index', 'aktif' => ['perpustakaan.peminjaman.*']];
             $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
@@ -247,8 +248,9 @@ class MenuNavigasi
             $penunjang[] = ['label' => 'Template Surat', 'rute' => 'surat.template.form', 'aktif' => ['surat.template.*']];
             $penunjang[] = ['label' => 'Kelola Pengumuman', 'rute' => 'pengumuman.kelola.index', 'aktif' => ['pengumuman.kelola.*']];
             $penunjang[] = ['label' => 'Pengumuman', 'rute' => 'pengumuman.index', 'aktif' => ['pengumuman.index', 'pengumuman.show']];
-        } elseif ($pengguna->hasRole('pustakawan')) {
-            $penunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.pengaturan.*']];
+        } elseif ($pengguna->hasRole('pustakawan') || $pengguna->hasRole('admin_akademik')) {
+            $penunjang[] = ['label' => 'Data Buku', 'rute' => 'perpustakaan.buku.index', 'aktif' => ['perpustakaan.buku.*', 'perpustakaan.eksemplar.*', 'perpustakaan.pengaturan.*']];
+            $penunjang[] = ['label' => 'Kategori Buku', 'rute' => 'perpustakaan.kategori.index', 'aktif' => ['perpustakaan.kategori.*']];
             $penunjang[] = ['label' => 'Anggota Perpustakaan', 'rute' => 'perpustakaan.anggota.index', 'aktif' => ['perpustakaan.anggota.*']];
             $penunjang[] = ['label' => 'Peminjaman', 'rute' => 'perpustakaan.peminjaman.index', 'aktif' => ['perpustakaan.peminjaman.*']];
             $penunjang[] = ['label' => 'Katalog Buku', 'rute' => 'perpustakaan.katalog.index', 'aktif' => ['perpustakaan.katalog.*']];
@@ -302,88 +304,4 @@ class MenuNavigasi
                 ['label' => 'Checklist AMI', 'rute' => 'ami.checklist.index', 'aktif' => ['ami.checklist.*']],
                 ['label' => 'Impor & Ekspor Mutu', 'rute' => 'spmi.impor.index', 'aktif' => ['spmi.impor.*', 'spmi.ekspor.*']],
             ];
-        } elseif ($pengguna->isDosen() || $pengguna->isMahasiswa()) {
-            $spmi = [
-                ['label' => 'Informasi Mutu', 'rute' => 'mutu.informasi', 'aktif' => ['mutu.informasi']],
-            ];
-        }
-
-        if ($spmi !== []) {
-            $modul[] = self::modul('spmi', 'SPMI & AMI', $spmi);
-        }
-
-        $pddikti = [];
-
-        if ($pengguna->hasRole('super_admin')) {
-            $pddikti[] = ['label' => 'Sinkron PDDIKTI', 'rute' => 'feeder.index', 'aktif' => ['feeder.*']];
-        }
-
-        if ($pengguna->isAdminPmb()) {
-            $pddikti[] = ['label' => 'Laporan PDDikti', 'rute' => 'pmb.laporan.index', 'aktif' => ['pmb.laporan.*']];
-        }
-
-        if ($pddikti !== []) {
-            $modul[] = self::modul('pddikti', 'PDDIKTI', $pddikti);
-        }
-
-        if ($pengguna->hasRole('super_admin')) {
-            $modul[] = self::modul('website', 'Website', [
-                ['label' => 'Konten Website', 'rute' => 'konten-website.edit', 'aktif' => ['konten-website.*']],
-                ['label' => 'Landing Page', 'rute' => 'beranda', 'aktif' => ['beranda'], 'baru_tab' => true],
-            ]);
-        }
-
-        $akun = [
-            ['label' => 'Ubah Kata Sandi', 'rute' => 'password.edit', 'aktif' => ['password.*']],
-        ];
-
-        if ($pengguna->isAdminAkademik()) {
-            $akun[] = ['label' => 'Audit Log', 'rute' => 'audit-log.index', 'aktif' => ['audit-log.*']];
-        }
-
-        if ($pengguna->hasRole('super_admin')) {
-            $akun[] = ['label' => 'Pengaturan Sistem', 'rute' => 'pengaturan-sistem.edit', 'aktif' => ['pengaturan-sistem.*']];
-            $akun[] = ['label' => 'Backup Database', 'rute' => 'backup.index', 'aktif' => ['backup.*']];
-        }
-
-        $modul[] = self::modul('akun', 'Akun', $akun);
-
-        return $modul;
-    }
-
-    /**
-     * Modul yang memuat halaman aktif saat ini.
-     *
-     * @param  array<int, array<string, mixed>>  $modul
-     * @return array<string, mixed>|null
-     */
-    public static function aktif(array $modul): ?array
-    {
-        foreach ($modul as $grup) {
-            foreach ($grup['items'] as $item) {
-                if (request()->routeIs($item['aktif'])) {
-                    return $grup;
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $items
-     * @param  array<string, mixed>  $tambahan
-     * @return array<string, mixed>
-     */
-    private static function modul(string $kunci, string $label, array $items, array $tambahan = []): array
-    {
-        return array_merge([
-            'kunci' => $kunci,
-            'label' => $label,
-            'ikon' => self::IKON[$kunci] ?? [],
-            'segera' => false,
-            'langsung' => false,
-            'items' => array_map(fn (array $item) => array_merge(['baru_tab' => false], $item), $items),
-        ], $tambahan);
-    }
-}
+   
