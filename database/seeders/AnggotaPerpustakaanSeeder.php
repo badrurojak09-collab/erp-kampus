@@ -50,7 +50,9 @@ class AnggotaPerpustakaanSeeder extends Seeder
                 'dosen_id' => $item['dosen_id'] ?? null,
                 'pegawai_id' => $item['pegawai_id'] ?? null,
                 'aktif' => true,
+                'status' => 'aktif',
                 'tanggal_daftar' => now()->subMonths(6)->toDateString(),
+                'masa_berlaku' => now()->addYears($item['tipe'] === 'mahasiswa' ? 4 : 5)->toDateString(),
             ]);
 
             $urut++;
