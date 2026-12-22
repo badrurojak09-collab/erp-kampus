@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\PengaturanSistemRequest;
+use App\Models\PengaturanPerpustakaan;
 use App\Models\PengaturanSistem;
 use App\Models\TahunAkademik;
 use App\Services\Feeder\FeederSyncService;
@@ -10,6 +11,7 @@ use App\Services\GoogleDriveService;
 use App\Services\QrisService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -98,15 +100,50 @@ class PengaturanSistemController extends Controller
             $data['logo'] = $request->file('logo')->store('sistem', 'unggahan');
         }
 
-        foreach (['nama_perpustakaan', 'nama_kepala_pustakawan'] as $kolomPerpus) {
-            if (! \Illuminate\Support\Facades\Schema::hasColumn($pengaturan->getTable(), $kolomPerpus)) {
+        $kolomPerpusOpsional = [
+            'nama_perpustakaan',
+            'nama_kepala_pustakawan',
+            'lama_pinjam_default',
+            'maks_eksemplar_per_anggota',
+            'maks_perpanjangan_perpustakaan',
+            'denda_maksimal_perpustakaan',
+            'blokir_denda_melebihi',
+            'blokir_terlambat_hari',
+        ];
+        foreach ($kolomPerpusOpsional as $kolomPerpus) {
+            if (! Schema::hasColumn($pengaturan->getTable(), $kolomPerpus)) {
                 unset($data[$kolomPerpus]);
-            } elseif (array_key_exists($kolomPerpus, $data) && trim((string) $data[$kolomPerpus]) === '') {
-                $data[$kolomPerpus] = null;
+            } elseif (array_key_exists($kolomPerpus, $data) && ($data[$kolomPerpus] === null || trim((string) $data[$kolomPerpus]) === '')) {
+                if (in_array($kolomPerpus, ['nama_perpustakaan', 'nama_kepala_pustakawan'], true)) {
+                    $data[$kolomPerpus] = null;
+                } else {
+                    unset($data[$kolomPerpus]);
+                }
             }
         }
 
         $pengaturan->update($data);
+
+        // Sinkronkan pengaturan sirkulasi ke tabel pengaturan_perpustakaan agar keduanya selalu selaras.
+        $petaPerpus = [
+            'denda_perpustakaan' => 'denda_per_hari',
+            'lama_pinjam_default' => 'lama_pinjam_hari',
+            'maks_eksemplar_per_anggota' => 'maks_pinjam',
+            'maks_perpanjangan_perpustakaan' => 'maks_perpanjangan',
+            'denda_maksimal_perpustakaan' => 'denda_maksimal',
+            'blokir_denda_melebihi' => 'blokir_denda_melebihi',
+            'blokir_terlambat_hari' => 'blokir_terlambat_hari',
+        ];
+        $sinkronPerpus = [];
+        $tabelPerpus = (new PengaturanPerpustakaan)->getTable();
+        foreach ($petaPerpus as $asal => $tujuan) {
+            if (array_key_exists($asal, $data) && $data[$asal] !== null && Schema::hasColumn($tabelPerpus, $tujuan)) {
+                $sinkronPerpus[$tujuan] = $data[$asal];
+            }
+        }
+        if ($sinkronPerpus !== []) {
+            PengaturanPerpustakaan::aktif()->update($sinkronPerpus);
+        }
 
         if ($request->hasAny(['qris_nama_merchant', 'qris_nmid', 'qris_catatan', 'qris_aktif', 'qris_batas_jam', 'qris_gambar', 'hapus_qris_gambar'])) {
             $qris = app(QrisService::class);

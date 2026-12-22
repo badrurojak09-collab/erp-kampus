@@ -37,6 +37,9 @@ class AnggotaPerpustakaan extends Model
         'tanggal_daftar',
         'masa_berlaku',
         'catatan',
+        'diblokir_otomatis',
+        'alasan_blokir',
+        'diblokir_pada',
     ];
 
     protected function casts(): array
@@ -45,6 +48,8 @@ class AnggotaPerpustakaan extends Model
             'aktif' => 'boolean',
             'tanggal_daftar' => 'date',
             'masa_berlaku' => 'date',
+            'diblokir_otomatis' => 'boolean',
+            'diblokir_pada' => 'datetime',
         ];
     }
 
@@ -68,9 +73,48 @@ class AnggotaPerpustakaan extends Model
         return $this->hasMany(Peminjaman::class, 'anggota_id');
     }
 
+    public function reservasi(): HasMany
+    {
+        return $this->hasMany(ReservasiPerpustakaan::class, 'anggota_id');
+    }
+
+    public function pembayaranDenda(): HasMany
+    {
+        return $this->hasMany(PembayaranDendaPerpustakaan::class, 'anggota_id');
+    }
+
+    public function notifikasi(): HasMany
+    {
+        return $this->hasMany(NotifikasiPerpustakaan::class, 'anggota_id');
+    }
+
     public function scopeAktif(Builder $query): Builder
     {
         return $query->where('aktif', true)->where('status', 'aktif');
+    }
+
+    public function scopeDiblokir(Builder $query): Builder
+    {
+        return $query->where('status', 'blokir');
+    }
+
+    public function isDiblokir(): bool
+    {
+        return $this->status_efektif === 'blokir';
+    }
+
+    public function totalDendaBelumLunas(): float
+    {
+        return (float) $this->peminjaman()
+            ->where('denda', '>', 0)
+            ->where('denda_dibebaskan', false)
+            ->get()
+            ->sum(fn (Peminjaman $p) => $p->sisa_denda);
+    }
+
+    public function jumlahNotifikasiBelumDibaca(): int
+    {
+        return $this->notifikasi()->belumDibaca()->count();
     }
 
     /**

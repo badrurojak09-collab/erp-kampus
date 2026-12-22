@@ -88,7 +88,13 @@
                                     </span>
                                 </td>
                                 <td class="px-5 py-3">
-                                    <div class="flex justify-end gap-2">
+                                    <div class="flex flex-wrap justify-end gap-2">
+                                        @if ($item->status_efektif === 'blokir')
+                                            <form method="POST" action="{{ route('perpustakaan.anggota.buka-blokir', $item) }}" onsubmit="return confirm('Buka blokir anggota ini?');">
+                                                @csrf
+                                                <button type="submit" class="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 hover:bg-emerald-100">Buka Blokir</button>
+                                            </form>
+                                        @endif
                                         <a href="{{ route('perpustakaan.anggota.kartu', $item) }}" target="_blank" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100">Kartu PDF</a>
                                         <a href="{{ route('perpustakaan.anggota.edit', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                         <form method="POST" action="{{ route('perpustakaan.anggota.destroy', $item) }}" onsubmit="return confirm('Hapus anggota ini?');">

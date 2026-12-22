@@ -20,6 +20,10 @@ class PengaturanPerpustakaanRequest extends FormRequest
             'denda_per_hari' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'maks_pinjam' => ['required', 'integer', 'min:1', 'max:50'],
             'lama_pinjam_hari' => ['required', 'integer', 'min:1', 'max:365'],
+            'maks_perpanjangan' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'denda_maksimal' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'blokir_denda_melebihi' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'blokir_terlambat_hari' => ['nullable', 'integer', 'min:0', 'max:365'],
         ];
     }
 }

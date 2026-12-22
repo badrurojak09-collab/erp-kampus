@@ -60,6 +60,11 @@ class Buku extends Model
         return $this->hasMany(Peminjaman::class);
     }
 
+    public function reservasi(): HasMany
+    {
+        return $this->hasMany(ReservasiPerpustakaan::class, 'buku_id');
+    }
+
     public function scopeTersedia(Builder $query): Builder
     {
         return $query->where('salinan_tersedia', '>', 0);

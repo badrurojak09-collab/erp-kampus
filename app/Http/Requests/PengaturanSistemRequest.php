@@ -79,6 +79,12 @@ class PengaturanSistemRequest extends FormRequest
             'qris_batas_jam' => ['nullable', 'integer', 'min:1', 'max:168'],
             'nama_perpustakaan' => ['nullable', 'string', 'max:150'],
             'nama_kepala_pustakawan' => ['nullable', 'string', 'max:150'],
+            'lama_pinjam_default' => ['nullable', 'integer', 'min:1', 'max:365'],
+            'maks_eksemplar_per_anggota' => ['nullable', 'integer', 'min:1', 'max:50'],
+            'maks_perpanjangan_perpustakaan' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'denda_maksimal_perpustakaan' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'blokir_denda_melebihi' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
+            'blokir_terlambat_hari' => ['nullable', 'integer', 'min:0', 'max:365'],
         ];
     }
 
@@ -130,6 +136,12 @@ class PengaturanSistemRequest extends FormRequest
             'qris_batas_jam' => 'batas waktu pembayaran QRIS',
             'nama_perpustakaan' => 'nama perpustakaan',
             'nama_kepala_pustakawan' => 'nama kepala pustakawan',
+            'lama_pinjam_default' => 'lama pinjam default',
+            'maks_eksemplar_per_anggota' => 'maksimal eksemplar per anggota',
+            'maks_perpanjangan_perpustakaan' => 'batas maksimal perpanjangan',
+            'denda_maksimal_perpustakaan' => 'denda maksimal perpustakaan',
+            'blokir_denda_melebihi' => 'batas blokir denda belum lunas',
+            'blokir_terlambat_hari' => 'batas blokir keterlambatan (hari)',
         ];
     }
 }

@@ -3,15 +3,18 @@
 use App\Http\Controllers\AnggotaPerpustakaanController;
 use App\Http\Controllers\AsetController;
 use App\Http\Controllers\BukuController;
+use App\Http\Controllers\DendaPerpustakaanController;
 use App\Http\Controllers\EksemplarBukuController;
 use App\Http\Controllers\KatalogController;
 use App\Http\Controllers\KategoriBukuController;
 use App\Http\Controllers\LaporanAsetController;
 use App\Http\Controllers\MutasiAsetController;
+use App\Http\Controllers\NotifikasiPerpustakaanController;
 use App\Http\Controllers\PeminjamanController;
 use App\Http\Controllers\PengaturanPerpustakaanController;
 use App\Http\Controllers\PengumumanController;
 use App\Http\Controllers\PengumumanKelolaController;
+use App\Http\Controllers\ReservasiPerpustakaanController;
 use App\Http\Controllers\SuratController;
 use App\Http\Controllers\SuratMahasiswaController;
 use App\Http\Controllers\SuratTemplateController;
@@ -42,9 +45,18 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
     Route::get('anggota/{anggota}/kartu', [AnggotaPerpustakaanController::class, 'kartu'])
         ->whereNumber('anggota')->name('perpustakaan.anggota.kartu');
 
+    // Notifikasi internal perpustakaan (anggota hanya miliknya, pengelola dapat memantau semua).
+    Route::get('notifikasi', [NotifikasiPerpustakaanController::class, 'index'])->name('perpustakaan.notifikasi.index');
+    Route::post('notifikasi/baca-semua', [NotifikasiPerpustakaanController::class, 'tandaiSemuaDibaca'])->name('perpustakaan.notifikasi.baca-semua');
+    Route::post('notifikasi/{notifikasi}/baca', [NotifikasiPerpustakaanController::class, 'tandaiDibaca'])
+        ->whereNumber('notifikasi')->name('perpustakaan.notifikasi.baca');
+
     Route::middleware('role:mahasiswa|dosen')->group(function () {
         Route::get('pinjaman-saya', [KatalogController::class, 'pinjamanSaya'])->name('perpustakaan.pinjaman-saya.index');
         Route::get('kartu-saya', [AnggotaPerpustakaanController::class, 'kartuSaya'])->name('perpustakaan.kartu-saya');
+        Route::post('reservasi-saya', [ReservasiPerpustakaanController::class, 'storeSaya'])->name('perpustakaan.reservasi.store-saya');
+        Route::post('reservasi-saya/{reservasi}/batal', [ReservasiPerpustakaanController::class, 'batalSaya'])
+            ->whereNumber('reservasi')->name('perpustakaan.reservasi.batal-saya');
     });
 
     /*
@@ -80,6 +92,9 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
         Route::get('anggota', [AnggotaPerpustakaanController::class, 'index'])->name('perpustakaan.anggota.index');
         Route::get('anggota/create', [AnggotaPerpustakaanController::class, 'create'])->name('perpustakaan.anggota.create');
         Route::post('anggota', [AnggotaPerpustakaanController::class, 'store'])->name('perpustakaan.anggota.store');
+        Route::post('anggota/cek-blokir', [AnggotaPerpustakaanController::class, 'cekBlokir'])->name('perpustakaan.anggota.cek-blokir');
+        Route::post('anggota/{anggota}/buka-blokir', [AnggotaPerpustakaanController::class, 'bukaBlokir'])
+            ->whereNumber('anggota')->name('perpustakaan.anggota.buka-blokir');
         Route::get('anggota/{anggota}/edit', [AnggotaPerpustakaanController::class, 'edit'])->whereNumber('anggota')->name('perpustakaan.anggota.edit');
         Route::put('anggota/{anggota}', [AnggotaPerpustakaanController::class, 'update'])->whereNumber('anggota')->name('perpustakaan.anggota.update');
         Route::post('anggota/sinkron', [AnggotaPerpustakaanController::class, 'sinkron'])->name('perpustakaan.anggota.sinkron');
@@ -90,6 +105,22 @@ Route::middleware('auth')->prefix('perpustakaan')->group(function () {
         Route::post('peminjaman', [PeminjamanController::class, 'store'])->name('perpustakaan.peminjaman.store');
         Route::post('peminjaman/{peminjaman}/kembalikan', [PeminjamanController::class, 'kembalikan'])
             ->whereNumber('peminjaman')->name('perpustakaan.peminjaman.kembalikan');
+        Route::post('peminjaman/{peminjaman}/perpanjang', [PeminjamanController::class, 'perpanjang'])
+            ->whereNumber('peminjaman')->name('perpustakaan.peminjaman.perpanjang');
+
+        Route::get('reservasi', [ReservasiPerpustakaanController::class, 'index'])->name('perpustakaan.reservasi.index');
+        Route::post('reservasi', [ReservasiPerpustakaanController::class, 'store'])->name('perpustakaan.reservasi.store');
+        Route::post('reservasi/kedaluwarsa', [ReservasiPerpustakaanController::class, 'prosesKedaluwarsa'])->name('perpustakaan.reservasi.kedaluwarsa');
+        Route::post('reservasi/{reservasi}/ambil', [ReservasiPerpustakaanController::class, 'ambil'])
+            ->whereNumber('reservasi')->name('perpustakaan.reservasi.ambil');
+        Route::post('reservasi/{reservasi}/batal', [ReservasiPerpustakaanController::class, 'batal'])
+            ->whereNumber('reservasi')->name('perpustakaan.reservasi.batal');
+
+        Route::get('denda', [DendaPerpustakaanController::class, 'index'])->name('perpustakaan.denda.index');
+        Route::post('denda/{peminjaman}/bayar', [DendaPerpustakaanController::class, 'bayar'])
+            ->whereNumber('peminjaman')->name('perpustakaan.denda.bayar');
+        Route::post('denda/{peminjaman}/bebaskan', [DendaPerpustakaanController::class, 'bebaskan'])
+            ->whereNumber('peminjaman')->name('perpustakaan.denda.bebaskan');
 
         Route::get('pengaturan', [PengaturanPerpustakaanController::class, 'edit'])->name('perpustakaan.pengaturan.edit');
         Route::put('pengaturan', [PengaturanPerpustakaanController::class, 'update'])->name('perpustakaan.pengaturan.update');

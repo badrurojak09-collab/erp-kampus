@@ -18,7 +18,17 @@ class PeminjamanRequest extends FormRequest
     {
         return [
             'anggota_id' => ['required', 'exists:anggota_perpustakaan,id'],
-            'buku_id' => ['required', 'exists:buku,id'],
+            'buku_id' => ['nullable', 'required_without_all:kode_inventaris,eksemplar_id', 'exists:buku,id'],
+            'eksemplar_id' => ['nullable', 'exists:eksemplar_buku,id'],
+            'kode_inventaris' => ['nullable', 'string', 'max:60'],
+            'catatan' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'buku_id.required_without_all' => 'Pilih buku atau masukkan kode inventaris eksemplar.',
         ];
     }
 }

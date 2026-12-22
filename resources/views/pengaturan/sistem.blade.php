@@ -341,6 +341,64 @@
                 @enderror
             </div>
 
+            @php $perpusSistem = $pengaturan->perpustakaanConfig(); @endphp
+            <div id="perpustakaan" class="border-t border-slate-100 pt-4">
+                <h2 class="mb-1 text-sm font-semibold text-slate-900">Pengaturan Perpustakaan</h2>
+                <p class="mb-4 text-xs text-slate-500">
+                    Identitas perpustakaan dan aturan default sirkulasi, perpanjangan, denda, serta pemblokiran otomatis anggota. Perubahan ikut disinkronkan ke menu Perpustakaan.
+                </p>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="nama_perpustakaan" class="mb-1 block text-sm font-medium text-slate-700">Nama Perpustakaan</label>
+                        <input id="nama_perpustakaan" name="nama_perpustakaan" type="text" maxlength="150"
+                               value="{{ old('nama_perpustakaan', $perpusSistem['nama_perpustakaan']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="nama_kepala_pustakawan" class="mb-1 block text-sm font-medium text-slate-700">Nama Kepala Pustakawan</label>
+                        <input id="nama_kepala_pustakawan" name="nama_kepala_pustakawan" type="text" maxlength="150"
+                               value="{{ old('nama_kepala_pustakawan', $perpusSistem['nama_kepala_pustakawan']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="lama_pinjam_default" class="mb-1 block text-sm font-medium text-slate-700">Lama Pinjam Default (hari)</label>
+                        <input id="lama_pinjam_default" name="lama_pinjam_default" type="number" min="1" max="365"
+                               value="{{ old('lama_pinjam_default', $perpusSistem['lama_pinjam_default']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="maks_eksemplar_per_anggota" class="mb-1 block text-sm font-medium text-slate-700">Maksimal Eksemplar per Anggota</label>
+                        <input id="maks_eksemplar_per_anggota" name="maks_eksemplar_per_anggota" type="number" min="1" max="50"
+                               value="{{ old('maks_eksemplar_per_anggota', $perpusSistem['maks_eksemplar_per_anggota']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="maks_perpanjangan_perpustakaan" class="mb-1 block text-sm font-medium text-slate-700">Batas Perpanjangan (kali)</label>
+                        <input id="maks_perpanjangan_perpustakaan" name="maks_perpanjangan_perpustakaan" type="number" min="0" max="20"
+                               value="{{ old('maks_perpanjangan_perpustakaan', $perpusSistem['maks_perpanjangan_perpustakaan']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="denda_maksimal_perpustakaan" class="mb-1 block text-sm font-medium text-slate-700">Denda Maksimal per Pinjaman (Rp)</label>
+                        <input id="denda_maksimal_perpustakaan" name="denda_maksimal_perpustakaan" type="number" min="0" step="100"
+                               value="{{ old('denda_maksimal_perpustakaan', $perpusSistem['denda_maksimal_perpustakaan']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="blokir_denda_melebihi" class="mb-1 block text-sm font-medium text-slate-700">Blokir bila Denda Belum Lunas &gt; (Rp)</label>
+                        <input id="blokir_denda_melebihi" name="blokir_denda_melebihi" type="number" min="0" step="100"
+                               value="{{ old('blokir_denda_melebihi', $perpusSistem['blokir_denda_melebihi']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="blokir_terlambat_hari" class="mb-1 block text-sm font-medium text-slate-700">Blokir bila Terlambat &gt; (hari)</label>
+                        <input id="blokir_terlambat_hari" name="blokir_terlambat_hari" type="number" min="0" max="365"
+                               value="{{ old('blokir_terlambat_hari', $perpusSistem['blokir_terlambat_hari']) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+
             <div class="flex justify-end pt-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
             </div>
