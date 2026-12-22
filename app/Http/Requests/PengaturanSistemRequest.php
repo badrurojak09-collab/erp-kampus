@@ -77,6 +77,8 @@ class PengaturanSistemRequest extends FormRequest
             'qris_catatan' => ['nullable', 'string', 'max:500'],
             'qris_aktif' => ['nullable', 'boolean'],
             'qris_batas_jam' => ['nullable', 'integer', 'min:1', 'max:168'],
+            'nama_perpustakaan' => ['nullable', 'string', 'max:150'],
+            'nama_kepala_pustakawan' => ['nullable', 'string', 'max:150'],
         ];
     }
 
@@ -126,6 +128,8 @@ class PengaturanSistemRequest extends FormRequest
             'qris_catatan' => 'catatan pembayaran QRIS',
             'qris_aktif' => 'status QRIS aktif',
             'qris_batas_jam' => 'batas waktu pembayaran QRIS',
+            'nama_perpustakaan' => 'nama perpustakaan',
+            'nama_kepala_pustakawan' => 'nama kepala pustakawan',
         ];
     }
 }
