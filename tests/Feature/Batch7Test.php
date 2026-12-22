@@ -270,6 +270,7 @@ class Batch7Test extends TestCase
             'pmb.seleksi.index',
             'pmb.pengaturan.edit',
             'perpustakaan.buku.index',
+            'perpustakaan.kategori.index',
             'perpustakaan.anggota.index',
             'perpustakaan.peminjaman.index',
             'perpustakaan.katalog.index',
