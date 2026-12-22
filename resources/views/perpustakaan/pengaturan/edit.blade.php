@@ -31,5 +31,15 @@
                 <a href="{{ route('perpustakaan.buku.index') }}" class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100">Kembali</a>
             </div>
         </form>
+
+        @php $perpusConfig = \App\Models\PengaturanSistem::aktif()->perpustakaanConfig(); @endphp
+        <div class="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
+            <p class="font-semibold text-slate-800">Identitas Cetak Kartu Anggota</p>
+            <p class="mt-1">Nama Perpustakaan: <strong class="text-slate-900">{{ $perpusConfig['nama_perpustakaan'] }}</strong></p>
+            <p>Kepala Pustakawan: <strong class="text-slate-900">{{ $perpusConfig['nama_kepala_pustakawan'] }}</strong></p>
+            @if (auth()->user()?->hasRole('super_admin'))
+                <a href="{{ route('pengaturan-sistem.edit') }}#perpustakaan" class="mt-2 inline-block font-semibold text-indigo-700 underline">Ubah di Pengaturan Sistem</a>
+            @endif
+        </div>
     </div>
 @endsection
