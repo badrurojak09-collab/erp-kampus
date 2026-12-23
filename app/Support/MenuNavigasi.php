@@ -356,7 +356,7 @@ class MenuNavigasi
 
         if ($pengguna->hasRole('super_admin')) {
             $modul[] = self::modul('website', 'Website', [
-                ['label' => 'Konten Website', 'rute' => 'konten-website.edit', 'aktif' => ['konten-website.*']],
+                ['label' => 'Konten Website', 'rute' => 'konten-website.edit', 'aktif' => ['konten-website.*', 'cms.pengaturan.*', 'cms.statistik.*', 'cms.prodi.*', 'cms.fasilitas.*', 'cms.artikel.*']],
                 ['label' => 'Landing Page', 'rute' => 'beranda', 'aktif' => ['beranda'], 'baru_tab' => true],
             ]);
         }

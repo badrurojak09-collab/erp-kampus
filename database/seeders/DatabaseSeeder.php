@@ -62,6 +62,7 @@ class DatabaseSeeder extends Seeder
             MahasiswaPindahanSeeder::class,
             SkripsiYudisiumSeeder::class,
             MbkmRplBlokSeeder::class,
+            CmsLandingSeeder::class,
         ]);
     }
 }

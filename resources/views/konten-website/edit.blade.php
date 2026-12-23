@@ -3,6 +3,8 @@
 @section('judul', 'Konten Website')
 
 @section('konten')
+    @include('cms.partials.nav')
+
     <div class="max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="mb-5 text-sm text-slate-500">
             Isi halaman beranda publik (landing page): identitas, profil, keunggulan, kontak, dan media.
