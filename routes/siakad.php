@@ -14,6 +14,8 @@ use App\Http\Controllers\MahasiswaPindahanController;
 use App\Http\Controllers\NilaiKelasController;
 use App\Http\Controllers\PemantauanKrsController;
 use App\Http\Controllers\PersetujuanKrsController;
+use App\Http\Controllers\PindahanKonversiController;
+use App\Http\Controllers\PindahanLaporanController;
 use App\Http\Controllers\RekapPresensiController;
 use App\Http\Controllers\RevisiNilaiController;
 use App\Http\Controllers\RiwayatStatusController;
@@ -164,6 +166,12 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
     */
     Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {
         Route::get('pindahan', [MahasiswaPindahanController::class, 'index'])->name('pindahan.index');
+        Route::get('pindahan/laporan', [PindahanLaporanController::class, 'index'])->name('pindahan.laporan');
+        Route::get('pindahan/laporan/ekspor/xlsx', [PindahanLaporanController::class, 'eksporXlsx'])->name('pindahan.laporan.ekspor.xlsx');
+        Route::get('pindahan/laporan/ekspor/csv', [PindahanLaporanController::class, 'eksporCsv'])->name('pindahan.laporan.ekspor.csv');
+        Route::get('pindahan/laporan/pdf', [PindahanLaporanController::class, 'pdf'])->name('pindahan.laporan.pdf');
+        Route::get('pindahan/laporan/xlsx', [PindahanLaporanController::class, 'eksporXlsx'])->name('pindahan.laporan.xlsx');
+        Route::get('pindahan/laporan/csv', [PindahanLaporanController::class, 'eksporCsv'])->name('pindahan.laporan.csv');
         Route::get('pindahan/create', [MahasiswaPindahanController::class, 'create'])->name('pindahan.create');
         Route::post('pindahan', [MahasiswaPindahanController::class, 'store'])->name('pindahan.store');
         Route::get('pindahan/{pindahan}', [MahasiswaPindahanController::class, 'show'])
@@ -202,6 +210,31 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
             ->whereNumber('pindahan')->name('pindahan.cetak-bukti');
         Route::get('pindahan/{pindahan}/cetak-sk', [MahasiswaPindahanController::class, 'skPdf'])
             ->whereNumber('pindahan')->name('pindahan.cetak-sk');
+
+        Route::get('pindahan/{pindahan}/konversi', [PindahanKonversiController::class, 'index'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.index');
+        Route::post('pindahan/{pindahan}/konversi', [PindahanKonversiController::class, 'store'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.store');
+        Route::put('pindahan/{pindahan}/konversi/{konversi}', [PindahanKonversiController::class, 'update'])
+            ->whereNumber('pindahan')->whereNumber('konversi')->name('pindahan.konversi.update');
+        Route::delete('pindahan/{pindahan}/konversi/{konversi}', [PindahanKonversiController::class, 'destroy'])
+            ->whereNumber('pindahan')->whereNumber('konversi')->name('pindahan.konversi.destroy');
+        Route::post('pindahan/{pindahan}/konversi/{konversi}/setujui', [PindahanKonversiController::class, 'setujui'])
+            ->whereNumber('pindahan')->whereNumber('konversi')->name('pindahan.konversi.setujui');
+        Route::post('pindahan/{pindahan}/konversi/{konversi}/tolak', [PindahanKonversiController::class, 'tolak'])
+            ->whereNumber('pindahan')->whereNumber('konversi')->name('pindahan.konversi.tolak');
+        Route::get('pindahan/{pindahan}/konversi/pdf', [PindahanKonversiController::class, 'pdf'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.pdf');
+        Route::get('pindahan/{pindahan}/konversi/cetak', [PindahanKonversiController::class, 'pdf'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.cetak');
+        Route::get('pindahan/{pindahan}/konversi/ekspor/xlsx', [PindahanKonversiController::class, 'eksporXlsx'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.ekspor.xlsx');
+        Route::get('pindahan/{pindahan}/konversi/ekspor/csv', [PindahanKonversiController::class, 'eksporCsv'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.ekspor.csv');
+        Route::get('pindahan/{pindahan}/konversi/xlsx', [PindahanKonversiController::class, 'eksporXlsx'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.xlsx');
+        Route::get('pindahan/{pindahan}/konversi/csv', [PindahanKonversiController::class, 'eksporCsv'])
+            ->whereNumber('pindahan')->name('pindahan.konversi.csv');
     });
 
     /*

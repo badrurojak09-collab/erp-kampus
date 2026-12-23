@@ -88,7 +88,7 @@ class MahasiswaPindahanController extends Controller
     {
         $this->authorize('view', $pindahan);
 
-        $pindahan->load(['prodi', 'tahunAkademik', 'pengaju', 'verifikator', 'pemroses', 'mahasiswa.prodi']);
+        $pindahan->load(['prodi', 'tahunAkademik', 'pengaju', 'verifikator', 'pemroses', 'mahasiswa.prodi', 'konversi']);
 
         $riwayatProses = AuditLog::query()
             ->with('user')

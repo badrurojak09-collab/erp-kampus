@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class MahasiswaPindahan extends Model
 {
@@ -52,6 +53,7 @@ class MahasiswaPindahan extends Model
         'surat_pindah',
         'akreditasi',
         'status',
+        'total_sks_diakui',
         'diajukan_at',
         'catatan_verifikasi',
         'alasan_penolakan',
@@ -72,6 +74,7 @@ class MahasiswaPindahan extends Model
             'semester_asal' => 'integer',
             'ipk_asal' => 'decimal:2',
             'angkatan' => 'integer',
+            'total_sks_diakui' => 'integer',
         ];
     }
 
@@ -103,6 +106,16 @@ class MahasiswaPindahan extends Model
     public function mahasiswa(): BelongsTo
     {
         return $this->belongsTo(Mahasiswa::class);
+    }
+
+    public function konversi(): HasMany
+    {
+        return $this->hasMany(PindahanKonversi::class, 'mahasiswa_pindahan_id');
+    }
+
+    public function bisaDikelolaKonversi(): bool
+    {
+        return in_array($this->status, ['draft', 'menunggu', 'diverifikasi'], true);
     }
 
     public function getLabelStatusAttribute(): string

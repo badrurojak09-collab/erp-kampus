@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Mahasiswa;
 use App\Models\MahasiswaPindahan;
+use App\Models\PindahanKonversi;
 use App\Models\Prodi;
 use App\Models\RiwayatStatusMahasiswa;
 use App\Models\User;
@@ -270,11 +271,17 @@ class MahasiswaPindahanService
                 'user_id' => $aktor->id,
             ]);
 
+            $totalSksDiakui = (int) PindahanKonversi::query()
+                ->where('mahasiswa_pindahan_id', $pindahan->id)
+                ->where('status', 'disetujui')
+                ->sum('sks_diakui');
+
             $lama = [
                 'status' => $pindahan->status,
                 'mahasiswa_id' => $pindahan->mahasiswa_id,
                 'nomor_sk' => $pindahan->nomor_sk,
                 'tanggal_sk' => $pindahan->tanggal_sk?->toDateString(),
+                'total_sks_diakui' => $pindahan->total_sks_diakui,
             ];
 
             $pindahan->update([
@@ -284,6 +291,7 @@ class MahasiswaPindahanService
                 'tanggal_sk' => $tanggalSkFinal,
                 'diproses_oleh' => $aktor->id,
                 'alasan_penolakan' => null,
+                'total_sks_diakui' => $totalSksDiakui,
             ]);
 
             $this->audit->catat('pindahan.disetujui', MahasiswaPindahan::class, $pindahan->id, $lama, [
@@ -295,6 +303,7 @@ class MahasiswaPindahanService
                 'perguruan_tinggi_asal' => $pindahan->perguruan_tinggi_asal,
                 'nim_asal' => $pindahan->nim_asal,
                 'prodi_id' => $pindahan->prodi_id,
+                'total_sks_diakui' => $totalSksDiakui,
             ]);
 
             return $pindahan->fresh(['mahasiswa', 'prodi']);

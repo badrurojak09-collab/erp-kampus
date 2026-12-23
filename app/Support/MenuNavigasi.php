@@ -119,6 +119,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Revisi Nilai', 'rute' => 'revisi-nilai.index', 'aktif' => ['revisi-nilai.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
             $siakad[] = ['label' => 'Mahasiswa Pindahan', 'rute' => 'pindahan.index', 'aktif' => ['pindahan.*']];
+            $siakad[] = ['label' => 'Laporan Pindahan', 'rute' => 'pindahan.laporan', 'aktif' => ['pindahan.laporan', 'pindahan.laporan.*']];
             $siakad[] = ['label' => 'Riwayat Status', 'rute' => 'riwayat-status.index', 'aktif' => ['riwayat-status.*']];
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
