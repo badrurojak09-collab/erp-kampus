@@ -20,7 +20,16 @@ class Prodi extends Model
 
     protected $table = 'prodi';
 
-    protected $fillable = ['feeder_id', 'fakultas_id', 'kode_prodi', 'nama', 'jenjang'];
+    protected $fillable = [
+        'feeder_id',
+        'fakultas_id',
+        'kode_prodi',
+        'nama',
+        'jenjang',
+        'ketua_prodi_nama',
+        'ketua_prodi_gelar',
+        'ketua_prodi_nidn',
+    ];
 
     public function fakultas(): BelongsTo
     {
@@ -80,5 +89,22 @@ class Prodi extends Model
     public function getNamaLengkapAttribute(): string
     {
         return $this->jenjang.' - '.$this->nama;
+    }
+
+    public function getKetuaProdiLengkapAttribute(): string
+    {
+        $nama = trim((string) $this->ketua_prodi_nama);
+
+        if ($nama === '') {
+            return '';
+        }
+
+        $gelar = trim(ltrim((string) $this->ketua_prodi_gelar, ', '));
+
+        if ($gelar !== '' && ! str_ends_with(mb_strtolower($nama), mb_strtolower($gelar))) {
+            $nama .= ', '.$gelar;
+        }
+
+        return $nama;
     }
 }

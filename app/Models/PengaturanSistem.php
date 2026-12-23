@@ -14,6 +14,20 @@ class PengaturanSistem extends Model
         'tiktok' => 'TikTok',
     ];
 
+    public const BKD_DEFAULT = [
+        'sks_pembimbing1' => 0.50,
+        'sks_pembimbing2' => 0.25,
+        'sks_penguji' => 0.25,
+        'sks_tugas' => 3.00,
+    ];
+
+    public const BKD_KOLOM = [
+        'sks_pembimbing1' => 'bkd_sks_pembimbing1',
+        'sks_pembimbing2' => 'bkd_sks_pembimbing2',
+        'sks_penguji' => 'bkd_sks_penguji',
+        'sks_tugas' => 'bkd_sks_tugas',
+    ];
+
     protected $table = 'pengaturan_sistem';
 
     protected $fillable = [
@@ -29,6 +43,10 @@ class PengaturanSistem extends Model
         'kehadiran_minimal',
         'tahun_akademik_id',
         'denda_perpustakaan',
+        'bkd_sks_pembimbing1',
+        'bkd_sks_pembimbing2',
+        'bkd_sks_penguji',
+        'bkd_sks_tugas',
         'tagline',
         'sambutan',
         'visi',
@@ -71,6 +89,10 @@ class PengaturanSistem extends Model
     {
         return [
             'denda_perpustakaan' => 'decimal:2',
+            'bkd_sks_pembimbing1' => 'decimal:2',
+            'bkd_sks_pembimbing2' => 'decimal:2',
+            'bkd_sks_penguji' => 'decimal:2',
+            'bkd_sks_tugas' => 'decimal:2',
             'pertemuan_per_semester' => 'integer',
             'cuti_melahirkan_maks_hari' => 'integer',
             'kehadiran_minimal' => 'float',
@@ -263,6 +285,23 @@ class PengaturanSistem extends Model
             'aktif' => (bool) $this->nilaiDokumen('qris_aktif', false),
             'batas_jam' => max(1, (int) $this->nilaiDokumen('qris_batas_jam', 24)),
         ];
+    }
+
+    /**
+     * Bobot SKS BKD dengan nilai bawaan PO BKD (Kepdirjendikti 12/E/KPT/2021).
+     *
+     * @return array{sks_pembimbing1:float, sks_pembimbing2:float, sks_penguji:float, sks_tugas:float}
+     */
+    public function bkdConfig(): array
+    {
+        $hasil = [];
+
+        foreach (self::BKD_KOLOM as $kunci => $kolom) {
+            $nilai = $this->nilaiDokumen($kolom, self::BKD_DEFAULT[$kunci]);
+            $hasil[$kunci] = round((float) $nilai, 2);
+        }
+
+        return $hasil;
     }
 
     /**

@@ -27,6 +27,9 @@ class ProdiRequest extends FormRequest
             ],
             'nama' => ['required', 'string', 'max:100'],
             'jenjang' => ['required', Rule::in(Prodi::JENJANG)],
+            'ketua_prodi_nama' => ['nullable', 'string', 'max:150'],
+            'ketua_prodi_gelar' => ['nullable', 'string', 'max:100'],
+            'ketua_prodi_nidn' => ['nullable', 'string', 'max:50'],
         ];
     }
 
@@ -37,6 +40,9 @@ class ProdiRequest extends FormRequest
             'kode_prodi' => 'kode program studi',
             'nama' => 'nama program studi',
             'jenjang' => 'jenjang',
+            'ketua_prodi_nama' => 'nama ketua program studi',
+            'ketua_prodi_gelar' => 'gelar ketua program studi',
+            'ketua_prodi_nidn' => 'NIDN/NIP ketua program studi',
         ];
     }
 }
