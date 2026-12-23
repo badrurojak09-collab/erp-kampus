@@ -74,13 +74,22 @@
                                     ])>{{ $pindahan->label_status }}</span>
                                 </td>
                                 <td class="px-5 py-3 text-right">
-                                    <div class="flex justify-end gap-2">
+                                    <div class="flex flex-wrap justify-end gap-2">
                                         <a href="{{ route('pindahan.show', $pindahan) }}"
                                            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Detail</a>
                                         @can('update', $pindahan)
                                             <a href="{{ route('pindahan.edit', $pindahan) }}"
                                                class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Edit</a>
                                         @endcan
+                                        @if ($pindahan->status === 'ditolak')
+                                            @can('ajukan', $pindahan)
+                                                <form method="POST" action="{{ route('pindahan.ajukan', $pindahan) }}">
+                                                    @csrf
+                                                    <button type="submit"
+                                                            class="rounded-lg bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-800">Ajukan Ulang</button>
+                                                </form>
+                                            @endcan
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

@@ -25,6 +25,14 @@
 
             @include('master.partials.kesalahan-validasi')
 
+            @if ($pindahan->status === 'ditolak')
+                <div class="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                    <p class="font-semibold">Pengajuan sebelumnya ditolak</p>
+                    <p class="mt-1">Alasan penolakan: {{ $pindahan->alasan_penolakan ?: '-' }}</p>
+                    <p class="mt-1 text-xs text-rose-700">Perbaiki data atau berkas, simpan perubahan, lalu ajukan ulang dari halaman detail.</p>
+                </div>
+            @endif
+
             <div>
                 <h3 class="mb-3 border-b border-slate-200 pb-2 text-sm font-semibold uppercase tracking-wide text-slate-700">Data Calon Mahasiswa</h3>
                 <div class="grid gap-4 md:grid-cols-2">

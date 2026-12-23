@@ -43,6 +43,7 @@ return new class extends Migration
 
             // Proses pengajuan.
             $table->string('status', 20)->default('draft');
+            $table->dateTime('diajukan_at')->nullable();
             $table->text('catatan_verifikasi')->nullable();
             $table->text('alasan_penolakan')->nullable();
             $table->string('nomor_sk', 100)->nullable();

@@ -20,7 +20,7 @@ class MahasiswaPindahan extends Model
         'P' => 'Perempuan',
     ];
 
-    public const STATUS_FINAL = ['disetujui', 'ditolak'];
+    public const STATUS_FINAL = ['disetujui'];
 
     protected $table = 'mahasiswa_pindahan';
 
@@ -52,6 +52,7 @@ class MahasiswaPindahan extends Model
         'surat_pindah',
         'akreditasi',
         'status',
+        'diajukan_at',
         'catatan_verifikasi',
         'alasan_penolakan',
         'nomor_sk',
@@ -67,6 +68,7 @@ class MahasiswaPindahan extends Model
         return [
             'tanggal_lahir' => 'date',
             'tanggal_sk' => 'date',
+            'diajukan_at' => 'datetime',
             'semester_asal' => 'integer',
             'ipk_asal' => 'decimal:2',
             'angkatan' => 'integer',
@@ -110,12 +112,12 @@ class MahasiswaPindahan extends Model
 
     public function bisaDiedit(): bool
     {
-        return $this->status === 'draft';
+        return in_array($this->status, ['draft', 'ditolak'], true);
     }
 
     public function bisaDiajukan(): bool
     {
-        return $this->status === 'draft';
+        return in_array($this->status, ['draft', 'ditolak'], true);
     }
 
     public function bisaDiverifikasi(): bool

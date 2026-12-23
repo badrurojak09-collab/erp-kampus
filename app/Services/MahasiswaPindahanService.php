@@ -63,6 +63,7 @@ class MahasiswaPindahanService
             $pindahan = MahasiswaPindahan::create(array_merge($isi, [
                 'status' => 'draft',
                 'diajukan_oleh' => $aktor->id,
+                'diajukan_at' => now(),
             ]));
 
             $this->audit->catat(
@@ -78,7 +79,7 @@ class MahasiswaPindahanService
 
         if (! $pindahan->bisaDiedit()) {
             throw ValidationException::withMessages([
-                'status' => 'Pengajuan yang sudah disetujui atau ditolak tidak dapat diedit.',
+                'status' => 'Pengajuan yang sudah disetujui tidak dapat diedit.',
             ]);
         }
 
@@ -104,15 +105,23 @@ class MahasiswaPindahanService
 
             if (! $pindahan->bisaDiajukan()) {
                 throw ValidationException::withMessages([
-                    'status' => 'Hanya pengajuan berstatus draft yang dapat diajukan.',
+                    'status' => 'Hanya pengajuan berstatus draft atau ditolak yang dapat diajukan.',
                 ]);
             }
 
-            $lama = ['status' => $pindahan->status];
+            $pengajuanUlang = $pindahan->status === 'ditolak';
+            $lama = [
+                'status' => $pindahan->status,
+                'alasan_penolakan' => $pindahan->alasan_penolakan,
+                'catatan_verifikasi' => $pindahan->catatan_verifikasi,
+                'diajukan_oleh' => $pindahan->diajukan_oleh,
+                'diajukan_at' => $pindahan->diajukan_at?->toDateTimeString(),
+            ];
 
             $pindahan->update([
                 'status' => 'menunggu',
                 'diajukan_oleh' => $aktor->id,
+                'diajukan_at' => now(),
                 'catatan_verifikasi' => null,
                 'alasan_penolakan' => null,
                 'nomor_sk' => null,
@@ -121,10 +130,18 @@ class MahasiswaPindahanService
                 'diproses_oleh' => null,
             ]);
 
-            $this->audit->catat('pindahan.diajukan', MahasiswaPindahan::class, $pindahan->id, $lama, [
-                'status' => 'menunggu',
-                'diajukan_oleh' => $aktor->id,
-            ]);
+            $this->audit->catat(
+                $pengajuanUlang ? 'pindahan.diajukan_ulang' : 'pindahan.diajukan',
+                MahasiswaPindahan::class,
+                $pindahan->id,
+                $lama,
+                [
+                    'status' => 'menunggu',
+                    'diajukan_oleh' => $aktor->id,
+                    'diajukan_at' => $pindahan->diajukan_at?->toDateTimeString(),
+                    'pengajuan_ulang' => $pengajuanUlang,
+                ],
+            );
 
             return $pindahan->fresh();
         });

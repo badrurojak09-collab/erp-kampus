@@ -381,7 +381,7 @@ class Batch19aMahasiswaPindahanTest extends TestCase
         $this->assertNotNull($pindahan->tanggal_sk);
     }
 
-    public function test_tolak_wajib_alasan_dan_pengajuan_final_tidak_bisa_diedit(): void
+    public function test_tolak_wajib_alasan_dan_pengajuan_disetujui_tidak_bisa_diedit(): void
     {
         $pindahan = $this->simpanDraft([
             'email' => 'ditolak.pindahan@example.test',
@@ -413,13 +413,10 @@ class Batch19aMahasiswaPindahanTest extends TestCase
             'model_id' => $pindahan->id,
         ]);
 
-        // Pengajuan ditolak bersifat final: tidak bisa diedit, dihapus, atau diajukan ulang.
-        $this->actingAs($this->admin)->get(route('pindahan.edit', $pindahan))->assertForbidden();
-        $this->actingAs($this->admin)->put(route('pindahan.update', $pindahan), $this->payload())->assertForbidden();
+        // Pengajuan ditolak tetap tidak bisa dihapus, tetapi bisa diedit dan diajukan ulang.
         $this->actingAs($this->admin)->delete(route('pindahan.destroy', $pindahan))->assertForbidden();
-        $this->actingAs($this->admin)->post(route('pindahan.ajukan', $pindahan))->assertForbidden();
 
-        // Pengajuan disetujui juga final.
+        // Pengajuan disetujui bersifat final.
         $disetujui = $this->simpanDraft([
             'nama' => 'Mahasiswa Disetujui',
             'email' => 'disetujui.pindahan@example.test',
@@ -434,6 +431,123 @@ class Batch19aMahasiswaPindahanTest extends TestCase
         ]))->assertForbidden();
         $this->actingAs($this->admin)->delete(route('pindahan.destroy', $disetujui))->assertForbidden();
         $this->actingAs($this->admin)->post(route('pindahan.setujui', $disetujui))->assertForbidden();
+    }
+
+    public function test_tolak_edit_ganti_berkas_ajukan_ulang_lalu_setujui(): void
+    {
+        $pindahan = $this->simpanDraft([
+            'nama' => 'Calon Revisi',
+            'email' => 'revisi.pindahan@example.test',
+        ]);
+
+        $pathTranskripLama = $pindahan->transkrip;
+        $pathSuratLama = $pindahan->surat_pindah;
+
+        $this->actingAs($this->admin)
+            ->post(route('pindahan.ajukan', $pindahan))
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin)
+            ->post(route('pindahan.verifikasi', $pindahan), [
+                'catatan_verifikasi' => 'Catatan verifikasi lama.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin)
+            ->post(route('pindahan.tolak', $pindahan), [
+                'alasan_penolakan' => 'Transkrip kurang lengkap.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $pindahan->refresh();
+        $this->assertSame('ditolak', $pindahan->status);
+        $tanggalPengajuanLama = $pindahan->diajukan_at?->copy();
+
+        // Tombol dan catatan penolakan tampil di index, show, dan form edit.
+        $this->actingAs($this->admin)
+            ->get(route('pindahan.index'))
+            ->assertOk()
+            ->assertSee('Ajukan Ulang');
+
+        $this->actingAs($this->admin)
+            ->get(route('pindahan.show', $pindahan))
+            ->assertOk()
+            ->assertSee('Ajukan Ulang')
+            ->assertSee('Transkrip kurang lengkap.');
+
+        $this->actingAs($this->admin)
+            ->get(route('pindahan.edit', $pindahan))
+            ->assertOk()
+            ->assertSee('Pengajuan sebelumnya ditolak')
+            ->assertSee('Transkrip kurang lengkap.');
+
+        $this->travel(2)->hours();
+
+        // Operator prodi tujuan dapat memperbaiki data dan mengganti satu berkas.
+        $this->actingAs($this->operator)
+            ->put(route('pindahan.update', $pindahan), array_merge(
+                $this->payload([
+                    'nama' => 'Calon Revisi Diperbaiki',
+                    'email' => 'revisi.pindahan@example.test',
+                    'alamat' => 'Alamat baru setelah perbaikan',
+                ]),
+                [
+                    'transkrip' => UploadedFile::fake()->create('transkrip-baru.pdf', 150, 'application/pdf'),
+                ],
+            ))
+            ->assertSessionHasNoErrors();
+
+        $pindahan->refresh();
+        $this->assertSame('ditolak', $pindahan->status);
+        $this->assertSame('Calon Revisi Diperbaiki', $pindahan->nama);
+        $this->assertSame('Alamat baru setelah perbaikan', $pindahan->alamat);
+        $this->assertNotSame($pathTranskripLama, $pindahan->transkrip);
+        $this->assertStringStartsWith('pindahan/', $pindahan->transkrip);
+        Storage::disk('unggahan')->assertMissing($pathTranskripLama);
+        Storage::disk('unggahan')->assertExists($pindahan->transkrip);
+        $this->assertSame($pathSuratLama, $pindahan->surat_pindah);
+
+        // Ajukan ulang: status kembali menunggu dan catatan lama dibersihkan.
+        $this->actingAs($this->operator)
+            ->post(route('pindahan.ajukan', $pindahan))
+            ->assertSessionHasNoErrors();
+
+        $pindahan->refresh();
+        $this->assertSame('menunggu', $pindahan->status);
+        $this->assertNull($pindahan->alasan_penolakan);
+        $this->assertNull($pindahan->catatan_verifikasi);
+        $this->assertNull($pindahan->diverifikasi_oleh);
+        $this->assertSame($this->operator->id, $pindahan->diajukan_oleh);
+        $this->assertNotNull($pindahan->diajukan_at);
+        $this->assertTrue($tanggalPengajuanLama === null || $pindahan->diajukan_at->greaterThan($tanggalPengajuanLama));
+
+        $this->assertDatabaseHas('audit_log', [
+            'aksi' => 'pindahan.diajukan_ulang',
+            'model_type' => MahasiswaPindahan::class,
+            'model_id' => $pindahan->id,
+            'user_id' => $this->operator->id,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('pindahan.verifikasi', $pindahan), [
+                'catatan_verifikasi' => 'Berkas sudah lengkap.',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($this->admin)
+            ->post(route('pindahan.setujui', $pindahan), [
+                'nomor_sk' => 'SK/099/PINDAHAN/2026',
+                'tanggal_sk' => '2026-10-05',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $pindahan->refresh();
+        $this->assertSame('disetujui', $pindahan->status);
+        $this->assertNotNull($pindahan->mahasiswa_id);
+
+        $mahasiswa = Mahasiswa::query()->findOrFail($pindahan->mahasiswa_id);
+        $this->assertSame('Calon Revisi Diperbaiki', $mahasiswa->nama);
+        $this->assertSame('revisi.pindahan@example.test', $mahasiswa->email);
     }
 
     public function test_cetak_pdf_bukti_dan_sk_pindah(): void

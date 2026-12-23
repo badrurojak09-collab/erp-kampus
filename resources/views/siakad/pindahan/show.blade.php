@@ -38,6 +38,14 @@
             </div>
         </div>
 
+        @if ($pindahan->status === 'ditolak')
+            <div class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                <p class="font-semibold">Pengajuan ditolak</p>
+                <p class="mt-1">Alasan: {{ $pindahan->alasan_penolakan ?: '-' }}</p>
+                <p class="mt-1 text-xs text-rose-700">Pengajuan dapat diperbaiki melalui tombol Edit, lalu diajukan ulang.</p>
+            </div>
+        @endif
+
         <div class="grid gap-4 lg:grid-cols-3">
             <div class="space-y-4 lg:col-span-2">
                 <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -188,6 +196,7 @@
                     <h3 class="mb-3 text-sm font-semibold text-slate-900">Data Proses</h3>
                     <dl class="space-y-2 text-sm">
                         <div><dt class="text-xs text-slate-500">Diajukan Oleh</dt><dd class="text-slate-800">{{ $pindahan->pengaju?->name ?? '-' }}</dd></div>
+                        <div><dt class="text-xs text-slate-500">Tanggal Pengajuan</dt><dd class="text-slate-800">{{ $pindahan->diajukan_at?->format('d/m/Y H:i') ?? $pindahan->created_at?->format('d/m/Y H:i') ?? '-' }}</dd></div>
                         <div><dt class="text-xs text-slate-500">Diverifikasi Oleh</dt><dd class="text-slate-800">{{ $pindahan->verifikator?->name ?? '-' }}</dd></div>
                         <div><dt class="text-xs text-slate-500">Catatan Verifikasi</dt><dd class="text-slate-800">{{ $pindahan->catatan_verifikasi ?: '-' }}</dd></div>
                         <div><dt class="text-xs text-slate-500">Diproses Oleh</dt><dd class="text-slate-800">{{ $pindahan->pemroses?->name ?? '-' }}</dd></div>
@@ -212,9 +221,13 @@
                 @can('ajukan', $pindahan)
                     <form method="POST" action="{{ route('pindahan.ajukan', $pindahan) }}" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                         @csrf
-                        <h3 class="text-sm font-semibold text-slate-900">Ajukan Pengajuan</h3>
-                        <p class="mt-1 text-xs text-slate-500">Pengajuan akan dikirim untuk verifikasi. Pastikan seluruh data dan berkas sudah benar.</p>
-                        <button type="submit" class="mt-3 w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Ajukan</button>
+                        <h3 class="text-sm font-semibold text-slate-900">{{ $pindahan->status === 'ditolak' ? 'Ajukan Ulang Pengajuan' : 'Ajukan Pengajuan' }}</h3>
+                        <p class="mt-1 text-xs text-slate-500">
+                            {{ $pindahan->status === 'ditolak'
+                                ? 'Pengajuan akan dikirim ulang untuk verifikasi. Alasan penolakan dan catatan verifikasi lama akan dibersihkan.'
+                                : 'Pengajuan akan dikirim untuk verifikasi. Pastikan seluruh data dan berkas sudah benar.' }}
+                        </p>
+                        <button type="submit" class="mt-3 w-full rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">{{ $pindahan->status === 'ditolak' ? 'Ajukan Ulang' : 'Ajukan' }}</button>
                     </form>
                 @endcan
 
