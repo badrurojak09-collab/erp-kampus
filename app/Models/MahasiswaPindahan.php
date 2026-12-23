@@ -1,0 +1,140 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class MahasiswaPindahan extends Model
+{
+    public const STATUS = [
+        'draft' => 'Draft',
+        'menunggu' => 'Menunggu Verifikasi',
+        'diverifikasi' => 'Diverifikasi',
+        'disetujui' => 'Disetujui',
+        'ditolak' => 'Ditolak',
+    ];
+
+    public const JENIS_KELAMIN = [
+        'L' => 'Laki-laki',
+        'P' => 'Perempuan',
+    ];
+
+    public const STATUS_FINAL = ['disetujui', 'ditolak'];
+
+    protected $table = 'mahasiswa_pindahan';
+
+    protected $attributes = [
+        'status' => 'draft',
+    ];
+
+    protected $fillable = [
+        'nama',
+        'nik',
+        'nisn',
+        'jenis_kelamin',
+        'tanggal_lahir',
+        'no_hp',
+        'email',
+        'alamat',
+        'perguruan_tinggi_asal',
+        'prodi_asal',
+        'jenjang_asal',
+        'nim_asal',
+        'semester_asal',
+        'ipk_asal',
+        'akreditasi_prodi_asal',
+        'prodi_id',
+        'angkatan',
+        'tahun_akademik_id',
+        'alasan_pindah',
+        'transkrip',
+        'surat_pindah',
+        'akreditasi',
+        'status',
+        'catatan_verifikasi',
+        'alasan_penolakan',
+        'nomor_sk',
+        'tanggal_sk',
+        'diajukan_oleh',
+        'diverifikasi_oleh',
+        'diproses_oleh',
+        'mahasiswa_id',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'tanggal_lahir' => 'date',
+            'tanggal_sk' => 'date',
+            'semester_asal' => 'integer',
+            'ipk_asal' => 'decimal:2',
+            'angkatan' => 'integer',
+        ];
+    }
+
+    public function prodi(): BelongsTo
+    {
+        return $this->belongsTo(Prodi::class);
+    }
+
+    public function tahunAkademik(): BelongsTo
+    {
+        return $this->belongsTo(TahunAkademik::class);
+    }
+
+    public function pengaju(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diajukan_oleh');
+    }
+
+    public function verifikator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diverifikasi_oleh');
+    }
+
+    public function pemroses(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'diproses_oleh');
+    }
+
+    public function mahasiswa(): BelongsTo
+    {
+        return $this->belongsTo(Mahasiswa::class);
+    }
+
+    public function getLabelStatusAttribute(): string
+    {
+        return self::STATUS[$this->status] ?? (string) $this->status;
+    }
+
+    public function bisaDiedit(): bool
+    {
+        return $this->status === 'draft';
+    }
+
+    public function bisaDiajukan(): bool
+    {
+        return $this->status === 'draft';
+    }
+
+    public function bisaDiverifikasi(): bool
+    {
+        return $this->status === 'menunggu';
+    }
+
+    public function bisaDisetujui(): bool
+    {
+        return in_array($this->status, ['menunggu', 'diverifikasi'], true);
+    }
+
+    public function bisaDitolak(): bool
+    {
+        return $this->bisaDisetujui();
+    }
+
+    public function bisaDihapus(): bool
+    {
+        return $this->status === 'draft';
+    }
+}

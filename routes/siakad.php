@@ -10,6 +10,7 @@ use App\Http\Controllers\KhsController;
 use App\Http\Controllers\KrsController;
 use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LaporanPengajarController;
+use App\Http\Controllers\MahasiswaPindahanController;
 use App\Http\Controllers\NilaiKelasController;
 use App\Http\Controllers\PemantauanKrsController;
 use App\Http\Controllers\PersetujuanKrsController;
@@ -154,6 +155,53 @@ Route::middleware('auth')->prefix('siakad')->group(function () {
             ->whereNumber('cutiAkademik')->name('cuti-akademik.tolak');
         Route::post('cuti-akademik/{cutiAkademik}/aktif-kembali', [CutiAkademikController::class, 'aktifKembali'])
             ->whereNumber('cutiAkademik')->name('cuti-akademik.aktif-kembali');
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Mahasiswa pindahan
+    |--------------------------------------------------------------------------
+    */
+    Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {
+        Route::get('pindahan', [MahasiswaPindahanController::class, 'index'])->name('pindahan.index');
+        Route::get('pindahan/create', [MahasiswaPindahanController::class, 'create'])->name('pindahan.create');
+        Route::post('pindahan', [MahasiswaPindahanController::class, 'store'])->name('pindahan.store');
+        Route::get('pindahan/{pindahan}', [MahasiswaPindahanController::class, 'show'])
+            ->whereNumber('pindahan')->name('pindahan.show');
+        Route::get('pindahan/{pindahan}/edit', [MahasiswaPindahanController::class, 'edit'])
+            ->whereNumber('pindahan')->name('pindahan.edit');
+        Route::put('pindahan/{pindahan}', [MahasiswaPindahanController::class, 'update'])
+            ->whereNumber('pindahan')->name('pindahan.update');
+        Route::delete('pindahan/{pindahan}', [MahasiswaPindahanController::class, 'destroy'])
+            ->whereNumber('pindahan')->name('pindahan.destroy');
+        Route::post('pindahan/{pindahan}/ajukan', [MahasiswaPindahanController::class, 'ajukan'])
+            ->whereNumber('pindahan')->name('pindahan.ajukan');
+        Route::post('pindahan/{pindahan}/verifikasi', [MahasiswaPindahanController::class, 'verifikasi'])
+            ->whereNumber('pindahan')->name('pindahan.verifikasi');
+        Route::post('pindahan/{pindahan}/setujui', [MahasiswaPindahanController::class, 'setujui'])
+            ->whereNumber('pindahan')->name('pindahan.setujui');
+        Route::post('pindahan/{pindahan}/tolak', [MahasiswaPindahanController::class, 'tolak'])
+            ->whereNumber('pindahan')->name('pindahan.tolak');
+        Route::get('pindahan/{pindahan}/berkas/{jenis}', [MahasiswaPindahanController::class, 'berkas'])
+            ->whereNumber('pindahan')
+            ->where('jenis', 'transkrip|surat_pindah|akreditasi')
+            ->name('pindahan.berkas');
+        Route::get('pindahan/{pindahan}/bukti-pdf', [MahasiswaPindahanController::class, 'buktiPdf'])
+            ->whereNumber('pindahan')->name('pindahan.bukti-pdf');
+        Route::get('pindahan/{pindahan}/sk-pdf', [MahasiswaPindahanController::class, 'skPdf'])
+            ->whereNumber('pindahan')->name('pindahan.sk-pdf');
+        Route::get('pindahan/{pindahan}/bukti/cetak', [MahasiswaPindahanController::class, 'buktiPdf'])
+            ->whereNumber('pindahan')->name('pindahan.bukti.cetak');
+        Route::get('pindahan/{pindahan}/bukti/pdf', [MahasiswaPindahanController::class, 'buktiPdf'])
+            ->whereNumber('pindahan')->name('pindahan.bukti.pdf');
+        Route::get('pindahan/{pindahan}/sk/cetak', [MahasiswaPindahanController::class, 'skPdf'])
+            ->whereNumber('pindahan')->name('pindahan.sk.cetak');
+        Route::get('pindahan/{pindahan}/sk/pdf', [MahasiswaPindahanController::class, 'skPdf'])
+            ->whereNumber('pindahan')->name('pindahan.sk.pdf');
+        Route::get('pindahan/{pindahan}/cetak-bukti', [MahasiswaPindahanController::class, 'buktiPdf'])
+            ->whereNumber('pindahan')->name('pindahan.cetak-bukti');
+        Route::get('pindahan/{pindahan}/cetak-sk', [MahasiswaPindahanController::class, 'skPdf'])
+            ->whereNumber('pindahan')->name('pindahan.cetak-sk');
     });
 
     /*

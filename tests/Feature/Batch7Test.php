@@ -235,6 +235,7 @@ class Batch7Test extends TestCase
             'pemantauan-krs.index',
             'revisi-nilai.index',
             'cuti-akademik.index',
+            'pindahan.index',
             'riwayat-status.index',
             'skripsi.index',
             'yudisium.index',
