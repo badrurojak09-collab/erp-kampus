@@ -135,10 +135,122 @@ const siapkanTabelGulir = () => {
     window.addEventListener('resize', jadwalkan);
 };
 
+const siapkanLandingPublik = () => {
+    const nav = document.querySelector('[data-compro-nav]');
+ 
+    if (nav) {
+        const aturScroll = () => {
+            nav.classList.toggle('is-scrolled', window.scrollY > 18);
+        };
+ 
+        aturScroll();
+        window.addEventListener('scroll', aturScroll, { passive: true });
+    }
+ 
+    const drawer = document.getElementById('compro-drawer');
+    const backdrop = document.getElementById('compro-drawer-latar');
+    const tombolDrawer = document.querySelectorAll('[data-compro-drawer-toggle]');
+ 
+    if (drawer) {
+        const lebarDesktop = () => window.matchMedia('(min-width: 1024px)').matches;
+ 
+        const aturDrawer = (terbuka) => {
+            drawer.classList.toggle('translate-x-full', !terbuka);
+            drawer.classList.toggle('translate-x-0', terbuka);
+            drawer.inert = !terbuka;
+            drawer.setAttribute('aria-hidden', terbuka ? 'false' : 'true');
+ 
+            if (backdrop) {
+                backdrop.classList.toggle('hidden', !terbuka);
+            }
+ 
+            document.body.classList.toggle('overflow-hidden', terbuka && !lebarDesktop());
+ 
+            tombolDrawer.forEach((el) => {
+                el.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
+            });
+        };
+ 
+        tombolDrawer.forEach((el) => {
+            el.addEventListener('click', () => {
+                const terbuka = drawer.classList.contains('translate-x-full');
+                aturDrawer(terbuka);
+            });
+        });
+ 
+        document.querySelectorAll('[data-compro-drawer-close]').forEach((el) => {
+            el.addEventListener('click', () => aturDrawer(false));
+        });
+ 
+        drawer.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => aturDrawer(false));
+        });
+ 
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !drawer.classList.contains('translate-x-full')) {
+                aturDrawer(false);
+            }
+        });
+ 
+        window.addEventListener('resize', () => {
+            if (lebarDesktop()) {
+                aturDrawer(false);
+            }
+        });
+ 
+        aturDrawer(false);
+    }
+ 
+    const tombolFilter = document.querySelectorAll('[data-prodi-filter]');
+    const kartuProdi = document.querySelectorAll('[data-prodi-card]');
+ 
+    if (tombolFilter.length > 0 && kartuProdi.length > 0) {
+        tombolFilter.forEach((tombol) => {
+            tombol.addEventListener('click', () => {
+                const jenjang = tombol.getAttribute('data-prodi-filter') || 'semua';
+ 
+                tombolFilter.forEach((btn) => {
+                    const aktif = btn === tombol;
+                    btn.classList.toggle('is-active', aktif);
+                    btn.setAttribute('aria-pressed', aktif ? 'true' : 'false');
+                });
+ 
+                kartuProdi.forEach((kartu) => {
+                    const cocok = jenjang === 'semua' || kartu.getAttribute('data-jenjang') === jenjang;
+                    kartu.classList.toggle('hidden', !cocok);
+                });
+            });
+        });
+    }
+ 
+    const elemenReveal = document.querySelectorAll('.compro-reveal');
+ 
+    if (elemenReveal.length > 0) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+            elemenReveal.forEach((el) => el.classList.add('is-visible'));
+        } else {
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.12, rootMargin: '0px 0px -32px 0px' },
+            );
+ 
+            elemenReveal.forEach((el) => observer.observe(el));
+        }
+    }
+};
+ 
 const mulai = () => {
     siapkanGrupMenu();
     siapkanMenu();
     siapkanTabelGulir();
+    siapkanLandingPublik();
 };
 
 if (document.readyState === 'loading') {
