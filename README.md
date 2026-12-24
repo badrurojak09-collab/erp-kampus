@@ -171,13 +171,36 @@ Menu di sidebar muncul sesuai hak akses pengguna.
 - **Laporan pengajaran** per semester (pengajaran, bimbingan, penguji, tugas
   tambahan) untuk admin akademik, admin SDM, dan operator prodi, serta
   **Laporan Pengajaran Saya** untuk dosen; ekspor PDF/XLSX/CSV.
-- **BKD (Beban Kerja Dosen)**: Lembar BKD per dosen per semester gabungan
-  pengajaran, penelitian, pengabdian, penunjang, bimbingan, penguji, dan tugas
-  tambahan, dengan cetak/PDF. Rekap BKD per prodi/tahun akademik untuk admin
-  akademik, admin SDM, dan operator prodi (operator dibatasi ke prodinya) dengan
-  ekspor PDF/XLSX/CSV, serta pengelolaan kegiatan BKD. Bobot SKS (pembimbing
-  utama, pembimbing pendamping, penguji, tugas tambahan) diatur di Pengaturan
-  Sistem; nama dan gelar ketua prodi diambil dari profil prodi.
+- **BKD (Beban Kerja Dosen) dan LKD (Lembar Kinerja Dosen)**: BKD adalah
+  rencana, LKD adalah realisasi kinerja dosen per tahun akademik. **Lembar BKD
+  dan LKD** (rute `/bkd/lembar`, cetak, PDF) memuat identitas dosen, rencana BKD
+  (pengajaran, bimbingan, penguji, tugas tambahan, kegiatan BKD), lalu realisasi
+  LKD per jenis kegiatan (pendidikan, penelitian, pengabdian, penunjang) beserta
+  SKS, status verifikasi (Belum diverifikasi / Memenuhi / Tidak Memenuhi),
+  catatan asesor, dan tanggal verifikasi.
+- **Kegiatan LKD** (`/bkd/lkd`): dosen mengisi realisasi untuk dirinya sendiri;
+  super admin, admin SDM, admin akademik, dan operator prodi (dibatasi ke
+  prodinya) dapat mengelola untuk semua dosen. Filter tahun akademik, dosen,
+  jenis, dan status. Dosen dapat mengubah/menghapus selama status masih **Belum
+  diverifikasi**; setelah diverifikasi kegiatan terkunci. Admin SDM/akademik
+  membuka kembali lewat aksi **Buka Verifikasi** yang mengembalikan status ke
+  belum dan tercatat di audit log.
+- **Verifikasi LKD** (`/bkd/lkd/verifikasi`): khusus super admin dan admin SDM
+  sebagai asesor. Asesor memberi status **Memenuhi** atau **Tidak Memenuhi**,
+  catatan asesor, tanggal verifikasi, dan nama verifikator; tersedia verifikasi
+  satu per satu dan massal. Semua verifikasi dan buka verifikasi tercatat di
+  audit log.
+- **Hitungan pemenuhan 16 SKS**: SKS memenuhi adalah total SKS LKD berstatus
+  memenuhi; SKS terpenuhi dibatasi maksimal 16 SKS; selisih di atas 16 SKS
+  dihitung kinerja lebih (contoh tampilan "16,00 SKS (kinerja lebih 2,50 SKS)").
+  Lembar, rekap, dan dashboard/summary menampilkan SKS memenuhi, SKS terpenuhi,
+  kinerja lebih, serta jumlah belum diverifikasi.
+- **Rekap BKD** per prodi/tahun akademik untuk super admin, admin akademik,
+  admin SDM, dan operator prodi (operator dibatasi ke prodinya) dengan kolom LKD
+  (SKS memenuhi, SKS terpenuhi maks 16, kinerja lebih, jumlah belum
+  diverifikasi) dan ekspor PDF/XLSX/CSV. Bobot SKS (pembimbing utama, pembimbing
+  pendamping, penguji, tugas tambahan) diatur di Pengaturan Sistem; nama dan
+  gelar ketua prodi diambil dari profil prodi.
 
 ### PMB
 
@@ -528,13 +551,13 @@ karena beberapa seeder membuat data contoh.
   tahap 1 (batch 10), skripsi/yudisium/wisuda dan laporan akademik (batch 11),
   kuota KRS/preflight Feeder/audit log (batch 12), MBKM/RPL/blok akademik
   (batch 13), templat dokumen cetak dan PDF (batch 14), QRIS statis dan jurnal
-  akuntansi (batch 15), website/CMS dan berita, perpustakaan lengkap (batch
-  17A-17C), laporan pengajaran dan BKD (batch 18), serta mahasiswa pindahan dan
-  konversi (batch 19A-19B). Poles tampilan jilid 2 (standar Stripe, tabel SPMI
+  akuntansi (batch 15), website/CMS dan berita, perpustakaan lengkap   (batch 17A-17C), laporan pengajaran dan BKD (batch 18), mahasiswa pindahan dan
+  konversi (batch 19A-19B), dan LKD beserta verifikasi asesor (batch 21). Poles tampilan jilid 2 (standar Stripe, tabel SPMI
   jadi kartu di HP, urutan widget dasbor, dan PDF) menyusul di branch `poles2`.
-- **Lembar BKD sudah tersedia; LKD belum ada di kode.** Lembar BKD mencakup
-  pengajaran, penelitian, pengabdian, penunjang, bimbingan, penguji, dan tugas
-  tambahan. Dokumen LKD terpisah belum dibuat.
+- **LKD (Lembar Kinerja Dosen) tersedia sejak batch 21.** Menu **Lembar BKD**
+  berganti label menjadi **Lembar BKD dan LKD** (rute tetap `bkd.lembar`).
+  LKD mencakup realisasi per tahun akademik dengan verifikasi asesor (super
+  admin dan admin SDM) serta batas pemenuhan 16 SKS.
 - **E-learning/LMS belum ada di kode saat ini dan ditunda.** Belum ada modul
   kelas daring, materi, tugas, kuis, atau forum. LMS hanya disebut sebagai contoh
   isi standar mutu, bukan fitur aplikasi.

@@ -263,7 +263,7 @@ class Batch18PengajarBagianCTest extends TestCase
             $this->actingAs($pengguna)->get(route('bkd-kegiatan.index'))->assertOk();
 
             $labels = $this->kumpulkanLabelMenu($pengguna);
-            $this->assertContains('Lembar BKD', $labels);
+            $this->assertContains('Lembar BKD dan LKD', $labels);
             $this->assertContains('Kegiatan BKD', $labels);
             $this->assertContains('Rekap BKD', $labels);
         }
@@ -278,7 +278,7 @@ class Batch18PengajarBagianCTest extends TestCase
             }
 
             $labels = $this->kumpulkanLabelMenu($dosen);
-            $this->assertContains('Lembar BKD', $labels);
+            $this->assertContains('Lembar BKD dan LKD', $labels);
             $this->assertContains('Kegiatan BKD', $labels);
             $this->assertNotContains('Rekap BKD', $labels);
         }
@@ -291,7 +291,7 @@ class Batch18PengajarBagianCTest extends TestCase
             $this->actingAs($terlarang)->post(route('bkd-kegiatan.store'), [])->assertForbidden();
 
             $labels = $this->kumpulkanLabelMenu($terlarang);
-            $this->assertNotContains('Lembar BKD', $labels);
+            $this->assertNotContains('Lembar BKD dan LKD', $labels);
             $this->assertNotContains('Kegiatan BKD', $labels);
             $this->assertNotContains('Rekap BKD', $labels);
         }
@@ -694,11 +694,15 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertStringContainsString('rekap-bkd-', (string) $resXlsx->headers->get('Content-Disposition'));
         $barisXlsx = $this->bacaXlsx($resXlsx->baseResponse);
         $this->assertSame(['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik'], array_slice($barisXlsx[0], 0, 4));
-        $this->assertCount(13, $barisXlsx[0]);
+        $this->assertCount(17, $barisXlsx[0]);
         $this->assertSame('SKS Bimbingan', $barisXlsx[0][8]);
         $this->assertSame('SKS Penguji', $barisXlsx[0][9]);
         $this->assertSame('SKS Tugas Tambahan', $barisXlsx[0][10]);
         $this->assertSame('Status Beban', $barisXlsx[0][12]);
+        $this->assertSame('LKD SKS Memenuhi', $barisXlsx[0][13]);
+        $this->assertSame('LKD SKS Terpenuhi (maks 16)', $barisXlsx[0][14]);
+        $this->assertSame('LKD Kinerja Lebih', $barisXlsx[0][15]);
+        $this->assertSame('LKD Belum Diverifikasi', $barisXlsx[0][16]);
         $this->assertCount(4, $barisXlsx); // header + 2 dosen + TOTAL
         $this->assertSame('TOTAL', $barisXlsx[3][0]);
         $this->assertEquals(24.5, $barisXlsx[3][11]);
@@ -715,9 +719,10 @@ class Batch18PengajarBagianCTest extends TestCase
         $this->assertStringStartsWith("\xEF\xBB\xBF", (string) file_get_contents($resCsv->baseResponse->getFile()->getPathname()));
         $barisCsv = $this->bacaCsv($resCsv->baseResponse);
         $this->assertSame('NIDN', $barisCsv[0][0]);
-        $this->assertCount(13, $barisCsv[0]);
+        $this->assertCount(17, $barisCsv[0]);
         $this->assertSame('SKS Bimbingan', $barisCsv[0][8]);
         $this->assertSame('Status Beban', $barisCsv[0][12]);
+        $this->assertSame('LKD SKS Memenuhi', $barisCsv[0][13]);
         $this->assertCount(4, $barisCsv);
         $this->assertSame('TOTAL', $barisCsv[3][0]);
         $this->assertEquals(24.5, $barisCsv[3][11]);

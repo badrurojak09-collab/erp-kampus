@@ -1,15 +1,15 @@
 @extends('layouts.app')
 
-@section('judul', 'Lembar BKD')
+@section('judul', 'Lembar BKD dan LKD')
 
 @section('konten')
     <div class="space-y-4">
         <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-semibold text-slate-900">Lembar Beban Kerja Dosen (BKD)</h2>
+                    <h2 class="text-base font-semibold text-slate-900">Lembar Beban Kerja Dosen (BKD) dan Lembar Kinerja Dosen (LKD)</h2>
                     <p class="mt-0.5 text-xs text-slate-600 sm:text-sm">
-                        Gabungan pengajaran, bimbingan, penguji, tugas tambahan, dan kegiatan BKD per dosen per semester.
+                        Rencana BKD (pengajaran, bimbingan, penguji, tugas tambahan, kegiatan BKD) dan realisasi LKD yang diverifikasi asesor per dosen per semester.
                     </p>
                     <p class="mt-1 text-xs text-slate-500">{{ $keteranganFilter }}</p>
                 </div>
@@ -69,7 +69,7 @@
             </div>
         @elseif ($dosen === null)
             <div class="rounded-2xl border border-slate-200 bg-white px-5 py-12 text-center shadow-sm">
-                <p class="text-sm font-medium text-slate-700">Pilih dosen dan tahun akademik untuk menampilkan Lembar BKD.</p>
+                <p class="text-sm font-medium text-slate-700">Pilih dosen dan tahun akademik untuk menampilkan Lembar BKD dan LKD.</p>
             </div>
         @elseif ($data !== null)
             @php
@@ -398,6 +398,110 @@
                                         </tr>
                                     @empty
                                         <tr><td colspan="6" class="px-5 py-6 text-center text-slate-500">Belum ada kegiatan {{ strtolower($label) }}.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            @php
+                $lkd = $data['lkd'] ?? collect();
+                $lkdMemenuhi = $ringkas['lkd_sks_memenuhi'];
+                $lkdTerpenuhi = $ringkas['lkd_sks_terpenuhi'];
+                $lkdKinerjaLebih = $ringkas['lkd_sks_kinerja_lebih'];
+            @endphp
+            <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold text-slate-900">F. Realisasi LKD (Lembar Kinerja Dosen)</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <a href="{{ route('bkd.lkd.index', ['dosen_id' => $dosenData->id]) }}"
+                           class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Daftar Kegiatan LKD</a>
+                        @if ($adalahAsesorLkd)
+                            <a href="{{ route('bkd.lkd.verifikasi.index', ['dosen_id' => $dosenData->id]) }}"
+                               class="rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100">Verifikasi LKD</a>
+                        @endif
+                        <a href="{{ route('bkd.lkd.create') }}"
+                           class="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800">Tambah Realisasi</a>
+                    </div>
+                </div>
+
+                <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div class="dashboard-stat rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm">
+                        <p class="text-xs font-medium uppercase tracking-wide text-emerald-800">Pemenuhan (maks {{ number_format($ringkas['batas_maks_sks'], 0, ',', '.') }} SKS)</p>
+                        <p class="mt-1 text-xl font-bold text-emerald-800 sm:text-2xl">{{ number_format($lkdTerpenuhi, 2, ',', '.') }} SKS</p>
+                        <p class="mt-0.5 text-xs text-emerald-700">
+                            @if ($lkdKinerjaLebih > 0)
+                                (kinerja lebih {{ number_format($lkdKinerjaLebih, 2, ',', '.') }} SKS)
+                            @else
+                                Total SKS memenuhi: {{ number_format($lkdMemenuhi, 2, ',', '.') }} SKS
+                            @endif
+                        </p>
+                    </div>
+                    <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Memenuhi</p>
+                        <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($lkdMemenuhi, 2, ',', '.') }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $ringkas['lkd_jumlah_memenuhi'] }} kegiatan</p>
+                    </div>
+                    <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Tidak Memenuhi</p>
+                        <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($ringkas['lkd_sks_tidak_memenuhi'], 2, ',', '.') }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $ringkas['lkd_jumlah_tidak_memenuhi'] }} kegiatan</p>
+                    </div>
+                    <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <p class="text-xs font-medium uppercase tracking-wide text-slate-500">Belum Diverifikasi</p>
+                        <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($ringkas['lkd_sks_belum'], 2, ',', '.') }}</p>
+                        <p class="mt-0.5 text-xs text-slate-500">{{ $ringkas['lkd_jumlah_belum'] }} kegiatan</p>
+                    </div>
+                </div>
+
+                @foreach ($daftarJenisLkd as $jenis => $label)
+                    @php
+                        $items = $data['lkd_per_jenis'][$jenis] ?? collect();
+                        $totalJenis = (float) $items->sum('jumlah_sks');
+                    @endphp
+                    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-3">
+                            <h4 class="text-sm font-semibold text-slate-900">{{ $label }}</h4>
+                            <span class="text-xs text-slate-500">{{ $items->count() }} kegiatan &middot; {{ number_format($totalJenis, 2, ',', '.') }} SKS</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full min-w-[900px] text-left text-sm">
+                                <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                                    <tr>
+                                        <th class="px-4 py-3">Judul</th>
+                                        <th class="px-4 py-3">Peran</th>
+                                        <th class="px-4 py-3 text-right">SKS</th>
+                                        <th class="px-4 py-3">Status Verifikasi</th>
+                                        <th class="px-4 py-3">Catatan Asesor</th>
+                                        <th class="px-4 py-3">Tanggal Verifikasi</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    @forelse ($items as $kegiatan)
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="px-4 py-3 font-medium text-slate-900">{{ $kegiatan->judul }}</td>
+                                            <td class="px-4 py-3 text-slate-700">{{ $kegiatan->peran }}</td>
+                                            <td class="px-4 py-3 text-right text-slate-800">{{ number_format((float) $kegiatan->jumlah_sks, 2, ',', '.') }}</td>
+                                            <td class="px-4 py-3">
+                                                <span @class([
+                                                    'rounded-full px-2 py-0.5 text-xs font-semibold',
+                                                    'bg-slate-100 text-slate-700' => $kegiatan->status_verifikasi === 'belum',
+                                                    'bg-emerald-100 text-emerald-800' => $kegiatan->status_verifikasi === 'memenuhi',
+                                                    'bg-rose-100 text-rose-800' => $kegiatan->status_verifikasi === 'tidak_memenuhi',
+                                                ])>{{ $kegiatan->label_status }}</span>
+                                            </td>
+                                            <td class="px-4 py-3 text-xs text-slate-600">{{ $kegiatan->catatan_asesor ?: '-' }}</td>
+                                            <td class="px-4 py-3 text-xs text-slate-600">
+                                                {{ $kegiatan->diverifikasi_pada?->format('d/m/Y') ?? '-' }}
+                                                @if ($kegiatan->verifikator)
+                                                    <span class="block text-slate-500">{{ $kegiatan->verifikator->name }}</span>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="6" class="px-5 py-6 text-center text-slate-500">Belum ada kegiatan LKD {{ strtolower($label) }}.</td></tr>
                                     @endforelse
                                 </tbody>
                             </table>

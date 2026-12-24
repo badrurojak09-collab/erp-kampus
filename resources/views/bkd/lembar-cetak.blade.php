@@ -1,6 +1,6 @@
 @extends('layouts.cetak')
 
-@section('judul', 'Lembar BKD '.($dosen?->nama ?? ''))
+@section('judul', 'Lembar BKD dan LKD '.($dosen?->nama ?? ''))
 
 @section('konten')
     @php
@@ -13,6 +13,9 @@
             'status_beban_label' => '-', 'batas_min_sks' => 12, 'batas_maks_sks' => 16,
             'sks_pembimbing1' => 0, 'sks_pembimbing2' => 0, 'jumlah_pembimbing1' => 0,
             'jumlah_pembimbing2' => 0, 'jumlah_penguji_sidang' => 0, 'tugas_struktural_aktif' => 0,
+            'lkd_sks_memenuhi' => 0, 'lkd_sks_terpenuhi' => 0, 'lkd_sks_kinerja_lebih' => 0,
+            'lkd_sks_tidak_memenuhi' => 0, 'lkd_sks_belum' => 0,
+            'lkd_jumlah' => 0, 'lkd_jumlah_belum' => 0, 'lkd_jumlah_memenuhi' => 0, 'lkd_jumlah_tidak_memenuhi' => 0,
         ];
         $dosenData = $dosen;
         $prodiData = $dosenData?->prodi;
@@ -27,7 +30,7 @@
     @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
     <div class="judul-blok">
-        <h1>Lembar Beban Kerja Dosen (BKD)</h1>
+        <h1>Lembar Beban Kerja Dosen (BKD) dan Lembar Kinerja Dosen (LKD)</h1>
         <p class="judul-keterangan">
             {{ $tahun_akademik?->label ?? 'Semua Tahun Akademik' }}
         </p>
@@ -235,9 +238,69 @@
         </table>
     @endforeach
 
+    <h2 class="bagian-judul">F. Realisasi LKD (Lembar Kinerja Dosen)</h2>
+    <table class="ringkasan" style="margin-bottom:6px">
+        <tr>
+            <td style="width:25%"><p class="label">SKS Memenuhi</p><p class="nilai">{{ number_format($ringkas['lkd_sks_memenuhi'], 2, ',', '.') }}</p></td>
+            <td style="width:25%">
+                <p class="label">SKS Terpenuhi (maks {{ number_format($ringkas['batas_maks_sks'], 0, ',', '.') }})</p>
+                <p class="nilai">{{ number_format($ringkas['lkd_sks_terpenuhi'], 2, ',', '.') }} SKS</p>
+                @if ($ringkas['lkd_sks_kinerja_lebih'] > 0)
+                    <p class="teks-kecil" style="margin:0">(kinerja lebih {{ number_format($ringkas['lkd_sks_kinerja_lebih'], 2, ',', '.') }} SKS)</p>
+                @endif
+            </td>
+            <td style="width:25%"><p class="label">SKS Tidak Memenuhi</p><p class="nilai">{{ number_format($ringkas['lkd_sks_tidak_memenuhi'], 2, ',', '.') }}</p></td>
+            <td style="width:25%"><p class="label">Belum Diverifikasi</p><p class="nilai">{{ number_format($ringkas['lkd_sks_belum'], 2, ',', '.') }}</p></td>
+        </tr>
+    </table>
+    <p class="teks-kecil" style="margin:0 0 6px">
+        Jumlah kegiatan LKD: {{ $ringkas['lkd_jumlah'] }} &middot;
+        Memenuhi: {{ $ringkas['lkd_jumlah_memenuhi'] }} &middot;
+        Tidak Memenuhi: {{ $ringkas['lkd_jumlah_tidak_memenuhi'] }} &middot;
+        Belum diverifikasi: {{ $ringkas['lkd_jumlah_belum'] }}
+    </p>
+    @foreach (\App\Models\LkdKegiatan::JENIS as $jenis => $label)
+        @php
+            $itemsLkd = $data['lkd_per_jenis'][$jenis] ?? collect();
+            $totalJenisLkd = (float) $itemsLkd->sum('jumlah_sks');
+        @endphp
+        <p class="teks-tebal" style="margin:6px 0 2px;font-size:8.8pt">{{ $label }} ({{ number_format($totalJenisLkd, 2, ',', '.') }} SKS)</p>
+        <table class="tabel-data" style="font-size:8pt">
+            <thead>
+                <tr>
+                    <th>Judul Kegiatan</th>
+                    <th>Peran</th>
+                    <th class="kanan">SKS</th>
+                    <th>Status Verifikasi</th>
+                    <th>Catatan Asesor</th>
+                    <th>Tanggal Verifikasi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($itemsLkd as $kegiatanLkd)
+                    <tr>
+                        <td>{{ $kegiatanLkd->judul }}</td>
+                        <td>{{ $kegiatanLkd->peran }}</td>
+                        <td class="kanan">{{ number_format((float) $kegiatanLkd->jumlah_sks, 2, ',', '.') }}</td>
+                        <td>{{ $kegiatanLkd->label_status }}</td>
+                        <td>{{ $kegiatanLkd->catatan_asesor ?: '-' }}</td>
+                        <td>
+                            {{ $kegiatanLkd->diverifikasi_pada?->format('d/m/Y') ?? '-' }}
+                            @if ($kegiatanLkd->verifikator)
+                                <br>{{ $kegiatanLkd->verifikator->name }}
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="6" class="tengah">Belum ada kegiatan LKD {{ strtolower($label) }}.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    @endforeach
+
     <div class="kotak kotak-tegas" style="margin-top:10px">
         <strong>Catatan Verifikasi:</strong>
-        Lembar BKD ini disusun dari data pengajaran, bimbingan, penguji, tugas tambahan, dan kegiatan BKD dosen pada sistem
+        Lembar BKD dan LKD ini disusun dari data pengajaran, bimbingan, penguji, tugas tambahan, kegiatan BKD, dan realisasi LKD dosen pada sistem
         {{ $sistem->nama_institusi }}. Keabsahan data diverifikasi oleh Program Studi {{ $prodiData?->nama ?? '-' }}.
         @if (! empty($verifikasiUrl))
             <br>Tautan verifikasi data: <span class="ttd-url">{{ $verifikasiUrl }}</span>

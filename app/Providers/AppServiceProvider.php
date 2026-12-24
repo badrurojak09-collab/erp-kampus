@@ -16,6 +16,7 @@ use App\Models\Kelas;
 use App\Models\Krs;
 use App\Models\Kuitansi;
 use App\Models\Kurikulum;
+use App\Models\LkdKegiatan;
 use App\Models\Mahasiswa;
 use App\Models\MahasiswaPindahan;
 use App\Models\MutasiAset;
@@ -55,6 +56,7 @@ use App\Policies\KelasPolicy;
 use App\Policies\KrsPolicy;
 use App\Policies\KuitansiPolicy;
 use App\Policies\KurikulumPolicy;
+use App\Policies\LkdKegiatanPolicy;
 use App\Policies\MahasiswaPindahanPolicy;
 use App\Policies\MahasiswaPolicy;
 use App\Policies\MutasiAsetPolicy;
@@ -140,6 +142,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Wisuda::class, WisudaPolicy::class);
         Gate::policy(Jurnal::class, JurnalPolicy::class);
         Gate::policy(AkunKeuangan::class, AkunKeuanganPolicy::class);
+        Gate::policy(LkdKegiatan::class, LkdKegiatanPolicy::class);
 
         Nilai::observe(NilaiObserver::class);
         Kelas::observe(KelasObserver::class);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\BkdKegiatan;
 use App\Models\Dosen;
+use App\Models\LkdKegiatan;
 use App\Models\Prodi;
 use App\Models\TahunAkademik;
 use App\Models\User;
@@ -82,6 +83,10 @@ class BkdController extends Controller
             $item['sks_tugas'],
             $item['total_sks'],
             $item['status_beban_label'],
+            $item['lkd_sks_memenuhi'],
+            $item['lkd_sks_terpenuhi'],
+            $item['lkd_sks_kinerja_lebih'],
+            $item['lkd_jumlah_belum'],
         ])->all();
 
         $baris[] = [
@@ -98,15 +103,19 @@ class BkdController extends Controller
             $hasil['ringkasan']['sks_tugas'],
             $hasil['ringkasan']['total_sks'],
             '',
+            $hasil['ringkasan']['lkd_sks_memenuhi'],
+            $hasil['ringkasan']['lkd_sks_terpenuhi'],
+            $hasil['ringkasan']['lkd_sks_kinerja_lebih'],
+            $hasil['ringkasan']['lkd_jumlah_belum'],
         ];
 
         return $excel->ekspor(
             $service->namaBerkasRekap('xlsx', $filter),
             'Rekap BKD',
-            ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'SKS Bimbingan', 'SKS Penguji', 'SKS Tugas Tambahan', 'Total SKS', 'Status Beban'],
+            ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'SKS Bimbingan', 'SKS Penguji', 'SKS Tugas Tambahan', 'Total SKS', 'Status Beban', 'LKD SKS Memenuhi', 'LKD SKS Terpenuhi (maks 16)', 'LKD Kinerja Lebih', 'LKD Belum Diverifikasi'],
             $baris,
-            [1 => 16, 2 => 28, 3 => 28, 4 => 18, 5 => 14, 6 => 14, 7 => 14, 8 => 14, 9 => 14, 10 => 14, 11 => 16, 12 => 12, 13 => 14],
-            [4 => '#,##0.00', 5 => '#,##0.00', 6 => '#,##0.00', 7 => '#,##0.00', 8 => '#,##0.00', 9 => '#,##0.00', 10 => '#,##0.00', 11 => '#,##0.00'],
+            [1 => 16, 2 => 28, 3 => 28, 4 => 18, 5 => 14, 6 => 14, 7 => 14, 8 => 14, 9 => 14, 10 => 14, 11 => 16, 12 => 12, 13 => 14, 14 => 16, 15 => 20, 16 => 16, 17 => 18],
+            [4 => '#,##0.00', 5 => '#,##0.00', 6 => '#,##0.00', 7 => '#,##0.00', 8 => '#,##0.00', 9 => '#,##0.00', 10 => '#,##0.00', 11 => '#,##0.00', 13 => '#,##0.00', 14 => '#,##0.00', 15 => '#,##0.00', 16 => '0'],
         );
     }
 
@@ -121,7 +130,7 @@ class BkdController extends Controller
         $tmp = tempnam(sys_get_temp_dir(), 'csv-bkd-');
         $keluaran = fopen($tmp, 'w');
         fwrite($keluaran, "\xEF\xBB\xBF");
-        fputcsv($keluaran, ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'SKS Bimbingan', 'SKS Penguji', 'SKS Tugas Tambahan', 'Total SKS', 'Status Beban'], ';');
+        fputcsv($keluaran, ['NIDN', 'Nama Dosen', 'Program Studi', 'Jabatan Akademik', 'SKS Pengajaran', 'SKS Penelitian', 'SKS Pengabdian', 'SKS Penunjang', 'SKS Bimbingan', 'SKS Penguji', 'SKS Tugas Tambahan', 'Total SKS', 'Status Beban', 'LKD SKS Memenuhi', 'LKD SKS Terpenuhi (maks 16)', 'LKD Kinerja Lebih', 'LKD Belum Diverifikasi'], ';');
 
         foreach ($hasil['baris'] as $item) {
             fputcsv($keluaran, [
@@ -138,6 +147,10 @@ class BkdController extends Controller
                 $item['sks_tugas'],
                 $item['total_sks'],
                 $item['status_beban_label'],
+                $item['lkd_sks_memenuhi'],
+                $item['lkd_sks_terpenuhi'],
+                $item['lkd_sks_kinerja_lebih'],
+                $item['lkd_jumlah_belum'],
             ], ';');
         }
 
@@ -155,6 +168,10 @@ class BkdController extends Controller
             $hasil['ringkasan']['sks_tugas'],
             $hasil['ringkasan']['total_sks'],
             '',
+            $hasil['ringkasan']['lkd_sks_memenuhi'],
+            $hasil['ringkasan']['lkd_sks_terpenuhi'],
+            $hasil['ringkasan']['lkd_sks_kinerja_lebih'],
+            $hasil['ringkasan']['lkd_jumlah_belum'],
         ], ';');
 
         fclose($keluaran);
@@ -249,6 +266,9 @@ class BkdController extends Controller
             'qrDataUri' => $verifikasiUrl !== null ? $qr->dataUri($verifikasiUrl) : null,
             'keteranganFilter' => implode(' · ', $keterangan),
             'daftarJenis' => BkdKegiatan::JENIS,
+            'daftarJenisLkd' => LkdKegiatan::JENIS,
+            'daftarStatusLkd' => LkdKegiatan::STATUS,
+            'adalahAsesorLkd' => $pengguna->isAdminSdm(),
         ];
     }
 

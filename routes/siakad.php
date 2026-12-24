@@ -10,6 +10,7 @@ use App\Http\Controllers\KhsController;
 use App\Http\Controllers\KrsController;
 use App\Http\Controllers\KurikulumController;
 use App\Http\Controllers\LaporanPengajarController;
+use App\Http\Controllers\LkdKegiatanController;
 use App\Http\Controllers\MahasiswaPindahanController;
 use App\Http\Controllers\NilaiKelasController;
 use App\Http\Controllers\PemantauanKrsController;
@@ -319,6 +320,21 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_p
                 Route::get('{kegiatan}/edit', [BkdKegiatanController::class, 'edit'])->name('edit');
                 Route::put('{kegiatan}', [BkdKegiatanController::class, 'update'])->name('update');
                 Route::delete('{kegiatan}', [BkdKegiatanController::class, 'destroy'])->name('destroy');
+            });
+
+        Route::prefix('bkd/lkd')
+            ->name('bkd.lkd.')
+            ->group(function () {
+                Route::get('/', [LkdKegiatanController::class, 'index'])->name('index');
+                Route::get('create', [LkdKegiatanController::class, 'create'])->name('create');
+                Route::post('/', [LkdKegiatanController::class, 'store'])->name('store');
+                Route::get('verifikasi', [LkdKegiatanController::class, 'verifikasiIndex'])->name('verifikasi.index');
+                Route::post('verifikasi/massal', [LkdKegiatanController::class, 'verifikasiMassal'])->name('verifikasi.massal');
+                Route::post('verifikasi/{kegiatan}', [LkdKegiatanController::class, 'verifikasi'])->name('verifikasi');
+                Route::post('{kegiatan}/buka-verifikasi', [LkdKegiatanController::class, 'bukaVerifikasi'])->name('buka-verifikasi');
+                Route::get('{kegiatan}/edit', [LkdKegiatanController::class, 'edit'])->name('edit');
+                Route::put('{kegiatan}', [LkdKegiatanController::class, 'update'])->name('update');
+                Route::delete('{kegiatan}', [LkdKegiatanController::class, 'destroy'])->name('destroy');
             });
     });
 
