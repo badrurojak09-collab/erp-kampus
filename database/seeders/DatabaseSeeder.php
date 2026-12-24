@@ -59,6 +59,7 @@ class DatabaseSeeder extends Seeder
             SpmiSeeder::class,
             SpmiFleksibelSeeder::class,
             SiakadTahap1Seeder::class,
+            MahasiswaPindahanSeeder::class,
             SkripsiYudisiumSeeder::class,
             MbkmRplBlokSeeder::class,
             CmsLandingSeeder::class,

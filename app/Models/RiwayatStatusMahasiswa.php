@@ -40,6 +40,10 @@ class RiwayatStatusMahasiswa extends Model
 
     public function getLabelStatusAttribute(): string
     {
+        if ($this->status === 'pindahan') {
+            return 'Pindahan';
+        }
+
         return Mahasiswa::STATUS[$this->status] ?? $this->status;
     }
 }
