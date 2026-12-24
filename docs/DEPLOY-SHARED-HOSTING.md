@@ -16,7 +16,7 @@ Pastikan hosting menyediakan:
 - MySQL 8 (atau MariaDB 10.6+).
 - Composer, atau akses Terminal cPanel. Bila tidak ada, lihat langkah 7b.
 - Ekstensi PHP: `openssl`, `pdo_mysql`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`,
-  `bcmath`, `fileinfo`, `curl`, `dom`, `session`, `filter`, `hash`.
+  `bcmath`, `fileinfo`, `curl`, `dom`, `session`, `filter`, `hash`, `zip`, `iconv`.
   Semua ekstensi ini umum tersedia di cPanel. Tidak ada ekstensi eksotis.
 - Akses cron (Cron Jobs di cPanel).
 
@@ -27,8 +27,8 @@ disimpan di `public/build`, sehingga folder itu wajib ikut ter-upload.
 
 ```bash
 composer install --no-dev --optimize-autoloader
-npm install
-npm run build
+npm ci
+RAYON_NUM_THREADS=1 npm run build
 php artisan test
 ```
 
@@ -94,7 +94,8 @@ $app = require_once __DIR__.'/../erp-kampus/bootstrap/app.php';
 3. Pastikan `public_html/.htaccess` masih ada. Isinya memblokir akses ke berkas di luar `index.php`.
 4. Folder `erp-kampus` boleh tetap di home. Jangan taruh `.env` di dalam `public_html`.
 
-Dengan Cara B, setiap pembaruan aset frontend, salin ulang isi `public/` ke `public_html/`.
+Dengan Cara B, setiap pembaruan aset frontend, jalankan
+`RAYON_NUM_THREADS=1 npm run build` lalu salin ulang isi `public/` ke `public_html/`.
 
 ## 4b. Deploy di domain utama (document root = public_html)
 
@@ -130,8 +131,8 @@ $app = require_once __DIR__.'/../erp-kampus/bootstrap/app.php';
 4. Pastikan `public_html/.htaccess` tetap ada. Berkas ini mengarahkan semua permintaan
    ke `index.php` dan memblokir berkas lain.
 5. Buka domain. Halaman login harus muncul.
-6. Setiap kali aset frontend berubah, jalankan `npm run build`, lalu salin ulang isi
-   `public/build` ke `public_html/build`.
+6. Setiap kali aset frontend berubah, jalankan `RAYON_NUM_THREADS=1 npm run build`,
+   lalu salin ulang isi `public/build` ke `public_html/build`.
 
 Dengan struktur ini, `.env`, `app`, `config`, `database`, `storage`, dan `vendor` berada
 di luar document root. Browser tidak dapat membukanya lewat URL, termasuk
@@ -348,10 +349,11 @@ Catatan operasional:
 - Batas nilai dan bobot IP diatur di menu **SIAKAD > Pengaturan Nilai** oleh admin akademik.
 - Batas SKS per semester diatur di `config/siakad.php`. Ubah berkas itu, lalu jalankan
   `php artisan optimize:clear` dan `php artisan optimize`.
-- KHS dan transkrip dicetak lewat browser (`window.print()`), tanpa pustaka PDF.
-  Tidak ada paket tambahan yang perlu dipasang.
+- KHS dan transkrip dicetak atau diunduh sebagai PDF memakai Dompdf (`PdfService`)
+  dengan templat dokumen aktif. Font dan aset lokal, tanpa CDN.
 - Absensi memakai 16 pertemuan per kelas. Ubah `pertemuan_maksimal` di `config/siakad.php` bila perlu.
-- Tidak ada unggahan berkas baru di modul ini.
+- Modul mahasiswa pindahan, MBKM, RPL, skripsi, dan yudisium menyimpan berkas
+  di disk `unggahan` (`public/uploads`). Pastikan folder itu dapat ditulis.
 
 Data contoh menambahkan kelas semester lalu dan semester aktif, KRS dengan status draf,
 diajukan, dan disetujui, absensi 3 pertemuan, serta nilai satu semester penuh.
@@ -360,7 +362,8 @@ Jangan jalankan `db:seed` berulang di data produksi tanpa memeriksa seeder.
 ## 11c. Catatan modul keuangan
 
 Modul keuangan juga tidak menambah layanan baru. Tagihan, pembayaran, kuitansi,
-dan beasiswa disimpan di MySQL. Kuitansi dicetak lewat browser.
+dan beasiswa disimpan di MySQL. Kuitansi, tagihan/invoice, dan laporan dicetak
+atau diunduh sebagai PDF memakai Dompdf (`PdfService`) sesuai templat dokumen aktif.
 
 - Peran baru `admin_keuangan` dibuat oleh `PeranDanPenggunaSeeder`.
   Akun demo: `keuangan@kampus.test`. Ganti kata sandinya setelah instalasi.
@@ -372,8 +375,15 @@ dan beasiswa disimpan di MySQL. Kuitansi dicetak lewat browser.
   tambahan untuk denda.
 - Blokir KRS berasal dari tagihan yang belum lunas. Override dicatat beserta
   alasan dan admin yang memberi override.
-- Tidak ada unggahan berkas bukti bayar. Pembayaran dicatat manual oleh admin
-  keuangan.
+- QRIS statis (tanpa payment gateway): gambar QRIS diunggah di **Pengaturan
+  QRIS** atau **Pengaturan Sistem** ke `public/uploads/qris`. Bukti bayar QRIS
+  dari mahasiswa disimpan di `public/uploads/qris/bukti`. Pembayaran non-QRIS
+  dicatat manual oleh admin keuangan; bukti QRIS diverifikasi manual lewat menu
+  **Verifikasi QRIS**.
+- Templat surat, templat kuitansi/invoice, warna aksen, footer, dan logo
+  dokumen diatur super admin di **Pengaturan Sistem** (`config/dokumen.php`).
+  Setelah mengubah templat, jalankan `php artisan optimize:clear` bila mengubah
+  berkas konfigurasi.
 
 Jangan menjalankan `db:seed` berulang di data produksi. Seeder keuangan membuat
 tagihan dan pembayaran contoh.
@@ -406,7 +416,14 @@ cron tambahan.
   `config/sdm.php`. Setelah mengubahnya, jalankan `php artisan optimize:clear`
   lalu `php artisan optimize`.
 - Modul ini tidak menghitung pajak, BPJS, atau slip gaji. Hanya rekap honor.
-- Tidak ada unggahan berkas baru (surat dokter atau bukti cuti belum diunggah).
+- **Laporan Pengajaran** dan **BKD** (Lembar BKD, kegiatan BKD, rekap BKD) ada
+  di sidebar. Bobot SKS BKD (pembimbing utama, pembimbing pendamping, penguji,
+  tugas tambahan) diatur di **Pengaturan Sistem**; nama dan gelar ketua prodi
+  diambil dari profil program studi. Rekap BKD dapat difilter semua prodi oleh
+  admin akademik/admin SDM, sedangkan operator prodi dibatasi ke prodinya.
+  Ekspor tersedia dalam PDF/XLSX/CSV.
+- Tidak ada unggahan berkas baru untuk presensi dan cuti (surat dokter atau
+  bukti cuti belum diunggah).
 
 Seeder SDM membuat 12 pegawai (8 dosen dan 4 tenaga kependidikan), presensi satu
 bulan berjalan, empat pengajuan cuti dengan status berbeda, saldo cuti, dan tarif
@@ -421,12 +438,21 @@ menambah layanan baru. Tidak ada Redis, worker permanen, atau cron tambahan.
   Akun demo: `pustakawan@kampus.test` dan `umum@kampus.test`. Ganti kata sandinya
   setelah instalasi. `super_admin` tetap dapat membuka semua menu.
 - Perpustakaan:
-  - Denda per hari, batas pinjam, dan lama pinjam disimpan di tabel
-    `pengaturan_perpustakaan` dan diatur lewat menu **Perpustakaan > Pengaturan**.
-    Nilai awalnya ada di `config/perpustakaan.php`.
-  - Peminjaman dan pengembalian memakai transaksi database dan kunci baris pada
-    stok buku, jadi stok tidak bisa minus bila dua petugas memproses bersamaan.
-  - Dosen dan mahasiswa melihat katalog dan pinjaman sendiri tanpa hak ubah.
+  - Denda per hari, batas pinjam, lama pinjam, denda maksimal, dan ambang blokir
+    disimpan di tabel `pengaturan_perpustakaan` dan diatur lewat menu
+    **Perpustakaan > Pengaturan**. Nilai awalnya ada di `config/perpustakaan.php`.
+  - Peminjaman, pengembalian, perpanjangan, reservasi FIFO, dan pembayaran denda
+    memakai transaksi database dan kunci baris pada stok buku, jadi stok tidak
+    bisa minus bila dua petugas memproses bersamaan.
+  - Label QR eksemplar dicetak ke PDF A4 (QR 22 mm pada kartu 34 mm). Kartu
+    anggota dan bukti pinjam juga PDF.
+  - Laporan perpustakaan tersedia dalam 6 jenis dengan ekspor XLSX/CSV.
+    Notifikasi perpustakaan bersifat internal dalam aplikasi (tanpa email/WA).
+  - Katalog OPAC publik ada di `/opac` (tanpa login). Dosen dan mahasiswa
+    melihat katalog, pinjaman, reservasi, kartu, dan notifikasi sendiri tanpa
+    hak ubah.
+  - Denda perpustakaan dicatat di modul perpustakaan dan belum terintegrasi ke
+    modul keuangan.
 - Inventaris aset: mutasi lokasi dan penanggung jawab disimpan di `mutasi_aset`.
   Laporan nilai aset per kategori menghitung seluruh aset; nilai aset aktif
   tidak memasukkan aset berstatus dihapuskan.
@@ -435,8 +461,9 @@ menambah layanan baru. Tidak ada Redis, worker permanen, atau cron tambahan.
     per kode surat per tahun. Nomor surat masuk diisi manual.
   - Berkas scan opsional disimpan di disk `unggahan` folder `public/uploads/surat`.
     Pastikan folder `public/uploads` dapat ditulis (permission `775`).
-  - Template surat keterangan aktif kuliah dan lulus dicetak lewat browser
-    (`window.print()`), tanpa pustaka PDF.
+  - Template surat keterangan aktif kuliah dan lulus dicetak atau diunduh
+    sebagai PDF (Dompdf) mengikuti templat dokumen aktif; tersedia juga
+    pengajuan surat oleh mahasiswa dan verifikasi publik lewat QR/token.
 - Pengumuman: hanya berstatus terbit dan dalam periode tanggal yang tampil.
   Pengumuman aktif yang cocok dengan target muncul di dasbor tiap pengguna.
 - Tidak ada antrean atau penjadwalan baru.
@@ -488,7 +515,10 @@ baru. Tidak ada Redis, worker permanen, atau cron tambahan.
   `public/uploads/sistem`; pastikan `public/uploads` dapat ditulis. Nilai format NIM
   di sini menggantikan `config/pmb.php` untuk NIM PMB berikutnya (data NIM lama tidak
   berubah), dan denda perpustakaan menjadi default bila pengaturan perpustakaan
-  belum pernah disimpan.
+  belum pernah disimpan. Pengaturan Sistem juga memuat 6 tema aksen, bobot SKS
+  BKD, mode blok akademik, templat dokumen PDF (surat, kuitansi/invoice, aksen,
+  footer, logo), serta QRIS statis (selain menu **Pengaturan QRIS** milik admin
+  keuangan).
 - **Backup database**: konfigurasi ada di `config/backup.php` (`BACKUP_PATH`,
   `BACKUP_RETENSI_HARI`). Perintah `php artisan backup:database` membutuhkan ekstensi
   PHP `zlib` dan `pdo` sesuai database. Untuk MySQL, gunakan user database yang
@@ -534,8 +564,9 @@ Storage::disk('unggahan')->putFile('berkas', $request->file('berkas'));
 ```
 
 Folder `public/uploads` harus ada dan dapat ditulis (permission `775`).
-Subfolder `pmb` dan `surat` dibuat otomatis saat unggahan pertama, tetapi
-sebaiknya siapkan sekalian agar izinnya benar.
+Subfolder `pmb/{tahun}`, `surat`, `sistem`, `konten`, `cuti-akademik`, `qris`,
+`qris/bukti`, `pindahan`, `mbkm`, `rpl`, `skripsi`, dan `yudisium` dibuat otomatis
+saat unggahan pertama, tetapi sebaiknya siapkan sekalian agar izinnya benar.
 Disk `public` dan `php artisan storage:link` hanya opsi tambahan, bukan keharusan.
 
 ## 14. Perbarui ke versi baru
@@ -543,20 +574,26 @@ Disk `public` dan `php artisan storage:link` hanya opsi tambahan, bukan keharusa
 1. Cadangkan database lewat **phpMyAdmin > Export** atau jalankan
    `php artisan backup:database` lalu unduh arsipnya dari menu Backup Database.
 2. Cadangkan `.env` dan folder `public/uploads` (termasuk `public/uploads/sistem`).
-3. Unggah kode baru ke folder sementara, lalu timpa folder aplikasi.
-   Jangan menimpa `.env` dan `public/uploads`.
-4. Jalankan:
+3. Perbarui kode di server dengan `git pull origin main` (atau unggah kode baru ke
+   folder sementara, lalu timpa folder aplikasi). Jangan menimpa `.env` dan
+   `public/uploads`.
+4. Bila ada perubahan tampilan, di komputer/cloud jalankan
+   `RAYON_NUM_THREADS=1 npm run build`, lalu unggah/salin `public/build` ke server.
+5. Jalankan:
 
 ```bash
 cd /home/namaUser/erp-kampus
+git pull origin main
 composer install --no-dev --optimize-autoloader
 php artisan migrate --force
 php artisan optimize:clear
 php artisan optimize
 ```
 
-5. Bila memakai Cara B, salin ulang isi `public/` (terutama `build`) ke `public_html/`.
-6. Buka aplikasi, uji login, dan cek `storage/logs/laravel.log`.
+   `composer install` hanya perlu bila dependensi berubah. `composer dump-autoload`
+   belum perlu selama belum ada file kelas yang pindah folder.
+6. Bila memakai Cara B, salin ulang isi `public/` (terutama `build`) ke `public_html/`.
+7. Buka aplikasi, uji login, dan cek `storage/logs/laravel.log`.
 
 Bila ada masalah setelah update, kembalikan folder aplikasi dari cadangan dan
 jalankan `php artisan optimize:clear`.
