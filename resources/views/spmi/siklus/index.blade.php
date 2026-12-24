@@ -32,9 +32,9 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Nama Siklus</th>
@@ -50,23 +50,23 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($siklus as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-medium text-slate-800">{{ $item->nama }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->periode }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->tahunAkademik?->label ?? '-' }}</td>
-                                <td class="px-5 py-3 text-xs text-slate-600">
+                                <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $item->nama }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Periode">{{ $item->periode }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Tahun Akademik">{{ $item->tahunAkademik?->label ?? '-' }}</td>
+                                <td class="px-5 py-3 text-xs text-slate-600" data-label="Jadwal">
                                     {{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}
                                 </td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3" data-label="Status">
                                     <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span>
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->items->count() }}</td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3 text-slate-600" data-label="Sasaran">{{ $item->items->count() }}</td>
+                                <td class="px-5 py-3" data-label="Progres PPEPP">
                                     <div class="h-2 w-28 overflow-hidden rounded-full bg-slate-100">
                                         <div class="h-2 rounded-full bg-indigo-600" style="width: {{ $item->persentase_progres }}%"></div>
                                     </div>
                                     <span class="text-xs text-slate-500">{{ $item->persentase_progres }}%</span>
                                 </td>
-                                <td class="px-5 py-3 text-right">
+                                <td class="px-5 py-3 text-right" data-label="Aksi">
                                     <div class="flex justify-end gap-2">
                                         <a href="{{ route('spmi.siklus.show', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Detail</a>
                                         <a href="{{ route('spmi.siklus.pdf', $item) }}" target="_blank" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">PDF</a>

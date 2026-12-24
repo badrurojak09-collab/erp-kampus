@@ -25,35 +25,35 @@
 
             <div class="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-24">
                 <div class="lg:col-span-7">
-                    <div class="inline-flex items-center gap-2 rounded-2xl border px-3.5 py-1.5 text-xs font-semibold leading-snug tracking-wide sm:rounded-full"
+                    <div class="compro-kicker border"
                          style="border-color: var(--tema-utama-garis); background-color: var(--tema-utama-paling-lembut); color: var(--tema-utama-gelap);">
                         <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: {{ $gelombangAktif ? 'var(--tema-emas)' : 'var(--tema-utama)' }};"></span>
                         <span>{{ $heroKicker }}</span>
                     </div>
 
-                    <h1 class="font-editorial mt-6 text-[2.25rem] font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[3.75rem]"
+                    <h1 class="poles-display-xxl mt-6"
                         style="color: var(--tema-judul);">
                         {{ $heroJudul }}
                     </h1>
 
-                    <p class="mt-4 text-sm font-semibold uppercase tracking-[0.14em]" style="color: var(--tema-utama);">
+                    <p class="poles-eyebrow mt-4" style="color: var(--tema-utama);">
                         {{ $sistem->nama_institusi }} &middot; {{ $sistem->label_jenis }}
                     </p>
 
-                    <p class="mt-5 max-w-2xl text-base leading-relaxed sm:text-lg" style="color: var(--tema-teks-lembut);">
+                    <p class="poles-body-lg mt-5 max-w-2xl sm:text-lg" style="color: var(--tema-teks-lembut);">
                         {{ $heroSubjudul }}
                     </p>
 
                     <div class="mt-8 flex flex-wrap items-center gap-3.5">
                         <a href="{{ $ctaPrimerUrl }}"
-                           class="compro-btn-primary inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold">
+                           class="compro-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium">
                             <span>{{ $ctaPrimerLabel }}</span>
                             <svg viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
                                 <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd"/>
                             </svg>
                         </a>
                         <a href="{{ $ctaSekunderUrl }}"
-                           class="compro-btn-outline inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold">
+                           class="compro-btn-outline inline-flex items-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium">
                             {{ $ctaSekunderLabel }}
                         </a>
                     </div>
@@ -161,7 +161,7 @@
                     <div class="grid gap-8 {{ $gridStatistik }} lg:gap-0 lg:divide-x lg:divide-white/15">
                         @foreach ($statistik as $item)
                             <div class="compro-reveal text-center lg:px-6">
-                                <p class="font-editorial text-3xl font-bold tabular-nums tracking-tight text-white sm:text-4xl">
+                                <p class="poles-display-lg poles-tabular text-white sm:text-4xl" style="color: #fffdf8;">
                                     {{ $item['nilai'] }}<span style="color: var(--tema-emas);">{{ $item['suffix'] }}</span>
                                 </p>
                                 <p class="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-white/90">
@@ -183,10 +183,10 @@
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                         <div class="max-w-2xl">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">
                                 Akademik
                             </p>
-                            <h2 class="font-editorial mt-2 text-3xl font-bold tracking-tight sm:text-4xl" style="color: var(--tema-judul);">
+                            <h2 class="poles-display-lg mt-3" style="color: var(--tema-judul);">
                                 @if ($adaFakultas)
                                     Fakultas &amp; Program Studi
                                 @else
@@ -194,7 +194,7 @@
                                 @endif
                             </h2>
                             <div class="compro-accent-rule mt-4"></div>
-                            <p class="mt-4 text-sm leading-relaxed sm:text-base" style="color: var(--tema-teks-lembut);">
+                            <p class="poles-body mt-4" style="color: var(--tema-teks-lembut);">
                                 Pilihan pendidikan tinggi terakreditasi yang dirancang untuk mengasah kompetensi keilmuan, kepemimpinan, dan kesiapan karier lulusan {{ $sistem->nama_institusi }}.
                             </p>
                         </div>
@@ -327,10 +327,10 @@
                         </div>
 
                         <div class="lg:col-span-7">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">
                                 Sambutan Pimpinan
                             </p>
-                            <h2 class="font-editorial mt-2 text-3xl font-bold tracking-tight sm:text-4xl" style="color: var(--tema-judul);">
+                            <h2 class="poles-display-lg mt-3" style="color: var(--tema-judul);">
                                 Membangun Tradisi Akademik yang Bermakna
                             </h2>
                             <div class="compro-accent-rule mt-4"></div>
@@ -366,15 +366,15 @@
                     <div class="grid gap-6 lg:grid-cols-12">
                         <div class="rounded-2xl border p-7 lg:col-span-5"
                              style="border-color: var(--tema-garis); background-color: var(--tema-latar-lembut);">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">Visi</p>
-                            <p class="font-editorial mt-3 text-xl leading-relaxed" style="color: var(--tema-judul);">
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">Visi</p>
+                            <p class="poles-heading-md mt-3" style="color: var(--tema-judul);">
                                 {{ $sistem->visi_tampil ?: 'Menjadi perguruan tinggi unggul yang melahirkan insan berilmu dan berkarakter.' }}
                             </p>
                         </div>
 
                         <div class="rounded-2xl border p-7 lg:col-span-7"
                              style="border-color: var(--tema-garis); background-color: var(--tema-latar-lembut);">
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">Misi</p>
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">Misi</p>
                             @if ($misiList !== [])
                                 <ol class="mt-4 space-y-3">
                                     @foreach ($misiList as $misiItem)
@@ -396,8 +396,8 @@
                              style="border-color: var(--tema-garis); background-color: var(--tema-permukaan);">
                             <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
                                 <div class="lg:col-span-4">
-                                    <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">Sejarah Singkat</p>
-                                    <h3 class="font-editorial mt-2 text-2xl font-bold leading-snug" style="color: var(--tema-judul);">
+                                    <p class="poles-eyebrow" style="color: var(--tema-utama);">Sejarah Singkat</p>
+                                    <h3 class="poles-display-md mt-3" style="color: var(--tema-judul);">
                                         Dedikasi Berkelanjutan untuk Pendidikan Tinggi
                                     </h3>
                                 </div>
@@ -433,14 +433,14 @@
             <section id="fasilitas" class="scroll-mt-20 py-16 sm:py-20 lg:py-24" style="background-color: var(--tema-latar);">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="max-w-2xl">
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                        <p class="poles-eyebrow" style="color: var(--tema-utama);">
                             Ekosistem Kampus
                         </p>
-                        <h2 class="font-editorial mt-2 text-3xl font-bold tracking-tight sm:text-4xl" style="color: var(--tema-judul);">
+                        <h2 class="poles-display-lg mt-3" style="color: var(--tema-judul);">
                             Fasilitas Pendukung Pembelajaran
                         </h2>
                         <div class="compro-accent-rule mt-4"></div>
-                        <p class="mt-4 text-sm leading-relaxed sm:text-base" style="color: var(--tema-teks-lembut);">
+                        <p class="poles-body mt-4" style="color: var(--tema-teks-lembut);">
                             Sarana akademik, riset, dan kemahasiswaan yang dirancang untuk menumbuhkan kolaborasi serta kreativitas.
                         </p>
                     </div>
@@ -502,10 +502,10 @@
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
                         <div>
-                            <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">
                                 Warta Kampus
                             </p>
-                            <h2 class="font-editorial mt-2 text-3xl font-bold tracking-tight sm:text-4xl" style="color: var(--tema-judul);">
+                            <h2 class="poles-display-lg mt-3" style="color: var(--tema-judul);">
                                 Berita, Agenda &amp; Pengumuman
                             </h2>
                             <div class="compro-accent-rule mt-4"></div>
@@ -513,7 +513,7 @@
 
                         @if ($cms->tampil_berita)
                             <a href="{{ route('berita.index') }}"
-                               class="compro-btn-outline inline-flex shrink-0 items-center gap-2 self-start rounded-xl px-4 py-2.5 text-sm font-semibold sm:self-auto">
+                               class="compro-btn-outline inline-flex shrink-0 items-center gap-2 self-start rounded-full px-4 py-2.5 text-sm font-medium sm:self-auto">
                                 <span>Arsip Berita &amp; Agenda</span>
                                 <span aria-hidden="true">&rarr;</span>
                             </a>
@@ -601,7 +601,7 @@
                             @if ($cms->tampil_berita && $agenda->isNotEmpty())
                                 <div>
                                     <div class="mb-4 flex items-center justify-between">
-                                        <h3 class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                                        <h3 class="poles-eyebrow" style="color: var(--tema-utama);">
                                             Agenda Kampus
                                         </h3>
                                         <a href="{{ route('berita.index', ['tipe' => 'agenda']) }}" class="text-xs font-semibold hover:underline" style="color: var(--tema-utama);">
@@ -637,7 +637,7 @@
 
                             @if ($cms->tampil_pengumuman)
                                 <div>
-                                    <h3 class="mb-4 text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                                    <h3 class="poles-eyebrow mb-4" style="color: var(--tema-utama);">
                                         Pengumuman Resmi
                                     </h3>
                                     @if ($pengumuman->isNotEmpty())
@@ -692,7 +692,7 @@
                                 <p class="text-xs font-semibold uppercase tracking-[0.2em]" style="color: var(--tema-emas);">
                                     {{ $gelombangAktif ? $gelombangAktif->nama.' · Sedang Dibuka' : 'Penerimaan Mahasiswa Baru' }}
                                 </p>
-                                <h2 class="font-editorial mt-3 text-3xl font-bold leading-tight text-white sm:text-4xl">
+                                <h2 class="poles-display-lg mt-3 sm:text-4xl" style="color: #fffdf8;">
                                     Siap Memulai Perjalanan Akademik Bersama {{ $sistem->nama_institusi }}?
                                 </h2>
                                 <p class="mt-4 text-sm leading-relaxed text-white/80 sm:text-base">
@@ -702,13 +702,12 @@
 
                             <div class="flex flex-wrap items-center gap-3">
                                 <a href="{{ route('pmb.publik.create') }}"
-                                   class="inline-flex items-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold shadow-lg transition-transform hover:-translate-y-0.5"
-                                   style="background-color: var(--tema-permukaan); color: var(--tema-utama-gelap);">
+                                   class="poles-btn poles-btn-on-dark rounded-full px-6 py-3.5 text-sm shadow-lg transition-transform hover:-translate-y-0.5">
                                     <span>Daftar PMB</span>
                                     <span aria-hidden="true">&rarr;</span>
                                 </a>
                                 <a href="{{ route('pmb.publik.status') }}"
-                                   class="inline-flex items-center rounded-xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/20">
+                                   class="poles-btn rounded-full border border-white/30 bg-white/10 px-5 py-3.5 text-sm text-white transition-colors hover:bg-white/20">
                                     Cek Status PMB
                                 </a>
                             </div>

@@ -108,7 +108,7 @@
             font-size: 7.9pt; text-transform: uppercase; letter-spacing: 0.5px;
             padding: 6px 7px; border-top: 1px solid var(--aksen-garis); border-bottom: 1.2px solid var(--aksen);
         }
-        .tabel-data td { padding: 5px 7px; border-bottom: 0.6px solid #e8e0d2; vertical-align: top; }
+        .tabel-data td { padding: 5px 7px; border-bottom: 0.6px solid #e8e0d2; vertical-align: top; overflow-wrap: anywhere; }
         .tabel-data tbody tr:nth-child(even) td { background: #fcfaf6; }
         .tabel-data thead { display: table-header-group; }
         .tabel-data tr { page-break-inside: avoid; }
@@ -117,7 +117,7 @@
         .tabel-data .tebal { font-weight: bold; }
         .tabel-data tfoot td { font-weight: bold; background: var(--aksen-lembut); border-top: 1.2px solid var(--aksen); }
         .tabel-identitas { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 9.8pt; }
-        .tabel-identitas td { padding: 2.5px 4px; vertical-align: top; border-bottom: 0.5px solid #efe8db; }
+        .tabel-identitas td { padding: 2.5px 4px; vertical-align: top; border-bottom: 0.5px solid #efe8db; overflow-wrap: anywhere; }
         .tabel-identitas td.label { width: 32%; color: var(--redup); }
         .tabel-identitas td.titik { width: 10px; color: var(--redup); }
         .kotak { border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 9px 12px; margin: 8px 0; font-size: 9.3pt; }

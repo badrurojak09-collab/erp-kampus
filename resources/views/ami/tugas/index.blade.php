@@ -31,9 +31,9 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Tanggal</th>
@@ -50,14 +50,14 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($tugas as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-medium text-slate-800">{{ $item->tanggal?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->periode?->nama ?? '-' }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->auditor?->nama ?? '-' }}@if ($item->auditor?->is_ketua) <span class="text-xs text-indigo-600">(Ketua)</span>@endif</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->prodi?->nama_lengkap ?? $item->unitKerja?->nama ?? '-' }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->ruang ?? '-' }}</td>
-                                <td class="px-5 py-3"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span></td>
+                                <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $item->tanggal?->format('d/m/Y') }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Periode">{{ $item->periode?->nama ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Auditor">{{ $item->auditor?->nama ?? '-' }}@if ($item->auditor?->is_ketua) <span class="text-xs text-indigo-600">(Ketua)</span>@endif</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Unit / Prodi">{{ $item->prodi?->nama_lengkap ?? $item->unitKerja?->nama ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Ruang">{{ $item->ruang ?? '-' }}</td>
+                                <td class="px-5 py-3" data-label="Status"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span></td>
                                 @if ($bisaKelola)
-                                    <td class="px-5 py-3 text-right">
+                                    <td class="px-5 py-3 text-right" data-label="Aksi">
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('ami.tugas.edit', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                             <form method="POST" action="{{ route('ami.tugas.destroy', $item) }}" onsubmit="return confirm('Hapus jadwal tugas ini?')">

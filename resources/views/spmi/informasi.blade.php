@@ -22,7 +22,7 @@
             <h2 class="text-sm font-semibold text-slate-900">Ringkasan Akreditasi Program Studi</h2>
         </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-5 py-3">Program Studi</th>
@@ -35,11 +35,11 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($akreditasiProdi as $prodi)
                         <tr>
-                            <td class="px-5 py-3 font-medium text-slate-800">{{ $prodi->nama_lengkap }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $prodi->akreditasiTerbaru?->peringkat ?? '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $prodi->akreditasiTerbaru?->lembaga ?? '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $prodi->akreditasiTerbaru?->masa_berlaku_akhir?->format('d/m/Y') ?? '-' }}</td>
-                            <td class="px-5 py-3">
+                            <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $prodi->nama_lengkap }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Peringkat">{{ $prodi->akreditasiTerbaru?->peringkat ?? '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Lembaga">{{ $prodi->akreditasiTerbaru?->lembaga ?? '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Masa Berlaku">{{ $prodi->akreditasiTerbaru?->masa_berlaku_akhir?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="px-5 py-3" data-label="Status">
                                 @if ($prodi->akreditasiTerbaru)
                                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $prodi->akreditasiTerbaru->kelas_peringatan }}">{{ $prodi->akreditasiTerbaru->label_peringatan }}</span>
                                 @else
@@ -60,7 +60,7 @@
             <h2 class="text-sm font-semibold text-slate-900">Dokumen Mutu Berlaku</h2>
         </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-5 py-3">Kode</th>
@@ -74,12 +74,12 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($dokumen as $item)
                         <tr>
-                            <td class="px-5 py-3 font-mono text-xs text-slate-600">{{ $item->kode ?? '-' }}</td>
-                            <td class="px-5 py-3 font-medium text-slate-800">{{ $item->judul }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->label_jenis }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->versi ?? '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->tanggal_terbit?->format('d/m/Y') ?? $item->tahun ?? '-' }}</td>
+                            <td class="px-5 py-3 font-mono text-xs text-slate-600" data-label="Kode">{{ $item->kode ?? '-' }}</td>
+                            <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $item->judul }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Jenis">{{ $item->label_jenis }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Versi">{{ $item->versi ?? '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Program Studi">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Tanggal Terbit">{{ $item->tanggal_terbit?->format('d/m/Y') ?? $item->tahun ?? '-' }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="px-5 py-6 text-center text-slate-500">Belum ada dokumen mutu berlaku.</td></tr>

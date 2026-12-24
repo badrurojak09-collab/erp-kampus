@@ -26,9 +26,9 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Nama Periode</th>
@@ -47,19 +47,19 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($periode as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3">
+                                <td class="tabel-kartu-judul px-5 py-3">
                                     <p class="font-medium text-slate-800">{{ $item->nama }}</p>
-                                    @if ($item->lingkup)<p class="text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($item->lingkup, 80) }}</p>@endif
+                                    @if ($item->lingkup)<p class="text-xs font-medium text-slate-500">{{ \Illuminate\Support\Str::limit($item->lingkup, 80) }}</p>@endif
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->tahunAkademik?->label ?? '-' }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->tahun }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
-                                <td class="px-5 py-3"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span></td>
-                                <td class="px-5 py-3 text-right text-slate-600">{{ $item->tugas_count }}</td>
-                                <td class="px-5 py-3 text-right text-slate-600">{{ $item->instrumen_count }}</td>
-                                <td class="px-5 py-3 text-right text-slate-600">{{ $item->temuan_count }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Tahun Akademik">{{ $item->tahunAkademik?->label ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Tahun">{{ $item->tahun }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Tanggal">{{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
+                                <td class="px-5 py-3" data-label="Status"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span></td>
+                                <td class="px-5 py-3 text-right text-slate-600" data-label="Tugas">{{ $item->tugas_count }}</td>
+                                <td class="px-5 py-3 text-right text-slate-600" data-label="Instrumen">{{ $item->instrumen_count }}</td>
+                                <td class="px-5 py-3 text-right text-slate-600" data-label="Temuan">{{ $item->temuan_count }}</td>
                                 @if ($bisaKelola)
-                                    <td class="px-5 py-3 text-right">
+                                    <td class="px-5 py-3 text-right" data-label="Aksi">
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('ami.periode.edit', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                             <form method="POST" action="{{ route('ami.periode.destroy', $item) }}" onsubmit="return confirm('Hapus periode AMI beserta tugas, instrumen, dan temuannya?')">

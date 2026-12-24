@@ -38,5 +38,5 @@
     </tr>
 </table>
 @if ($url)
-    <p class="ttd-url" style="margin:4px 0 0;word-break:normal;overflow-wrap:normal;font-size:7.2pt">{{ $url }}</p>
+    <p class="ttd-url" style="margin:4px 0 0;word-break:break-all;overflow-wrap:anywhere;font-size:7.2pt">{{ $url }}</p>
 @endif

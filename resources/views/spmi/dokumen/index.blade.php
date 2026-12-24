@@ -42,9 +42,9 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Kode</th>
@@ -63,8 +63,8 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($dokumen as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-mono text-xs text-slate-600">{{ $item->kode ?? '-' }}</td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3 font-mono text-xs text-slate-600" data-label="Kode">{{ $item->kode ?? '-' }}</td>
+                                <td class="tabel-kartu-judul px-5 py-3">
                                     <p class="font-medium text-slate-800">{{ $item->judul }}</p>
                                     @if ($item->ringkasan)
                                         <p class="mt-0.5 text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($item->ringkasan, 90) }}</p>
@@ -73,14 +73,14 @@
                                         <p class="mt-0.5 text-xs text-slate-500">Rujukan: {{ $item->dasar_hukum }}</p>
                                     @endif
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->label_jenis }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->versi ?? '-' }}</td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3 text-slate-600" data-label="Jenis">{{ $item->label_jenis }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Versi">{{ $item->versi ?? '-' }}</td>
+                                <td class="px-5 py-3" data-label="Status">
                                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $item->status === 'berlaku' ? 'bg-emerald-100 text-emerald-800' : ($item->status === 'draf' ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800') }}">{{ $item->label_status }}</span>
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->pemilik ?? '-' }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
-                                <td class="px-5 py-3 text-xs">
+                                <td class="px-5 py-3 text-slate-600" data-label="Pemilik">{{ $item->pemilik ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Program Studi">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
+                                <td class="px-5 py-3 text-xs" data-label="Berkas">
                                     @if ($item->file || $item->drive_url)
                                         <a href="{{ route('spmi.dokumen.unduh', $item) }}" class="font-medium text-indigo-700 hover:underline">Unduh</a>
                                         <p class="text-slate-500">{{ $item->penyimpanan === 'drive' ? 'Google Drive' : 'Lokal' }}</p>
@@ -89,7 +89,7 @@
                                     @endif
                                 </td>
                                 @if ($bisaKelola)
-                                    <td class="px-5 py-3 text-right">
+                                    <td class="px-5 py-3 text-right" data-label="Aksi">
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('spmi.dokumen.edit', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                             <form method="POST" action="{{ route('spmi.dokumen.destroy', $item) }}" onsubmit="return confirm('Hapus dokumen mutu ini?')">
