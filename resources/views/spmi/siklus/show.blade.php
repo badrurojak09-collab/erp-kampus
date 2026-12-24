@@ -137,9 +137,9 @@
             </div>
         @endif
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Standar &amp; Indikator</th>
@@ -154,17 +154,17 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($siklus->items as $item)
                             <tr>
-                                <td class="px-5 py-3">
+                                <td class="tabel-kartu-judul px-5 py-3">
                                     <p class="font-medium text-slate-800">{{ $item->standar?->kode }} - {{ $item->standar?->nama }}</p>
                                     @if ($item->indikator)
                                         <p class="text-xs text-slate-500">{{ $item->indikator->pernyataan }}</p>
                                     @endif
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ number_format((float) $item->target, 2, ',', '.') }} {{ $item->satuan }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->pegawai?->nama ?? '-' }}<br><span class="text-xs text-slate-500">{{ $item->unitKerja?->nama ?? '' }}</span></td>
-                                <td class="px-5 py-3 text-xs text-slate-600">{{ $item->jadwal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->jadwal_selesai?->format('d/m/Y') ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Target">{{ number_format((float) $item->target, 2, ',', '.') }} {{ $item->satuan }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Penanggung Jawab">{{ $item->pegawai?->nama ?? '-' }}<br><span class="text-xs text-slate-500">{{ $item->unitKerja?->nama ?? '' }}</span></td>
+                                <td class="px-5 py-3 text-xs text-slate-600" data-label="Jadwal">{{ $item->jadwal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->jadwal_selesai?->format('d/m/Y') ?? '-' }}</td>
                                 @if ($bisaKelola)
-                                    <td class="px-5 py-3 text-right">
+                                    <td class="px-5 py-3 text-right" data-label="Aksi">
                                         <form method="POST" action="{{ route('spmi.siklus.item.destroy', [$siklus, $item]) }}" onsubmit="return confirm('Hapus sasaran ini dari siklus?')">
                                             @csrf
                                             @method('DELETE')

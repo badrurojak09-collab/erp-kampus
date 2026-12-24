@@ -15,15 +15,15 @@
     @include('partials.compro-nav')
 
     <main class="flex-1">
-        <section class="compro-hero border-b py-12 sm:py-16" style="border-color: var(--tema-garis);">
+        <section class="compro-hero compro-section border-b" style="border-color: var(--tema-garis);">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-utama);">
+                <p class="poles-eyebrow" style="color: var(--tema-utama);">
                     Warta Kampus
                 </p>
-                <h1 class="font-editorial mt-2 text-3xl font-bold tracking-tight sm:text-5xl" style="color: var(--tema-judul);">
+                <h1 class="poles-display-xl mt-3" style="color: var(--tema-judul);">
                     Berita &amp; Agenda
                 </h1>
-                <p class="mt-3 max-w-2xl text-sm leading-relaxed sm:text-base" style="color: var(--tema-teks-lembut);">
+                <p class="poles-body-lg mt-4 max-w-2xl" style="color: var(--tema-teks-lembut);">
                     Kabar terbaru, kegiatan akademik, dan agenda mendatang di lingkungan {{ $sistem->nama_institusi }}.
                 </p>
 
@@ -50,7 +50,7 @@
                         <input type="search" name="q" value="{{ $cari }}" placeholder="Cari judul berita atau agenda..."
                                class="w-full rounded-xl border px-3.5 py-2 text-sm sm:w-72"
                                style="border-color: var(--tema-garis-kuat); background-color: var(--tema-permukaan);">
-                        <button type="submit" class="compro-btn-primary shrink-0 rounded-xl px-4 py-2 text-sm font-semibold">
+                        <button type="submit" class="compro-btn-primary shrink-0 rounded-full px-4 py-2.5 text-sm font-medium">
                             Cari
                         </button>
                     </form>
@@ -90,7 +90,7 @@
                                 @endif
                             </a>
 
-                            <div class="flex flex-1 flex-col p-5">
+                            <div class="flex flex-1 flex-col p-6">
                                 <div class="flex flex-wrap items-center gap-2 text-xs">
                                     <span class="rounded-full px-2.5 py-0.5 font-semibold"
                                           style="background-color: var(--tema-utama-lembut); color: var(--tema-utama-gelap);">
@@ -101,7 +101,7 @@
                                     </time>
                                 </div>
 
-                                <h2 class="font-editorial mt-3 text-xl font-bold leading-snug" style="color: var(--tema-judul);">
+                                <h2 class="poles-heading-md mt-3" style="color: var(--tema-judul);">
                                     <a href="{{ route('berita.show', $item->slug) }}" class="hover:underline hover:underline-offset-4">
                                         {{ $item->judul }}
                                     </a>
@@ -127,9 +127,9 @@
             @else
                 <div class="rounded-2xl border p-12 text-center"
                      style="border-color: var(--tema-garis); background-color: var(--tema-permukaan);">
-                    <p class="font-editorial text-xl font-bold" style="color: var(--tema-judul);">Belum ada publikasi yang ditemukan</p>
+                    <p class="poles-heading-md" style="color: var(--tema-judul);">Belum ada publikasi yang ditemukan</p>
                     <p class="mt-2 text-sm" style="color: var(--tema-teks-lembut);">Coba ubah filter atau kata kunci pencarian Anda.</p>
-                    <a href="{{ route('beranda') }}" class="compro-btn-outline mt-6 inline-flex rounded-xl px-4 py-2 text-sm font-semibold">
+                    <a href="{{ route('beranda') }}" class="compro-btn-outline mt-6 inline-flex rounded-full px-4 py-2.5 text-sm font-medium">
                         Kembali ke Beranda
                     </a>
                 </div>

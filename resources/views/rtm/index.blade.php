@@ -29,9 +29,9 @@
             </div>
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Tanggal</th>
@@ -45,12 +45,11 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($rtm as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 font-medium text-slate-800">{{ $item->tanggal?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->tahunAkademik?->label ?? '-' }}</td>
-                                <td class="px-5 py-3 text-slate-700">{{ \Illuminate\Support\Str::limit($item->agenda, 100) }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ \Illuminate\Support\Str::limit($item->peserta ?? '-', 60) }}</td>
-                                <td class="px-5 py-3 text-right text-slate-600">{{ $item->tindak_lanjut_count }}</td>
-                                <td class="px-5 py-3 text-right">
+                                <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $item->tanggal?->format('d/m/Y') }} &middot; {{ \Illuminate\Support\Str::limit($item->agenda, 100) }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Tahun Akademik">{{ $item->tahunAkademik?->label ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Peserta">{{ \Illuminate\Support\Str::limit($item->peserta ?? '-', 60) }}</td>
+                                <td class="px-5 py-3 text-right text-slate-600" data-label="Tindak Lanjut">{{ $item->tindak_lanjut_count }}</td>
+                                <td class="px-5 py-3 text-right" data-label="Aksi">
                                     <div class="flex justify-end gap-2">
                                         <a href="{{ route('rtm.show', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Detail</a>
                                         <a href="{{ route('rtm.pdf', $item) }}" target="_blank" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">PDF</a>

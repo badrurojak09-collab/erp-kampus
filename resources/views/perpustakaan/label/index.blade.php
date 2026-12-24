@@ -106,9 +106,9 @@
                     <div class="flex flex-1 items-start gap-3 p-3">
                         <div class="shrink-0 rounded-lg border border-slate-200 bg-white p-1.5">
                             @if ($qrUri)
-                                <img src="{{ $qrUri }}" alt="QR {{ $item->kode_inventaris }}" class="h-20 w-20">
+                                <img src="{{ $qrUri }}" alt="QR {{ $item->kode_inventaris }}" class="h-28 w-28">
                             @else
-                                <div class="flex h-20 w-20 items-center justify-center text-xs text-slate-400">QR</div>
+                                <div class="flex h-28 w-28 items-center justify-center text-xs text-slate-400">QR</div>
                             @endif
                         </div>
                         <div class="min-w-0 flex-1 space-y-1">

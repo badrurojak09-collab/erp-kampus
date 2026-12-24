@@ -44,9 +44,9 @@
             @endif
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Tanggal</th>
@@ -62,18 +62,18 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($temuan as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 text-slate-600">{{ $item->tanggal?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->periode?->nama ?? '-' }}</td>
-                                <td class="px-5 py-3 font-medium text-slate-800">{{ \Illuminate\Support\Str::limit($item->uraian, 90) }}</td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3 text-slate-600" data-label="Tanggal">{{ $item->tanggal?->format('d/m/Y') }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Periode">{{ $item->periode?->nama ?? '-' }}</td>
+                                <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ \Illuminate\Support\Str::limit($item->uraian, 90) }}</td>
+                                <td class="px-5 py-3" data-label="Kategori">
                                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $item->kategori === 'mayor' ? 'bg-rose-100 text-rose-800' : ($item->kategori === 'minor' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600') }}">{{ $item->label_kategori }}</span>
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->prodi?->nama_lengkap ?? $item->unitKerja?->nama ?? 'Institusi' }}</td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3 text-slate-600" data-label="Unit / Prodi">{{ $item->prodi?->nama_lengkap ?? $item->unitKerja?->nama ?? 'Institusi' }}</td>
+                                <td class="px-5 py-3" data-label="Status">
                                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $item->status === 'selesai' ? 'bg-emerald-100 text-emerald-800' : ($item->status === 'dalam_perbaikan' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800') }}">{{ $item->label_status }}</span>
                                 </td>
-                                <td class="px-5 py-3 text-right text-slate-600">{{ $item->tindakan_count }}</td>
-                                <td class="px-5 py-3 text-right">
+                                <td class="px-5 py-3 text-right text-slate-600" data-label="Tindakan">{{ $item->tindakan_count }}</td>
+                                <td class="px-5 py-3 text-right" data-label="Aksi">
                                     <a href="{{ route('ami.temuan.show', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Detail</a>
                                 </td>
                             </tr>

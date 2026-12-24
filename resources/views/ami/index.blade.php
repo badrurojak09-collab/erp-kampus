@@ -38,13 +38,13 @@
         </div>
     @endif
 
-    <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="poles-card mb-6 overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 class="text-sm font-semibold text-slate-900">Periode Audit</h2>
+            <h2 class="poles-heading-md">Periode Audit</h2>
             <a href="{{ route('ami.periode.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Kelola periode</a>
         </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-5 py-3">Nama Periode</th>
@@ -59,13 +59,13 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($periode as $item)
                         <tr class="hover:bg-slate-50">
-                            <td class="px-5 py-3 font-medium text-slate-800">{{ $item->nama }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->tahun }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
-                            <td class="px-5 py-3"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span></td>
-                            <td class="px-5 py-3 text-right text-slate-600">{{ $item->tugas_count }}</td>
-                            <td class="px-5 py-3 text-right text-slate-600">{{ $item->instrumen_count }}</td>
-                            <td class="px-5 py-3 text-right text-slate-600">{{ $item->temuan_count }}</td>
+                            <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $item->nama }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Tahun">{{ $item->tahun }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Jadwal">{{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="px-5 py-3" data-label="Status"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ $item->label_status }}</span></td>
+                            <td class="px-5 py-3 text-right text-slate-600" data-label="Tugas">{{ $item->tugas_count }}</td>
+                            <td class="px-5 py-3 text-right text-slate-600" data-label="Instrumen">{{ $item->instrumen_count }}</td>
+                            <td class="px-5 py-3 text-right text-slate-600" data-label="Temuan">{{ $item->temuan_count }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="7" class="px-5 py-6 text-center text-slate-500">Belum ada periode AMI.</td></tr>
@@ -75,13 +75,13 @@
         </div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="poles-card overflow-hidden">
         <div class="border-b border-slate-100 px-5 py-4">
-            <h2 class="text-sm font-semibold text-slate-900">Kegiatan Audit (Data Lama)</h2>
+            <h2 class="poles-heading-md">Kegiatan Audit (Data Lama)</h2>
             <p class="text-xs text-slate-500">Data kegiatan audit yang tercatat sebelum modul AMI lengkap.</p>
         </div>
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                 <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                     <tr>
                         <th class="px-5 py-3">Nama Kegiatan</th>
@@ -95,12 +95,12 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($audit as $item)
                         <tr class="hover:bg-slate-50">
-                            <td class="px-5 py-3 font-medium text-slate-800">{{ $item->nama }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->akreditasiProdi ? ($item->akreditasiProdi->peringkat.' - '.$item->akreditasiProdi->lembaga) : '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->tahun }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $item->label_status }}</td>
+                            <td class="tabel-kartu-judul px-5 py-3 font-medium text-slate-800">{{ $item->nama }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Program Studi">{{ $item->prodi?->nama_lengkap ?? 'Institusi' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Akreditasi">{{ $item->akreditasiProdi ? ($item->akreditasiProdi->peringkat.' - '.$item->akreditasiProdi->lembaga) : '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Tahun">{{ $item->tahun }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Jadwal">{{ $item->tanggal_mulai?->format('d/m/Y') ?? '-' }} s.d. {{ $item->tanggal_selesai?->format('d/m/Y') ?? '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600" data-label="Status">{{ $item->label_status }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="px-5 py-6 text-center text-slate-500">Belum ada kegiatan audit lama.</td></tr>

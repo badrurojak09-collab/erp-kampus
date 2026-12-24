@@ -38,33 +38,33 @@
                         @endif
                     </div>
 
-                    <h1 class="font-editorial mt-4 text-3xl font-bold leading-tight tracking-tight sm:text-4xl lg:text-5xl"
+                    <h1 class="poles-display-xl mt-4 sm:text-5xl"
                         style="color: var(--tema-judul);">
                         {{ $artikel->judul }}
                     </h1>
 
                     @if ($artikel->ringkasan)
-                        <p class="mt-5 text-base leading-relaxed sm:text-lg" style="color: var(--tema-teks-lembut);">
+                        <p class="poles-body-lg mt-5 sm:text-lg" style="color: var(--tema-teks-lembut);">
                             {{ $artikel->ringkasan }}
                         </p>
                     @endif
                 </header>
 
                 @if ($artikel->tipe === 'agenda' && ($artikel->tanggal_acara || $artikel->waktu_acara || $artikel->lokasi))
-                    <div class="mt-8 grid gap-4 rounded-2xl border p-5 sm:grid-cols-3"
+                    <div class="poles-card-cream mt-8 grid gap-4 p-6 sm:grid-cols-3"
                          style="border-color: var(--tema-utama-garis); background-color: var(--tema-utama-paling-lembut);">
                         <div>
-                            <p class="text-[0.68rem] font-semibold uppercase tracking-[0.14em]" style="color: var(--tema-utama);">Tanggal Acara</p>
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">Tanggal Acara</p>
                             <p class="mt-1 text-sm font-semibold" style="color: var(--tema-judul);">
                                 {{ $artikel->tanggal_acara?->translatedFormat('d F Y') ?? '-' }}
                             </p>
                         </div>
                         <div>
-                            <p class="text-[0.68rem] font-semibold uppercase tracking-[0.14em]" style="color: var(--tema-utama);">Waktu</p>
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">Waktu</p>
                             <p class="mt-1 text-sm font-semibold" style="color: var(--tema-judul);">{{ $artikel->waktu_acara ?: '-' }}</p>
                         </div>
                         <div>
-                            <p class="text-[0.68rem] font-semibold uppercase tracking-[0.14em]" style="color: var(--tema-utama);">Lokasi</p>
+                            <p class="poles-eyebrow" style="color: var(--tema-utama);">Lokasi</p>
                             <p class="mt-1 text-sm font-semibold" style="color: var(--tema-judul);">{{ $artikel->lokasi ?: '-' }}</p>
                         </div>
                     </div>
@@ -76,9 +76,8 @@
                     </figure>
                 @endif
 
-                <div class="mt-10 rounded-2xl border p-6 sm:p-10"
-                     style="border-color: var(--tema-garis); background-color: var(--tema-permukaan);">
-                    <div class="space-y-5 whitespace-pre-line text-base leading-[1.9]" style="color: var(--tema-teks);">
+                <div class="poles-card mt-10 p-6 sm:p-10">
+                    <div class="space-y-5 whitespace-pre-line text-[15px] leading-[1.9] sm:text-base" style="color: var(--tema-teks);">
                         {{ $artikel->isi }}
                     </div>
                 </div>
@@ -88,7 +87,7 @@
         @if ($terkait->isNotEmpty())
             <section class="border-t py-14" style="border-color: var(--tema-garis); background-color: var(--tema-latar-lembut);">
                 <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <h2 class="font-editorial text-2xl font-bold" style="color: var(--tema-judul);">
+                    <h2 class="poles-display-lg" style="color: var(--tema-judul);">
                         {{ $artikel->label_tipe }} Lainnya
                     </h2>
                     <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -97,7 +96,7 @@
                                 <time datetime="{{ $item->tanggal_publikasi?->toDateString() }}" class="text-xs" style="color: var(--tema-teks-redup);">
                                     {{ $item->tanggal_publikasi?->translatedFormat('d F Y') ?? $item->tanggal_publikasi?->format('d/m/Y') }}
                                 </time>
-                                <h3 class="font-editorial mt-2 text-lg font-bold leading-snug" style="color: var(--tema-judul);">
+                                <h3 class="poles-heading-md mt-2" style="color: var(--tema-judul);">
                                     {{ $item->judul }}
                                 </h3>
                                 <p class="mt-2 line-clamp-2 text-sm" style="color: var(--tema-teks-lembut);">

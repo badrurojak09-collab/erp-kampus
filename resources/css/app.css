@@ -777,3 +777,505 @@
     }
 }
 }
+
+/*
+|--------------------------------------------------------------------------
+| Standar Tampilan Poles 2 (Referensi Stripe, Dipetakan ke Tema Proyek)
+|--------------------------------------------------------------------------
+| Semua token warna memakai variabel --tema-* sehingga pengalihan tema di
+| Pengaturan Sistem tetap berlaku. Tidak ada warna ungu/indigo Stripe yang
+| ditulis langsung sebagai warna utama.
+*/
+:root {
+    --poles-primary: var(--tema-utama);
+    --poles-primary-deep: var(--tema-utama-hover);
+    --poles-primary-press: var(--tema-utama-gelap);
+    --poles-primary-soft: var(--tema-utama-garis);
+    --poles-primary-subdued: var(--tema-utama-lembut);
+    --poles-primary-faint: var(--tema-utama-paling-lembut);
+    --poles-ink: var(--tema-judul);
+    --poles-ink-secondary: var(--tema-teks);
+    --poles-ink-mute: var(--tema-teks-lembut);
+    --poles-ink-faint: var(--tema-teks-redup);
+    --poles-canvas: var(--tema-permukaan);
+    --poles-canvas-soft: var(--tema-latar-lembut);
+    --poles-canvas-cream: var(--tema-latar);
+    --poles-hairline: var(--tema-garis);
+    --poles-hairline-strong: var(--tema-garis-kuat);
+    --poles-accent: var(--tema-emas);
+    --poles-on-primary: #fffdf8;
+    --poles-font: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+    --poles-radius-xs: 4px;
+    --poles-radius-sm: 6px;
+    --poles-radius-md: 8px;
+    --poles-radius-lg: 12px;
+    --poles-radius-xl: 16px;
+    --poles-radius-pill: 9999px;
+    --poles-space-1: 2px;
+    --poles-space-2: 4px;
+    --poles-space-3: 8px;
+    --poles-space-4: 12px;
+    --poles-space-5: 16px;
+    --poles-space-6: 24px;
+    --poles-space-7: 32px;
+    --poles-space-8: 64px;
+    --poles-shadow-card: 0 1px 2px rgb(30 35 28 / 0.04), 0 12px 32px -26px rgb(30 35 28 / 0.32);
+    --poles-shadow-lift: 0 2px 6px rgb(30 35 28 / 0.05), 0 24px 48px -28px color-mix(in srgb, var(--poles-primary-press) 34%, transparent);
+    --poles-shadow-dark: 0 24px 60px -36px color-mix(in srgb, var(--poles-primary-press) 70%, transparent);
+    --radius-kontrol: 0.5rem;
+}
+
+@media screen {
+    body {
+        font-family: var(--poles-font);
+        font-size: 15px;
+        line-height: 1.5;
+        color: var(--poles-ink-secondary);
+        background-color: var(--poles-canvas-cream);
+    }
+
+    main {
+        font-size: 15px;
+    }
+
+    .font-editorial {
+        font-family: var(--poles-font);
+    }
+
+    /* Skala tipografi: display tipis dengan tracking negatif. */
+    .poles-display-xxl,
+    .poles-display-xl,
+    .poles-display-lg,
+    .poles-display-md,
+    .poles-heading-lg,
+    .poles-heading-md {
+        font-family: var(--poles-font);
+        font-weight: 300;
+        text-wrap: balance;
+        color: var(--poles-ink);
+    }
+
+    .poles-display-xxl {
+        font-size: clamp(2.5rem, 6.2vw, 3.5rem);
+        line-height: 1.03;
+        letter-spacing: -0.04em;
+    }
+
+    .poles-display-xl {
+        font-size: clamp(2.1rem, 5vw, 3rem);
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+    }
+
+    .poles-display-lg {
+        font-size: clamp(1.7rem, 3.5vw, 2rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+    }
+
+    .poles-display-md {
+        font-size: clamp(1.35rem, 2.5vw, 1.625rem);
+        line-height: 1.12;
+        letter-spacing: -0.015em;
+    }
+
+    .poles-heading-lg {
+        font-size: 1.375rem;
+        line-height: 1.1;
+        letter-spacing: -0.012em;
+    }
+
+    .poles-heading-md {
+        font-size: 1.25rem;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
+    }
+
+    .poles-body-lg {
+        font-size: 16px;
+        line-height: 1.55;
+        color: var(--poles-ink-mute);
+    }
+
+    .poles-body {
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--poles-ink-secondary);
+    }
+
+    .poles-caption {
+        font-size: 13px;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+        color: var(--poles-ink-mute);
+    }
+
+    .poles-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 10px;
+        font-weight: 500;
+        line-height: 1.15;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--poles-primary);
+    }
+
+    /* Angka uang, nilai, dan rekap selalu memakai tabular figure. */
+    .poles-tabular,
+    .dashboard-stat,
+    .tabular-nums,
+    main table th,
+    main table td,
+    .compro-band-dark .tabular-nums {
+        font-variant-numeric: tabular-nums;
+        font-feature-settings: 'tnum';
+    }
+
+    /* Kartu: putih di atas krem, hairline 1px, radius 16px, shadow halus. */
+    .poles-card,
+    .poles-card-cream,
+    .poles-card-dark,
+    .poles-card-soft {
+        border-radius: var(--poles-radius-xl);
+        border: 1px solid var(--poles-hairline);
+    }
+
+    .poles-card {
+        background-color: var(--poles-canvas);
+        color: var(--poles-ink-secondary);
+        box-shadow: var(--poles-shadow-card);
+    }
+
+    .poles-card-cream {
+        background:
+            radial-gradient(ellipse 70% 80% at 100% 0%, color-mix(in srgb, var(--poles-accent) 12%, transparent), transparent 62%),
+            var(--poles-canvas-soft);
+        color: var(--poles-ink-secondary);
+        box-shadow: var(--poles-shadow-card);
+    }
+
+    .poles-card-soft {
+        background-color: color-mix(in srgb, var(--poles-canvas-soft) 72%, var(--poles-canvas));
+        color: var(--poles-ink-secondary);
+        box-shadow: var(--poles-shadow-card);
+    }
+
+    .poles-card-dark {
+        border-color: color-mix(in srgb, var(--poles-primary-press) 55%, transparent);
+        background:
+            radial-gradient(ellipse 62% 90% at 96% 0%, color-mix(in srgb, var(--poles-accent) 26%, transparent), transparent 58%),
+            linear-gradient(145deg, var(--poles-primary) 0%, var(--poles-primary-press) 100%);
+        color: var(--poles-on-primary);
+        box-shadow: var(--poles-shadow-dark);
+    }
+
+    .poles-card-pad {
+        padding: 24px;
+    }
+
+    @media (min-width: 1024px) {
+        .poles-card-pad {
+            padding: 32px;
+        }
+    }
+
+    .poles-card-hover {
+        transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .poles-card-hover:hover {
+        transform: translateY(-2px);
+        border-color: var(--poles-primary-soft);
+        box-shadow: var(--poles-shadow-lift);
+    }
+
+    /* Tombol pill untuk aksi utama; warna tetap dari variabel tema. */
+    .poles-btn,
+    .compro-btn-primary,
+    .compro-btn-outline,
+    .compro-filter-pill {
+        border-radius: var(--poles-radius-pill);
+    }
+
+    .poles-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 8px 18px;
+        border: 1px solid transparent;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .poles-btn-primary {
+        background-color: var(--poles-primary);
+        color: var(--poles-on-primary);
+        box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--poles-primary-press) 75%, transparent);
+    }
+
+    .poles-btn-primary:hover {
+        background-color: var(--poles-primary-deep);
+        transform: translateY(-1px);
+    }
+
+    .poles-btn-primary:active {
+        background-color: var(--poles-primary-press);
+    }
+
+    .poles-btn-secondary {
+        border-color: var(--poles-hairline-strong);
+        background-color: var(--poles-canvas);
+        color: var(--poles-primary-deep);
+    }
+
+    .poles-btn-secondary:hover {
+        border-color: var(--poles-primary);
+        background-color: var(--poles-primary-faint);
+    }
+
+    .poles-btn-on-dark {
+        background-color: var(--poles-canvas);
+        color: var(--poles-primary-press);
+    }
+
+    .poles-btn-on-dark:hover {
+        background-color: var(--poles-canvas-soft);
+    }
+
+    main a.bg-indigo-600,
+    main button.bg-indigo-600,
+    main a.bg-slate-800,
+    main button.bg-slate-800 {
+        border-radius: var(--poles-radius-pill);
+        padding-left: 1.1rem;
+        padding-right: 1.1rem;
+    }
+
+    /* Kartu dan angka dasbor memakai ritme Stripe tanpa mengubah perilaku. */
+    main .dashboard-stat {
+        border-radius: var(--poles-radius-xl);
+        border-color: var(--poles-hairline);
+        background-color: var(--poles-canvas);
+        box-shadow: var(--poles-shadow-card);
+        border-top: 2px solid color-mix(in srgb, var(--poles-primary) 55%, var(--poles-hairline));
+    }
+
+    main .dashboard-stat p:last-child,
+    .poles-stat-number {
+        font-family: var(--poles-font);
+        font-weight: 300;
+        letter-spacing: -0.03em;
+    }
+
+    /* Tabel: header rapi, hairline, hover, angka kanan tabular. */
+    main table thead th {
+        font-size: 0.65rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--poles-ink-mute);
+    }
+
+    main table tbody tr {
+        transition: background-color 140ms ease;
+    }
+
+    main table tbody tr:hover {
+        background-color: color-mix(in srgb, var(--poles-canvas-soft) 78%, transparent);
+    }
+
+    main table tbody td,
+    main table thead th {
+        border-color: color-mix(in srgb, var(--poles-hairline) 82%, transparent);
+    }
+
+    /* Kartu tabel di HP: tabel SPMI tetap terbaca tanpa geser ke samping. */
+    @media screen and (max-width: 767px) {
+        .overflow-x-auto > table.tabel-kartu {
+            display: block;
+            width: 100%;
+            min-width: 0 !important;
+        }
+
+        .overflow-x-auto > table.tabel-kartu thead {
+            display: none;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody,
+        .overflow-x-auto > table.tabel-kartu tbody tr {
+            display: block;
+            width: 100%;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody tr {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid var(--poles-hairline);
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody tr:last-child {
+            border-bottom: 0;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 0.75rem;
+            width: auto;
+            padding: 0.22rem 0;
+            border: 0;
+            text-align: right;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td::before {
+            content: attr(data-label);
+            flex: 0 0 auto;
+            max-width: 48%;
+            text-align: left;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--poles-ink-mute);
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td:not([data-label])::before {
+            display: none;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td.tabel-kartu-judul {
+            display: block;
+            padding: 0 0 0.35rem;
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--poles-ink);
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td.tabel-kartu-judul::before,
+        .overflow-x-auto > table.tabel-kartu tbody td[colspan]::before {
+            display: none;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td[colspan] {
+            display: block;
+            padding: 0.65rem 0;
+            text-align: center;
+        }
+
+        .overflow-x-auto > table.tabel-kartu tbody td > .flex {
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+    }
+
+    /* Landing page: mesh lembut di hero, section lega, kartu cream/gelap. */
+    .compro-hero {
+        background:
+            radial-gradient(ellipse 56% 72% at 8% 8%, color-mix(in srgb, var(--tema-emas) 22%, transparent), transparent 62%),
+            radial-gradient(ellipse 50% 68% at 92% 10%, color-mix(in srgb, var(--tema-utama) 16%, transparent), transparent 64%),
+            radial-gradient(ellipse 46% 58% at 56% 0%, color-mix(in srgb, var(--tema-utama-lembut) 85%, transparent), transparent 70%),
+            linear-gradient(180deg, var(--tema-latar-lembut) 0%, var(--tema-latar) 100%);
+    }
+
+    .compro-hero-pattern {
+        opacity: 0.3;
+        background-size: 56px 56px;
+    }
+
+    .compro-band-cream {
+        border-top: 1px solid var(--tema-garis);
+        border-bottom: 1px solid var(--tema-garis);
+        background:
+            radial-gradient(ellipse 60% 80% at 88% 0%, color-mix(in srgb, var(--tema-emas) 14%, transparent), transparent 58%),
+            var(--tema-latar-lembut);
+        color: var(--tema-teks);
+    }
+
+    .compro-band-dark {
+        background:
+            radial-gradient(ellipse 60% 90% at 92% 0%, color-mix(in srgb, var(--tema-emas) 22%, transparent), transparent 58%),
+            linear-gradient(145deg, var(--tema-utama) 0%, var(--tema-utama-gelap) 100%);
+        color: #fffdf8;
+    }
+
+    .compro-card {
+        border: 1px solid var(--poles-hairline);
+        border-radius: var(--poles-radius-xl);
+        background-color: var(--poles-canvas);
+        box-shadow: var(--poles-shadow-card);
+    }
+
+    .compro-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--poles-primary-soft);
+        box-shadow: var(--poles-shadow-lift);
+    }
+
+    .compro-card-cream {
+        border: 1px solid var(--poles-hairline);
+        border-radius: var(--poles-radius-xl);
+        background-color: var(--poles-canvas-soft);
+        box-shadow: var(--poles-shadow-card);
+    }
+
+    .compro-section {
+        padding-top: clamp(3.5rem, 7vw, 6rem);
+        padding-bottom: clamp(3.5rem, 7vw, 6rem);
+    }
+
+    .compro-btn-primary {
+        min-height: 42px;
+        border-radius: var(--poles-radius-pill);
+        padding: 10px 20px;
+        font-weight: 500;
+    }
+
+    .compro-btn-outline {
+        min-height: 42px;
+        border-radius: var(--poles-radius-pill);
+        padding: 10px 20px;
+        font-weight: 500;
+    }
+
+    .compro-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: var(--poles-radius-pill);
+        padding: 5px 12px;
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .compro-accent-rule {
+        background: linear-gradient(90deg, var(--tema-emas), color-mix(in srgb, var(--tema-utama) 60%, var(--tema-emas)));
+    }
+
+    /* Form control mengikuti token hairline dan fokus tema. */
+    input:not([type='checkbox']):not([type='radio']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='reset']):not([type='color']):not([type='range']),
+    select,
+    textarea {
+        border-radius: var(--poles-radius-md);
+        border-color: var(--poles-hairline-strong);
+        background-color: var(--poles-canvas);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--poles-primary);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--poles-primary) 15%, transparent);
+    }
+}

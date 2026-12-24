@@ -67,9 +67,9 @@
             </div>
         </div>
 
-        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="poles-card overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                <table class="tabel-kartu min-w-full divide-y divide-slate-200 text-sm">
                     <thead class="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-5 py-3">Periode</th>
@@ -86,23 +86,23 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse ($instrumen as $item)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-5 py-3 text-slate-600">{{ $item->periode?->nama ?? '-' }}</td>
-                                <td class="px-5 py-3 text-slate-600">
+                                <td class="px-5 py-3 text-slate-600" data-label="Periode">{{ $item->periode?->nama ?? '-' }}</td>
+                                <td class="px-5 py-3 text-slate-600" data-label="Standar / Indikator">
                                     {{ $item->standar?->kode }} - {{ $item->standar?->nama }}
                                     @if ($item->indikator)<span class="block text-xs text-slate-500">{{ \Illuminate\Support\Str::limit($item->indikator->pernyataan, 60) }}</span>@endif
                                 </td>
-                                <td class="px-5 py-3 text-slate-600">{{ $item->unitKerja?->nama ?? $item->prodi?->nama_lengkap ?? 'Umum' }}</td>
-                                <td class="px-5 py-3 text-slate-700">
+                                <td class="px-5 py-3 text-slate-600" data-label="Unit / Prodi">{{ $item->unitKerja?->nama ?? $item->prodi?->nama_lengkap ?? 'Umum' }}</td>
+                                <td class="tabel-kartu-judul px-5 py-3 text-slate-700">
                                     {{ $item->pertanyaan }}
-                                    @if ($item->dasar_hukum)<span class="mt-1 block text-xs text-slate-500">Rujukan: {{ $item->dasar_hukum }}</span>@endif
-                                    @if ($item->temuan)<span class="mt-1 block text-xs text-rose-700">Temuan: {{ $item->temuan }}</span>@endif
+                                    @if ($item->dasar_hukum)<span class="mt-1 block text-xs font-medium text-slate-500">Rujukan: {{ $item->dasar_hukum }}</span>@endif
+                                    @if ($item->temuan)<span class="mt-1 block text-xs font-medium text-rose-700">Temuan: {{ $item->temuan }}</span>@endif
                                 </td>
-                                <td class="px-5 py-3 text-right text-slate-600">{{ number_format((float) $item->bobot, 2, ',', '.') }}</td>
-                                <td class="px-5 py-3">
+                                <td class="px-5 py-3 text-right text-slate-600" data-label="Bobot">{{ number_format((float) $item->bobot, 2, ',', '.') }}</td>
+                                <td class="px-5 py-3" data-label="Jawaban">
                                     <span class="rounded-full px-2 py-0.5 text-xs font-semibold {{ $item->jawaban === 'sesuai' ? 'bg-emerald-100 text-emerald-800' : ($item->jawaban === 'sebagian' ? 'bg-amber-100 text-amber-800' : ($item->jawaban === 'tidak_sesuai' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600')) }}">{{ $item->label_jawaban }}</span>
                                 </td>
                                 @if ($bisaKelola)
-                                    <td class="px-5 py-3 text-right">
+                                    <td class="px-5 py-3 text-right" data-label="Aksi">
                                         <div class="flex justify-end gap-2">
                                             <a href="{{ route('ami.instrumen.edit', $item) }}" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                             <form method="POST" action="{{ route('ami.instrumen.destroy', $item) }}" onsubmit="return confirm('Hapus butir instrumen ini?')">

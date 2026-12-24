@@ -73,7 +73,7 @@
             border: 0.75pt dashed #8fa396;
             background: #faf6ee;
             padding: 0;
-            height: 31mm;
+            height: 34mm;
             overflow: hidden;
         }
         .kartu-kepala {
@@ -97,7 +97,7 @@
             padding: 2mm;
         }
         .kolom-qr {
-            width: 21mm;
+            width: 25mm;
             text-align: center;
             padding-right: 1.2mm !important;
         }
@@ -108,8 +108,8 @@
             display: inline-block;
         }
         .bingkai-qr img {
-            width: 16.5mm;
-            height: 16.5mm;
+            width: 22mm;
+            height: 22mm;
             display: block;
         }
         .kolom-teks {
@@ -199,7 +199,7 @@
                                                 @if (! empty($item['qr']))
                                                     <img src="{{ $item['qr'] }}" alt="QR {{ $eksemplar->kode_inventaris }}">
                                                 @else
-                                                    <div style="width:16.5mm;height:16.5mm;line-height:16.5mm;font-size:6pt;color:#6b6559;">QR</div>
+                                                    <div style="width:22mm;height:22mm;line-height:22mm;font-size:6pt;color:#6b6559;">QR</div>
                                                 @endif
                                             </div>
                                         </td>

@@ -7,12 +7,12 @@
                         <img src="{{ $sistem->logo_url }}" alt="Logo {{ $sistem->nama_institusi }}"
                              class="h-12 w-12 rounded-xl bg-white object-contain p-1.5">
                     @else
-                        <span class="font-editorial flex h-12 w-12 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-base font-bold tracking-wider text-white">
+                        <span class="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-base font-semibold tracking-wider text-white">
                             {{ $sistem->inisial }}
                         </span>
                     @endif
                     <div>
-                        <p class="font-editorial text-lg font-bold leading-tight text-white">{{ $sistem->nama_institusi }}</p>
+                        <p class="text-lg font-medium leading-tight text-white">{{ $sistem->nama_institusi }}</p>
                         <p class="text-xs uppercase tracking-[0.16em] text-white/70">{{ $sistem->label_jenis }}</p>
                     </div>
                 </div>
@@ -25,7 +25,7 @@
                     <div class="mt-6 flex flex-wrap gap-2">
                         @foreach ($sistem->sosial_media_tampil as $label => $url)
                             <a href="{{ $url }}" target="_blank" rel="noopener noreferrer"
-                               class="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/45 hover:bg-white/15">
+                               class="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-white/90 transition-colors hover:border-white/45 hover:bg-white/15">
                                 <span>{{ $label }}</span>
                                 <svg viewBox="0 0 16 16" fill="currentColor" class="h-3 w-3 opacity-70" aria-hidden="true">
                                     <path fill-rule="evenodd" d="M4.22 11.78a.75.75 0 0 1 0-1.06L9.44 5.5H5.75a.75.75 0 0 1 0-1.5h5.5a.75.75 0 0 1 .75.75v5.5a.75.75 0 0 1-1.5 0V6.56l-5.22 5.22a.75.75 0 0 1-1.06 0Z" clip-rule="evenodd"/>
@@ -37,7 +37,7 @@
             </div>
 
             <div class="lg:col-span-3">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-emas);">Tautan Cepat</h2>
+                <h2 class="poles-eyebrow" style="color: var(--tema-emas);">Tautan Cepat</h2>
                 <ul class="mt-5 space-y-2.5 text-sm">
                     @foreach ($cms->quick_links_tampil as $tautan)
                         <li>
@@ -50,7 +50,7 @@
             </div>
 
             <div class="lg:col-span-4">
-                <h2 class="text-xs font-semibold uppercase tracking-[0.18em]" style="color: var(--tema-emas);">Kontak Resmi</h2>
+                <h2 class="poles-eyebrow" style="color: var(--tema-emas);">Kontak Resmi</h2>
                 <dl class="mt-5 space-y-4 text-sm text-white/80">
                     <div>
                         <dt class="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white/55">Alamat Kampus</dt>

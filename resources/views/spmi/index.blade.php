@@ -3,80 +3,10 @@
 @section('judul', 'Dasbor SPMI & AMI')
 
 @section('konten')
-    <style>
-        /* Di HP, baris tabel dasbor jadi kartu bertumpuk supaya semua kolom terbaca tanpa digeser. */
-        @media screen and (max-width: 767px) {
-            .overflow-x-auto > table.tabel-kartu {
-                display: block;
-                width: 100%;
-                min-width: 0;
-            }
-
-            .overflow-x-auto > table.tabel-kartu thead {
-                display: none;
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody,
-            .overflow-x-auto > table.tabel-kartu tbody tr {
-                display: block;
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody tr {
-                padding: 0.7rem 1rem;
-                border-bottom: 1px solid var(--tema-garis);
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody tr:last-child {
-                border-bottom: 0;
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody td {
-                display: flex;
-                align-items: baseline;
-                justify-content: space-between;
-                gap: 0.75rem;
-                width: auto;
-                padding: 0.2rem 0;
-                border: 0;
-                text-align: right;
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody td::before {
-                content: attr(data-label);
-                flex: 0 0 auto;
-                max-width: 48%;
-                text-align: left;
-                font-size: 0.68rem;
-                font-weight: 700;
-                letter-spacing: 0.075em;
-                text-transform: uppercase;
-                color: var(--tema-teks-lembut);
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody td.tabel-kartu-judul {
-                display: block;
-                padding: 0 0 0.3rem;
-                text-align: left;
-                font-size: 0.9rem;
-                font-weight: 600;
-                color: var(--tema-teks);
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody td.tabel-kartu-judul::before,
-            .overflow-x-auto > table.tabel-kartu tbody td[colspan]::before {
-                display: none;
-            }
-
-            .overflow-x-auto > table.tabel-kartu tbody td[colspan] {
-                display: block;
-                padding: 0.6rem 0;
-                text-align: center;
-            }
-        }
-    </style>
-    <div class="mb-5 rounded-2xl border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-900">
-        <p class="font-semibold">Sistem Penjaminan Mutu Internal (SPMI) &amp; Audit Mutu Internal (AMI)</p>
-        <p class="mt-1 text-xs text-indigo-800">
+    <div class="poles-card-cream mb-6 p-5 text-sm text-slate-800">
+        <p class="poles-eyebrow">Mutu Pendidikan</p>
+        <p class="poles-heading-md mt-2">Sistem Penjaminan Mutu Internal (SPMI) &amp; Audit Mutu Internal (AMI)</p>
+        <p class="poles-caption mt-2 max-w-3xl">
             Satu tempat untuk standar mutu, dokumen mutu, siklus PPEPP, audit mutu internal, rapat tinjauan manajemen, dan akreditasi.
         </p>
     </div>
@@ -88,10 +18,10 @@
             ['judul' => 'Siklus PPEPP Berjalan', 'nilai' => $ringkasan['siklus_berjalan'], 'ket' => 'dari '.$ringkasan['siklus'].' siklus', 'warna' => 'text-amber-600'],
             ['judul' => 'Temuan AMI Terbuka', 'nilai' => $ringkasan['temuan_terbuka'], 'ket' => $ringkasan['temuan_selesai'].' temuan selesai', 'warna' => 'text-rose-600'],
         ] as $kartu)
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <p class="text-sm text-slate-500">{{ $kartu['judul'] }}</p>
-                <p class="mt-2 text-3xl font-bold {{ $kartu['warna'] }}">{{ number_format($kartu['nilai'], 0, ',', '.') }}</p>
-                <p class="text-xs text-slate-500">{{ $kartu['ket'] }}</p>
+            <div class="poles-card p-6 shadow-sm">
+                <p class="poles-caption font-medium">{{ $kartu['judul'] }}</p>
+                <p class="poles-stat-number poles-tabular mt-2 text-3xl {{ $kartu['warna'] }}">{{ number_format($kartu['nilai'], 0, ',', '.') }}</p>
+                <p class="poles-caption mt-1">{{ $kartu['ket'] }}</p>
             </div>
         @endforeach
     </div>
@@ -112,18 +42,18 @@
 
     @if ($bisaKelola)
         <div class="mb-6 flex flex-wrap gap-2">
-            <a href="{{ route('spmi.standar.create') }}" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Tambah Standar Mutu</a>
-            <a href="{{ route('spmi.dokumen.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Unggah Dokumen Mutu</a>
-            <a href="{{ route('spmi.siklus.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Buat Siklus PPEPP</a>
-            <a href="{{ route('ami.periode.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Buat Periode AMI</a>
-            <a href="{{ route('rtm.create') }}" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Jadwalkan RTM</a>
+            <a href="{{ route('spmi.standar.create') }}" class="poles-btn poles-btn-primary">Tambah Standar Mutu</a>
+            <a href="{{ route('spmi.dokumen.create') }}" class="poles-btn poles-btn-secondary">Unggah Dokumen Mutu</a>
+            <a href="{{ route('spmi.siklus.create') }}" class="poles-btn poles-btn-secondary">Buat Siklus PPEPP</a>
+            <a href="{{ route('ami.periode.create') }}" class="poles-btn poles-btn-secondary">Buat Periode AMI</a>
+            <a href="{{ route('rtm.create') }}" class="poles-btn poles-btn-secondary">Jadwalkan RTM</a>
         </div>
     @endif
 
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h2 class="text-sm font-semibold text-slate-900">Capaian Standar Tahun Aktif</h2>
+        <div class="poles-card overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                <h2 class="poles-heading-md">Capaian Standar Tahun Aktif</h2>
                 @if ($siklusAktif)
                     <a href="{{ route('spmi.siklus.show', $siklusAktif) }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">{{ $siklusAktif->nama }}</a>
                 @endif
@@ -154,14 +84,14 @@
             </div>
         </div>
 
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h2 class="text-sm font-semibold text-slate-900">Progres Siklus PPEPP</h2>
+        <div class="poles-card overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                <h2 class="poles-heading-md">Progres Siklus PPEPP</h2>
                 <a href="{{ route('spmi.siklus.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua siklus</a>
             </div>
             <div class="space-y-3 p-5">
                 @forelse ($siklusBerjalan as $item)
-                    <div class="rounded-xl border border-slate-200 p-3">
+                    <div class="poles-card-soft p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <a href="{{ route('spmi.siklus.show', $item) }}" class="text-sm font-semibold text-slate-800 hover:text-indigo-700">{{ $item->nama }}</a>
                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{{ $item->label_status }}</span>
@@ -180,9 +110,9 @@
     </div>
 
     <div class="mt-6 grid gap-6 xl:grid-cols-2">
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                <h2 class="text-sm font-semibold text-slate-900">Akreditasi Program Studi</h2>
+        <div class="poles-card overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                <h2 class="poles-heading-md">Akreditasi Program Studi</h2>
                 <a href="{{ route('akreditasi.prodi.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Daftar prodi</a>
             </div>
             <div class="overflow-x-auto">
@@ -216,9 +146,9 @@
         </div>
 
         <div class="space-y-6">
-            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                    <h2 class="text-sm font-semibold text-slate-900">Jadwal Audit Mendatang</h2>
+            <div class="poles-card overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                    <h2 class="poles-heading-md">Jadwal Audit Mendatang</h2>
                     <a href="{{ route('ami.tugas.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua jadwal</a>
                 </div>
                 <ul class="divide-y divide-slate-100 text-sm">
@@ -233,9 +163,9 @@
                 </ul>
             </div>
 
-            <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-                    <h2 class="text-sm font-semibold text-slate-900">Jadwal RTM Mendatang</h2>
+            <div class="poles-card overflow-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+                    <h2 class="poles-heading-md">Jadwal RTM Mendatang</h2>
                     <a href="{{ route('rtm.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua RTM</a>
                 </div>
                 <ul class="divide-y divide-slate-100 text-sm">
@@ -252,9 +182,9 @@
         </div>
     </div>
 
-    <div class="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-            <h2 class="text-sm font-semibold text-slate-900">Dokumen Mutu Terbaru</h2>
+    <div class="poles-card mt-6 overflow-hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+            <h2 class="poles-heading-md">Dokumen Mutu Terbaru</h2>
             <a href="{{ route('spmi.dokumen.index') }}" class="text-xs font-medium text-indigo-600 hover:text-indigo-800">Semua dokumen</a>
         </div>
         <div class="overflow-x-auto">
