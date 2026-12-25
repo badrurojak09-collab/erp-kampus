@@ -110,6 +110,11 @@ class AppServiceProvider extends ServiceProvider
 
         Carbon::setLocale(config('app.locale'));
 
+        $uploadDir = public_path('uploads');
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+        @chmod($uploadDir, 0775);
         Gate::policy(Kurikulum::class, KurikulumPolicy::class);
         Gate::policy(Kelas::class, KelasPolicy::class);
         Gate::policy(Krs::class, KrsPolicy::class);
@@ -145,9 +150,21 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(LkdKegiatan::class, LkdKegiatanPolicy::class);
 
         Nilai::observe(NilaiObserver::class);
+
+        $uploadDir = public_path('uploads');
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+        @chmod($uploadDir, 0775);
         Kelas::observe(KelasObserver::class);
         RevisiNilai::observe(RevisiNilaiObserver::class);
         Pembayaran::observe(PembayaranObserver::class);
+
+        $uploadDir = public_path('uploads');
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0775, true);
+        }
+        @chmod($uploadDir, 0775);
         Tagihan::observe(TagihanObserver::class);
 
         Event::listen(RoleAttachedEvent::class, function (RoleAttachedEvent $event): void {

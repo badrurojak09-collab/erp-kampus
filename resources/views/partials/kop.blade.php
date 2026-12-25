@@ -25,6 +25,10 @@
             <tr>
                 @if ($logoKop)
                     <td class="kop-logo"><img src="{{ $logoKop }}" alt="Logo {{ $kopSistem->nama_institusi }}"></td>
+                @else
+                    <td class="kop-logo" style="background: var(--krem); display: flex; align-items: center; justify-content: center; color: var(--redup); font-size: 10px;">
+                        <span>Logo</span>
+                    </td>
                 @endif
                 <td class="kop-teks">
                     <p class="kop-jenis">{{ $kopSistem->label_jenis }}</p>
