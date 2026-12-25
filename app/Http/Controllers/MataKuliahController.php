@@ -81,7 +81,7 @@ class MataKuliahController extends Controller
      */
     private function daftarProdi(): Collection
     {
-        return Prodi::with('fakultas')->orderBy('nama')->get();
+        return Prodi::aktif()->with('fakultas')->orderBy('nama')->get();
     }
 
     /**

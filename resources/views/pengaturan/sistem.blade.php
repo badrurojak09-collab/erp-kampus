@@ -189,6 +189,13 @@
                         <input id="kehadiran_minimal" name="kehadiran_minimal" type="number" step="0.01" min="0" max="100" value="{{ old('kehadiran_minimal', $pengaturan->kehadiran_minimal ?? 75) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <p class="mt-1 text-xs text-slate-500">Default 75%. Dipakai untuk menandai syarat ujian; dapat juga diubah admin akademik di menu Pengaturan Nilai.</p>
                     </div>
+                    <div>
+                        <label for="ambang_peringatan_absen" class="mb-1 block text-sm font-medium text-slate-700">Ambang Peringatan Absen (poin)</label>
+                        <input id="ambang_peringatan_absen" name="ambang_peringatan_absen" type="number" min="0" max="100"
+                               value="{{ old('ambang_peringatan_absen', $pengaturan->ambang_peringatan_absen ?? 10) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 10 poin di bawah kehadiran minimal. Mahasiswa dengan kehadiran di bawah ambang minimal tetapi masih dalam rentang ini diberi status Peringatan.</p>
+                    </div>
                 </div>
             </div>
 
@@ -248,6 +255,17 @@
                                @checked(old('unggahan_drive', $pengaturan->unggahan_drive))>
                         Simpan unggahan ke Google Drive
                     </label>
+                </div>
+
+                <div class="mt-3 flex flex-wrap gap-2">
+                    <form method="POST" action="{{ route('pengaturan-sistem.google-drive.tes') }}">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Tes Koneksi Google Drive</button>
+                    </form>
+                    <form method="POST" action="{{ route('pengaturan-sistem.google-drive.sinkron') }}" onsubmit="return confirm('Unggah dokumen lama yang belum ada di Google Drive?');">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkronkan Dokumen ke Google Drive</button>
+                    </form>
                 </div>
             </div>
 

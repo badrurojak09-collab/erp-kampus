@@ -41,6 +41,7 @@ class PengaturanSistem extends Model
         'pertemuan_per_semester',
         'cuti_melahirkan_maks_hari',
         'kehadiran_minimal',
+        'ambang_peringatan_absen',
         'tahun_akademik_id',
         'denda_perpustakaan',
         'bkd_sks_pembimbing1',
@@ -97,6 +98,7 @@ class PengaturanSistem extends Model
             'pertemuan_per_semester' => 'integer',
             'cuti_melahirkan_maks_hari' => 'integer',
             'kehadiran_minimal' => 'float',
+            'ambang_peringatan_absen' => 'integer',
             'sosial_media' => 'array',
             'keunggulan' => 'array',
             'google_drive_kredensial' => 'encrypted',
@@ -128,6 +130,7 @@ class PengaturanSistem extends Model
                 'format_nim' => config('sistem.format_nim', '{tahun}{kode_prodi}{urut}'),
                 'pertemuan_per_semester' => config('sdm.pertemuan_per_semester', 16),
                 'cuti_melahirkan_maks_hari' => 180,
+                'ambang_peringatan_absen' => 10,
                 'denda_perpustakaan' => config('sistem.denda_perpustakaan', 1000),
                 'tema_aksen' => config('tema.default', 'hijau_hutan'),
             ],
@@ -344,6 +347,21 @@ class PengaturanSistem extends Model
         $nilai = static::aktif()->kehadiran_minimal;
 
         return $nilai !== null && $nilai !== '' ? (float) $nilai : 75.0;
+    }
+
+    /**
+     * Ambang peringatan presensi mahasiswa per mata kuliah (poin di bawah batas minimal).
+     */
+    public static function ambangPeringatanAbsen(): float
+    {
+        $nilai = static::aktif()->ambang_peringatan_absen;
+
+        return $nilai !== null && $nilai !== '' ? (float) $nilai : 10.0;
+    }
+
+    public static function ambangPeringatan(): float
+    {
+        return static::ambangPeringatanAbsen();
     }
 
     /**

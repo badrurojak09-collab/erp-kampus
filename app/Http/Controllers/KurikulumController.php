@@ -36,7 +36,7 @@ class KurikulumController extends Controller
 
         return view('siakad.kurikulum.form', [
             'kurikulum' => new Kurikulum,
-            'daftarProdi' => Prodi::orderBy('nama')->get(),
+            'daftarProdi' => Prodi::aktif()->orderBy('nama')->get(),
         ]);
     }
 
@@ -55,7 +55,7 @@ class KurikulumController extends Controller
 
         return view('siakad.kurikulum.form', [
             'kurikulum' => $kurikulum,
-            'daftarProdi' => Prodi::orderBy('nama')->get(),
+            'daftarProdi' => Prodi::aktif()->orderBy('nama')->get(),
         ]);
     }
 

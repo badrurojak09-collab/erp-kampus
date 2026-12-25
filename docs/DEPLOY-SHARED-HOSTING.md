@@ -398,6 +398,9 @@ cron tambahan.
   Akun demo: `sdm@kampus.test`. Ganti kata sandinya setelah instalasi.
 - Tabel `pegawai` menampung dosen dan tenaga kependidikan. Tabel `dosen` tetap
   menjadi sumber data akademik dan ditautkan lewat `dosen.pegawai_id`.
+- Akun pengguna dosen dibuat otomatis oleh `AkunDosenService`. Kata sandi awal
+  memakai tanggal lahir format `DDMMYYYY`; bila tanggal lahir kosong, fallback
+  yang dipakai adalah `Kampus123!`.
   Jalankan `php artisan migrate --force`; kolom baru boleh kosong sehingga data
   dosen lama tidak rusak.
 - Isi unit kerja dan jabatan lebih dulu, lalu data pegawai. Satu pegawai memakai

@@ -101,6 +101,13 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik'])
         Route::get('program-studi/{prodi}/edit', [ProdiController::class, 'edit'])->name('prodi.edit');
         Route::put('program-studi/{prodi}', [ProdiController::class, 'update'])->name('prodi.update');
         Route::delete('program-studi/{prodi}', [ProdiController::class, 'destroy'])->name('prodi.destroy');
+        Route::post('program-studi/{prodi}/toggle', [ProdiController::class, 'toggleAktif'])->name('prodi.toggle');
+        Route::post('program-studi/{prodi}/toggle-aktif', [ProdiController::class, 'toggleAktif'])->name('prodi.toggle-aktif');
+        Route::post('program-studi/{prodi}/toggleAktif', [ProdiController::class, 'toggleAktif'])->name('prodi.toggleAktif');
+        Route::post('program-studi/{prodi}/aktifkan', [ProdiController::class, 'aktifkan'])->name('prodi.aktifkan');
+        Route::post('program-studi/{prodi}/nonaktifkan', [ProdiController::class, 'nonaktifkan'])->name('prodi.nonaktifkan');
+        Route::post('program-studi/{prodi}/aktif', [ProdiController::class, 'aktifkan'])->name('prodi.aktif');
+        Route::post('program-studi/{prodi}/status', [ProdiController::class, 'toggleAktif'])->name('prodi.status');
 
         Route::get('tahun-akademik/create', [TahunAkademikController::class, 'create'])->name('tahun-akademik.create');
         Route::post('tahun-akademik', [TahunAkademikController::class, 'store'])->name('tahun-akademik.store');

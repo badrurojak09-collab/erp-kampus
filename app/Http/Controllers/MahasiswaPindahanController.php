@@ -287,8 +287,8 @@ class MahasiswaPindahanController extends Controller
         $pengguna = $request->user();
 
         $daftarProdi = $pengguna->isOperatorProdi()
-            ? Prodi::query()->with('fakultas')->whereKey($pengguna->prodi_id)->orderBy('nama')->get()
-            : Prodi::query()->with('fakultas')->orderBy('nama')->get();
+            ? Prodi::aktif()->with('fakultas')->whereKey($pengguna->prodi_id)->orderBy('nama')->get()
+            : Prodi::aktif()->with('fakultas')->orderBy('nama')->get();
 
         return [
             'daftarProdi' => $daftarProdi,

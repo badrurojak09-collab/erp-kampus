@@ -6,6 +6,7 @@ use App\Http\Requests\DosenRequest;
 use App\Models\Dosen;
 use App\Models\Prodi;
 use App\Services\AkunDosenService;
+use App\Services\AnggotaPerpustakaanService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ class DosenController extends Controller
 
         if ($dosen->status === 'aktif') {
             app(AkunDosenService::class)->pastikanAkun($dosen);
-            app(\App\Services\AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosen);
+            app(AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosen);
         }
 
         return redirect()
@@ -74,7 +75,7 @@ class DosenController extends Controller
         if ($dosen->status === 'aktif') {
             $dosenSegar = $dosen->fresh();
             app(AkunDosenService::class)->pastikanAkun($dosenSegar);
-            app(\App\Services\AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosenSegar);
+            app(AnggotaPerpustakaanService::class)->pastikanUntukDosen($dosenSegar);
         }
 
         return redirect()
@@ -109,6 +110,6 @@ class DosenController extends Controller
      */
     private function daftarProdi(): Collection
     {
-        return Prodi::with('fakultas')->orderBy('nama')->get();
+        return Prodi::aktif()->with('fakultas')->orderBy('nama')->get();
     }
 }

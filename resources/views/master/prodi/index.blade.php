@@ -34,6 +34,7 @@
                                 <th class="px-5 py-3">Fakultas</th>
                             @endif
                             <th class="px-5 py-3">Ketua Program Studi</th>
+                            <th class="px-5 py-3">Status</th>
                             <th class="px-5 py-3">Mahasiswa</th>
                             @if (auth()->user()->bisaMengubahMasterData())
                                 <th class="px-5 py-3 text-right">Aksi</th>
@@ -57,10 +58,24 @@
                                         <span class="block font-mono text-[11px] text-slate-500">{{ $prodi->ketua_prodi_nidn }}</span>
                                     @endif
                                 </td>
+                                <td class="px-5 py-3">
+                                    @if ($prodi->aktif)
+                                        <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">Aktif</span>
+                                    @else
+                                        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">Nonaktif</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3 text-slate-600">{{ $prodi->mahasiswa_count }}</td>
                                 @if (auth()->user()->bisaMengubahMasterData())
                                     <td class="px-5 py-3">
                                         <div class="flex justify-end gap-2">
+                                            <form method="POST" action="{{ route('prodi.toggle-aktif', $prodi) }}">
+                                                @csrf
+                                                <button type="submit"
+                                                        class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                                                    {{ $prodi->aktif ? 'Nonaktifkan' : 'Aktifkan' }}
+                                                </button>
+                                            </form>
                                             <a href="{{ route('prodi.edit', $prodi) }}"
                                                class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">Ubah</a>
                                             <form method="POST" action="{{ route('prodi.destroy', $prodi) }}"
@@ -76,7 +91,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="px-5 py-10 text-center text-slate-500">Data program studi tidak ditemukan.</td>
+                                <td colspan="8" class="px-5 py-10 text-center text-slate-500">Data program studi tidak ditemukan.</td>
                             </tr>
                         @endforelse
                     </tbody>
