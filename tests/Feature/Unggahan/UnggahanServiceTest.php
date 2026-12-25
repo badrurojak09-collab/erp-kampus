@@ -135,4 +135,45 @@ class UnggahanServiceTest extends TestCase
         $this->assertNotNull($hasil['peringatan']);
         Storage::disk('unggahan')->assertExists($hasil['path']);
     }
+
+    public function test_modul_skripsi_lokal(): void
+    {
+        Storage::fake('unggahan');
+        $mock = $this->mock(GoogleDriveService::class);
+        $mock->shouldReceive('terkonfigurasi')->andReturn(false);
+        $service = app(UnggahanService::class);
+        $file = UploadedFile::fake()->create('revisi.pdf', 10, 'application/pdf');
+        $hasil = $service->simpan($file, 'skripsi/revisi-final', 2025);
+        $this->assertSame('lokal', $hasil['driver']);
+        Storage::disk('unggahan')->assertExists($hasil['path']);
+    }
+
+    public function test_modul_mbkm_gdrive_palsu(): void
+    {
+        Storage::fake('unggahan');
+        PengaturanSistem::aktif()->update(['unggahan_drive' => true]);
+        $mock = $this->mock(GoogleDriveService::class);
+        $mock->shouldReceive('terkonfigurasi')->andReturn(true);
+        $mock->shouldReceive('unggahKonten')->once()->andReturn(['ok' => true, 'file_id' => 'mbkm-1', 'url' => 'u']);
+        $service = app(UnggahanService::class);
+        $file = UploadedFile::fake()->create('bukti.jpg', 10, 'image/jpeg');
+        $hasil = $service->simpan($file, 'mbkm', 2025);
+        $this->assertSame('gdrive', $hasil['driver']);
+        $this->assertSame('mbkm-1', $hasil['file_id']);
+    }
+
+    public function test_modul_bkd_fallback_saat_drive_gagal(): void
+    {
+        Storage::fake('unggahan');
+        PengaturanSistem::aktif()->update(['unggahan_drive' => true]);
+        $mock = $this->mock(GoogleDriveService::class);
+        $mock->shouldReceive('terkonfigurasi')->andReturn(true);
+        $mock->shouldReceive('unggahKonten')->once()->andReturn(['ok' => false, 'pesan' => 'gagal']);
+        $service = app(UnggahanService::class);
+        $file = UploadedFile::fake()->create('bukti.pdf', 10, 'application/pdf');
+        $hasil = $service->simpan($file, 'bkd', 2025);
+        $this->assertSame('lokal', $hasil['driver']);
+        $this->assertNotNull($hasil['peringatan']);
+        Storage::disk('unggahan')->assertExists($hasil['path']);
+    }
 }
