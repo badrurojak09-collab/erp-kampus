@@ -46,7 +46,8 @@
             border: 0; border-radius: 8px; background: var(--aksen); color: #fff;
             padding: 7px 14px; font-weight: 700; font-size: 12px; cursor: pointer;
         }
-        .kertas { width: 210mm; min-height: 297mm; margin: 0 auto; background: #ffffff; }
+        .kertas { width: 210mm; margin: 0 auto; background: #ffffff; }
+        @media screen { .kertas { min-height: 297mm; } }
         .dokumen { padding: 10mm 12mm 8mm; position: relative; }
         .dokumen-kaki {
             margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--krem-garis);
@@ -197,8 +198,8 @@
         .tpl-modern_tabel .terbilang { border: 0; border-left: 3px solid var(--aksen); border-radius: 0; background: var(--aksen-lembut); }
 
         /* Kwitansi elegan berbingkai */
-        .tpl-elegan_bingkai.jenis-keuangan .kertas { padding: 7mm; }
-        .tpl-elegan_bingkai.jenis-keuangan .dokumen { border: 1.6pt solid var(--aksen-gelap); padding: 9mm; position: relative; }
+        .tpl-elegan_bingkai.jenis-keuangan .kertas { padding: 3mm; }
+        .tpl-elegan_bingkai.jenis-keuangan .dokumen { border: 1.6pt solid var(--aksen-gelap); padding: 5mm 7mm; position: relative; }
         .tpl-elegan_bingkai.jenis-keuangan .dokumen::before { content: ""; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px; border: 0.7pt solid var(--emas); pointer-events: none; }
         .tpl-elegan_bingkai.jenis-keuangan .keuangan-judul { font-family: "DejaVu Serif", Georgia, serif; text-align: center; font-size: 17pt; }
         .tpl-elegan_bingkai.jenis-keuangan .keuangan-kepala { text-align: center; }
@@ -209,7 +210,7 @@
         .tpl-elegan_bingkai.jenis-keuangan .kwitansi-jumlah { border: 1.2pt solid var(--aksen-gelap); background: var(--krem); text-align: center; }
         .tpl-elegan_bingkai.jenis-keuangan .kwitansi-jumlah .angka { font-family: "DejaVu Serif", Georgia, serif; font-size: 17pt; }
         .tpl-elegan_bingkai.jenis-keuangan .terbilang { border: 0; background: transparent; text-align: center; border-top: 0.6pt solid var(--krem-garis); border-bottom: 0.6pt solid var(--krem-garis); }
-        .tpl-elegan_bingkai.isian-bingkai .dokumen { border: 1.4pt solid var(--aksen-gelap); padding: 10mm 11mm; }
+        .tpl-elegan_bingkai.isian-bingkai .dokumen { border: 1.4pt solid var(--aksen-gelap); padding: 8mm 9mm; }
         .tpl-elegan_bingkai.isian-bingkai .dokumen::before { content: ""; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px; border: 0.6pt solid var(--emas); pointer-events: none; }
 
         /* Blok pembayaran invoice */
@@ -229,7 +230,7 @@
             body, body.layar { background: #fff !important; }
             .kertas { width: auto; min-height: 0; margin: 0; box-shadow: none !important; }
             .dokumen { padding: 9mm 11mm 8mm; }
-            .tpl-elegan_bingkai.isian-bingkai .kertas { padding: 7mm; }
+            .tpl-elegan_bingkai.isian-bingkai .kertas { padding: 5mm; }
         }
         @media screen and (max-width: 767px) {
             .kertas { width: 100%; min-height: 0; }

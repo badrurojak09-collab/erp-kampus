@@ -29,6 +29,7 @@ class PdfService
         $options->set('isRemoteEnabled', false);
         $options->set('isHtml5ParserEnabled', true);
         $options->set('defaultFont', 'DejaVu Sans');
+        $options->setDefaultMediaType('print');
         $options->set('chroot', [base_path(), public_path()]);
 
         $dompdf = new Dompdf($options);

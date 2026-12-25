@@ -9,6 +9,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DosenController;
 use App\Http\Controllers\FakultasController;
 use App\Http\Controllers\FeederSyncController;
+use App\Http\Controllers\GaleriCetakController;
 use App\Http\Controllers\ImporDataController;
 use App\Http\Controllers\KontenWebsiteController;
 use App\Http\Controllers\MahasiswaController;
@@ -45,6 +46,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/sinkron-pddikti/pemeriksaan/xlsx', [FeederSyncController::class, 'preflightXlsx'])->name('feeder.preflight.xlsx');
         Route::post('/sinkron-pddikti', [FeederSyncController::class, 'sinkron'])->name('feeder.sinkron');
         Route::put('/sinkron-pddikti/mapping', [FeederSyncController::class, 'simpanMapping'])->name('feeder.mapping');
+
+        Route::get('/galeri-cetak', [GaleriCetakController::class, 'index'])->name('galeri-cetak.index');
+        Route::get('/galeri-cetak/{dokumen}/pratinjau', [GaleriCetakController::class, 'pratinjau'])->name('galeri-cetak.pratinjau');
 
         Route::get('/konten-website', [KontenWebsiteController::class, 'edit'])->name('konten-website.edit');
         Route::put('/konten-website', [KontenWebsiteController::class, 'update'])->name('konten-website.update');
