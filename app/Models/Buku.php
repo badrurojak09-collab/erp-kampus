@@ -87,7 +87,7 @@ class Buku extends Model
 
     public function getCoverAdaAttribute(): bool
     {
-        return $this->cover !== null && $this->cover !== '' && is_file(public_path('uploads/'.$this->cover));
+        return $this->cover !== null && $this->cover !== '' && is_file(uploads_path($this->cover));
     }
 
     public function getLabelKategoriAttribute(): string

@@ -24,6 +24,7 @@ class PembayaranRequest extends FormRequest
             'tanggal_bayar' => ['required', 'date', 'before_or_equal:today'],
             'nominal' => ['required', 'numeric', 'min:1'],
             'catatan' => ['nullable', 'string', 'max:500'],
+            'bukti' => ['nullable', 'file', 'mimes:png,jpg,jpeg,pdf', 'max:4096'],
         ];
     }
 
@@ -38,6 +39,7 @@ class PembayaranRequest extends FormRequest
             'tanggal_bayar' => 'tanggal bayar',
             'nominal' => 'nominal',
             'catatan' => 'catatan',
+            'bukti' => 'bukti pembayaran',
         ];
     }
 }

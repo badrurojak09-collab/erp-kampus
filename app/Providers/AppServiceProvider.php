@@ -110,8 +110,8 @@ class AppServiceProvider extends ServiceProvider
 
         Carbon::setLocale(config('app.locale'));
 
-        $uploadDir = public_path('uploads');
-        if (!is_dir($uploadDir)) {
+        $uploadDir = uploads_root();
+        if (! is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }
         @chmod($uploadDir, 0775);
@@ -151,8 +151,8 @@ class AppServiceProvider extends ServiceProvider
 
         Nilai::observe(NilaiObserver::class);
 
-        $uploadDir = public_path('uploads');
-        if (!is_dir($uploadDir)) {
+        $uploadDir = uploads_root();
+        if (! is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }
         @chmod($uploadDir, 0775);
@@ -160,8 +160,8 @@ class AppServiceProvider extends ServiceProvider
         RevisiNilai::observe(RevisiNilaiObserver::class);
         Pembayaran::observe(PembayaranObserver::class);
 
-        $uploadDir = public_path('uploads');
-        if (!is_dir($uploadDir)) {
+        $uploadDir = uploads_root();
+        if (! is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }
         @chmod($uploadDir, 0775);

@@ -99,7 +99,7 @@
             @if ($bolehKelola && $tagihan->sisa() > 0)
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                     <h3 class="mb-3 text-sm font-semibold text-slate-900">Catat Pembayaran</h3>
-                    <form method="POST" action="{{ route('keuangan.pembayaran.store', $tagihan) }}" class="space-y-3">
+                    <form method="POST" action="{{ route('keuangan.pembayaran.store', $tagihan) }}" enctype="multipart/form-data" class="space-y-3">
                         @csrf
                         <div class="grid gap-3 sm:grid-cols-2">
                             <div>
@@ -134,6 +134,11 @@
                             <input id="catatan" name="catatan" type="text" maxlength="500" value="{{ old('catatan') }}"
                                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         </div>
+                        <div>
+                            <label for="bukti" class="mb-1 block text-xs font-medium text-slate-500">Bukti Bayar (opsional, PNG/JPG/PDF, maks 4 MB)</label>
+                            <input id="bukti" name="bukti" type="file" accept=".png,.jpg,.jpeg,.pdf"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
                         <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
                             Simpan Pembayaran
                         </button>
@@ -165,7 +170,12 @@
                         @forelse ($tagihan->pembayaran as $bayar)
                             <tr>
                                 <td class="px-5 py-3 text-slate-600">{{ $bayar->tanggal_bayar?->format('d/m/Y') }}</td>
-                                <td class="px-5 py-3 font-mono text-xs text-slate-600">{{ $bayar->nomor_referensi }}</td>
+                                <td class="px-5 py-3 font-mono text-xs text-slate-600">
+                                    {{ $bayar->nomor_referensi }}
+                                    @if ($bayar->bukti_bayar || $bayar->bukti_bayar_drive_id)
+                                        <br><a href="{{ route('keuangan.pembayaran.bukti', $bayar) }}" target="_blank" class="text-xs font-medium text-indigo-700 hover:underline">Lihat bukti</a>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3 text-slate-600">{{ $bayar->label_metode }}</td>
                                 <td class="px-5 py-3 font-medium text-slate-800">Rp {{ number_format((float) $bayar->nominal, 0, ',', '.') }}</td>
                                 <td class="px-5 py-3">

@@ -34,8 +34,8 @@
                                     <h3 class="text-sm font-semibold text-slate-900">{{ $kartu['nama'] }}</h3>
                                     <p class="text-xs text-slate-500">{{ $kartu['template'] }}</p>
                                 </div>
-                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $kartu['halaman'] > 1 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700' }}">
-                                    {{ $kartu['halaman'] }} halaman
+                                <span class="rounded-full px-2.5 py-1 text-xs font-semibold bg-slate-100 text-slate-600">
+                                    Pratinjau
                                 </span>
                             </div>
                             <iframe src="{{ $kartu['pratinjau'] }}" title="{{ $kartu['nama'] }}" class="h-[420px] w-full border-0 bg-slate-50"></iframe>
