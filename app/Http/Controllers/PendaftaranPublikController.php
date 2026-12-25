@@ -21,7 +21,7 @@ class PendaftaranPublikController extends Controller
         return view('pmb.publik.daftar', [
             'gelombang' => GelombangPmb::buka()->orderBy('tanggal_tutup')->get(),
             'jalur' => JalurPmb::where('is_aktif', true)->orderBy('nama')->get(),
-            'prodi' => Prodi::orderBy('nama')->get(),
+            'prodi' => Prodi::aktif()->orderBy('nama')->get(),
             'cadanganPersen' => (int) (PengaturanPmb::aktif()->persen_cadangan ?? config('pmb.cadangan_persen', 20)),
         ]);
     }

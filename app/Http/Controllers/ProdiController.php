@@ -67,6 +67,29 @@ class ProdiController extends Controller
             ->with('sukses', 'Data program studi berhasil diperbarui.');
     }
 
+    public function toggleAktif(Prodi $prodi): RedirectResponse
+    {
+        $prodi->update(['aktif' => ! $prodi->aktif]);
+
+        return redirect()
+            ->route('prodi.index')
+            ->with('sukses', $prodi->aktif ? 'Program studi diaktifkan.' : 'Program studi dinonaktifkan.');
+    }
+
+    public function aktifkan(Prodi $prodi): RedirectResponse
+    {
+        $prodi->update(['aktif' => true]);
+
+        return redirect()->route('prodi.index')->with('sukses', 'Program studi diaktifkan.');
+    }
+
+    public function nonaktifkan(Prodi $prodi): RedirectResponse
+    {
+        $prodi->update(['aktif' => false]);
+
+        return redirect()->route('prodi.index')->with('sukses', 'Program studi dinonaktifkan.');
+    }
+
     public function destroy(Prodi $prodi): RedirectResponse
     {
         if ($prodi->mahasiswa()->withTrashed()->exists()

@@ -30,6 +30,7 @@ class ProdiRequest extends FormRequest
             'ketua_prodi_nama' => ['nullable', 'string', 'max:150'],
             'ketua_prodi_gelar' => ['nullable', 'string', 'max:100'],
             'ketua_prodi_nidn' => ['nullable', 'string', 'max:50'],
+            'aktif' => ['nullable', 'boolean'],
         ];
     }
 

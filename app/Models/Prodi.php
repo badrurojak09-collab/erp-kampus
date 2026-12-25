@@ -29,7 +29,20 @@ class Prodi extends Model
         'ketua_prodi_nama',
         'ketua_prodi_gelar',
         'ketua_prodi_nidn',
+        'aktif',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'aktif' => 'boolean',
+        ];
+    }
+
+    public function scopeAktif($query)
+    {
+        return $query->where('aktif', true);
+    }
 
     public function fakultas(): BelongsTo
     {

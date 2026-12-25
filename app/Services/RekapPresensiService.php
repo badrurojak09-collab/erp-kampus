@@ -28,8 +28,20 @@ class RekapPresensiService
         return PengaturanSistem::kehadiranMinimal();
     }
 
-    public function statusUntuk(?float $persentase, float $ambang): string
+    public function ambangPeringatan(): float
     {
+        return PengaturanSistem::ambangPeringatanAbsen();
+    }
+
+    public function ambangPeringatanAbsen(): float
+    {
+        return $this->ambangPeringatan();
+    }
+
+    public function statusUntuk(?float $persentase, float $ambang, ?float $ambangPeringatan = null): string
+    {
+        $ambangPeringatan ??= $this->ambangPeringatan();
+
         if ($persentase === null) {
             return self::AMAN;
         }
@@ -38,7 +50,7 @@ class RekapPresensiService
             return self::AMAN;
         }
 
-        if ($persentase >= $ambang - 10) {
+        if ($persentase >= $ambang - $ambangPeringatan) {
             return self::PERINGATAN;
         }
 

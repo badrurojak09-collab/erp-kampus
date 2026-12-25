@@ -42,7 +42,7 @@ class PegawaiController extends Controller
         return view('sdm.pegawai.index', [
             'pegawai' => $pegawai,
             'unitKerja' => UnitKerja::orderBy('nama')->get(),
-            'prodi' => Prodi::orderBy('nama')->get(),
+            'prodi' => Prodi::aktif()->orderBy('nama')->get(),
             'filter' => [
                 'q' => $request->query('q'),
                 'unit_kerja_id' => $request->query('unit_kerja_id'),
@@ -236,7 +236,7 @@ class PegawaiController extends Controller
             'pegawai' => $pegawai,
             'unitKerja' => UnitKerja::orderBy('nama')->get(),
             'jabatan' => Jabatan::orderBy('nama')->get(),
-            'prodi' => Prodi::orderBy('nama')->get(),
+            'prodi' => Prodi::aktif()->orderBy('nama')->get(),
             'atasan' => Pegawai::query()
                 ->when($pegawai->exists, fn ($query) => $query->whereKeyNot($pegawai->id))
                 ->orderBy('nama')

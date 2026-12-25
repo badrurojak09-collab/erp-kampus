@@ -80,7 +80,7 @@ class PengaturanSistemController extends Controller
             $data['templat_keuangan'] = 'klasik_kotak';
         }
 
-        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari', 'kehadiran_minimal'] as $kolom) {
+        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari', 'kehadiran_minimal', 'ambang_peringatan_absen'] as $kolom) {
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
                 unset($data[$kolom]);
             }
