@@ -49,7 +49,8 @@
         .kertas { width: 210mm; min-height: 297mm; margin: 0 auto; background: #ffffff; }
         .dokumen { padding: 10mm 12mm 8mm; position: relative; }
         .dokumen-kaki {
-            margin-top: 10px; padding-top: 5px; border-top: 1px solid var(--krem-garis);
+            margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--krem-garis);
+            page-break-inside: avoid;
             font-size: 7.8pt; color: var(--redup); line-height: 1.4;
         }
         .dokumen-kaki strong { color: var(--tinta); }

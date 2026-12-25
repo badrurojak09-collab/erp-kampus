@@ -16,16 +16,16 @@
     </div>
 
     <h2 class="bagian-judul">Rekap per Periode</h2>
-    <table class="tabel-data" style="font-size:8.2pt">
+    <table class="tabel-data" style="font-size:8.2pt;word-break:keep-all;overflow-wrap:normal;hyphens:none">
         <thead>
             <tr>
-                <th>Periode</th>
-                <th>Status</th>
-                <th class="kanan">Tugas</th>
-                <th class="kanan">Instrumen</th>
-                <th class="kanan">Skor</th>
-                <th class="kanan">Temuan</th>
-                <th class="kanan">Selesai</th>
+                <th style="width:32%">Periode</th>
+                <th style="width:14%">Status</th>
+                <th class="kanan" style="width:9%">Tugas</th>
+                <th class="kanan" style="width:10%">Instrumen</th>
+                <th class="kanan" style="width:10%">Skor</th>
+                <th class="kanan" style="width:12%">Temuan</th>
+                <th class="kanan" style="width:13%">Selesai</th>
             </tr>
         </thead>
         <tbody>
@@ -46,14 +46,14 @@
     </table>
 
     <h2 class="bagian-judul">Rincian Temuan</h2>
-    <table class="tabel-data" style="font-size:8.2pt">
+    <table class="tabel-data" style="font-size:8.2pt;word-break:keep-all;overflow-wrap:normal;hyphens:none">
         <thead>
             <tr>
-                <th style="width:12%">Periode</th>
-                <th style="width:16%">Unit</th>
-                <th style="width:12%">Kategori</th>
-                <th>Uraian</th>
-                <th style="width:12%">Status</th>
+                <th style="width:16%">Periode</th>
+                <th style="width:18%">Unit</th>
+                <th style="width:14%">Kategori</th>
+                <th style="width:38%">Uraian</th>
+                <th style="width:14%">Status</th>
             </tr>
         </thead>
         <tbody>

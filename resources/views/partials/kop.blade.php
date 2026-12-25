@@ -8,7 +8,6 @@
 
 <div class="kop">
     @if ($templatKop === 'elegan_bingkai')
-        <p class="kop-jenis">{{ $kopSistem->label_jenis }}</p>
         <p class="kop-nama">{{ $kopSistem->nama_institusi }}</p>
         @if ($kopSistem->alamat)
             <p class="kop-alamat">{{ $kopSistem->alamat }}</p>
@@ -31,7 +30,6 @@
                     </td>
                 @endif
                 <td class="kop-teks">
-                    <p class="kop-jenis">{{ $kopSistem->label_jenis }}</p>
                     <p class="kop-nama {{ $templatKop === 'klasik_resmi' ? 'kop-nama-serif' : '' }}">{{ $kopSistem->nama_institusi }}</p>
                     @if ($kopSistem->alamat)
                         <p class="kop-alamat">{{ $kopSistem->alamat }}</p>

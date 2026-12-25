@@ -27,14 +27,14 @@
         <p style="white-space:pre-line">{{ $rtm->notulen ?: '-' }}</p>
 
         <h2 class="bagian-judul">Keputusan &amp; Tindak Lanjut</h2>
-        <table class="tabel-data">
+        <table class="tabel-data" style="font-size:8.4pt;word-break:keep-all;overflow-wrap:normal;hyphens:none">
             <thead>
                 <tr>
                     <th class="tengah" style="width:5%">No</th>
-                    <th>Uraian</th>
-                    <th>Penanggung Jawab</th>
-                    <th style="width:13%">Tenggat</th>
-                    <th style="width:14%">Status</th>
+                    <th style="width:40%">Uraian</th>
+                    <th style="width:23%">Penanggung Jawab</th>
+                    <th style="width:12%">Tenggat</th>
+                    <th style="width:20%">Status</th>
                 </tr>
             </thead>
             <tbody>
