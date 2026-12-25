@@ -150,7 +150,7 @@ class SpmiDokumenController extends Controller
         abort_unless(auth()->user()?->isStafMutu(), 403);
 
         if ($dokumen->file && Storage::disk('unggahan')->exists($dokumen->file)) {
-            return response()->download(public_path('uploads/'.$dokumen->file), basename($dokumen->file));
+            return response()->download(uploads_path($dokumen->file), basename($dokumen->file));
         }
 
         if ($dokumen->drive_file_id) {

@@ -569,6 +569,13 @@ Storage::disk('unggahan')->putFile('berkas', $request->file('berkas'));
 ```
 
 Folder `public/uploads` harus ada dan dapat ditulis (permission `775`).
+
+Bila memakai Cara B (kode di `~/erp-kampus`, situs di `~/public_html`), set
+`UPLOADS_ROOT=/home/USER/public_html/uploads` di `.env` agar berkas unggahan
+(logo, QRIS, bukti bayar, lampiran) disimpan langsung ke folder yang dilayani
+web. Tanpa variabel ini, berkas tersimpan di `~/erp-kampus/public/uploads` dan
+tidak muncul sampai dipindahkan manual. Ganti `USER` dengan username cPanel
+Anda; jangan hardcode path home siapa pun di kode.
 Subfolder `pmb/{tahun}`, `surat`, `sistem`, `konten`, `cuti-akademik`, `qris`,
 `qris/bukti`, `pindahan`, `mbkm`, `rpl`, `skripsi`, dan `yudisium` dibuat otomatis
 saat unggahan pertama, tetapi sebaiknya siapkan sekalian agar izinnya benar.

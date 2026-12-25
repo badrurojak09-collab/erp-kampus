@@ -50,31 +50,34 @@ class PdfAuditService
      */
     public function render(string $key, string $templateSurat, string $templateKeuangan): array
     {
-        $sistem = PengaturanSistem::aktif();
-        $sistem->update([
+        PengaturanSistem::setTemplateOverride([
             'templat_surat' => $templateSurat,
             'templat_keuangan' => $templateKeuangan,
         ]);
 
-        [$view, $data] = $this->siapkan($key);
-        $html = view($view, $data)->render();
+        try {
+            [$view, $data] = $this->siapkan($key);
+            $html = view($view, $data)->render();
 
-        $respons = $this->pdf->render($view, $data, 'audit.pdf', true);
-        $bytes = (string) $respons->getContent();
+            $respons = $this->pdf->render($view, $data, 'audit.pdf', true);
+            $bytes = (string) $respons->getContent();
 
-        return [
-            'view' => $view,
-            'data' => $data,
-            'html' => $html,
-            'bytes' => $bytes,
-            'halaman' => $this->jumlahHalaman($bytes),
-            'footer' => $this->jumlahFooter($bytes),
-            'kop_jenis' => str_contains($html, 'class="kop-jenis"'),
-            'qr_cukup' => $key !== 'label_qr' || (str_contains($html, 'width: 30mm') && str_contains($html, 'height: 30mm')),
-            'qr_pt' => $this->ukuranQrPdf($bytes),
-            'header_utuh' => ! str_contains($html, '...'),
-            'teks' => $this->teksPdf($bytes),
-        ];
+            return [
+                'view' => $view,
+                'data' => $data,
+                'html' => $html,
+                'bytes' => $bytes,
+                'halaman' => $this->jumlahHalaman($bytes),
+                'footer' => $this->jumlahFooter($bytes),
+                'kop_jenis' => str_contains($html, 'class="kop-jenis"'),
+                'qr_cukup' => $key !== 'label_qr' || (str_contains($html, 'width: 30mm') && str_contains($html, 'height: 30mm')),
+                'qr_pt' => $this->ukuranQrPdf($bytes),
+                'header_utuh' => ! str_contains($html, '...'),
+                'teks' => $this->teksPdf($bytes),
+            ];
+        } finally {
+            PengaturanSistem::setTemplateOverride(null);
+        }
     }
 
     private function siapkan(string $key): array

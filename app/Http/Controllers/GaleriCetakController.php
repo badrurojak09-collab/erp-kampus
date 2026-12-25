@@ -30,22 +30,11 @@ class GaleriCetakController extends Controller
             }
 
             foreach ($templates as $template) {
-                $suratTemplate = $target['tipe_template'] === 'keuangan' ? 'klasik_resmi' : ($template === 'label' ? 'klasik_resmi' : $template);
-                $keuanganTemplate = $target['tipe_template'] === 'keuangan' ? $template : 'klasik_kotak';
-
-                if ($template === 'label') {
-                    $suratTemplate = 'klasik_resmi';
-                    $keuanganTemplate = 'klasik_kotak';
-                }
-
-                $render = $this->audit->render($target['key'], $suratTemplate, $keuanganTemplate);
-
                 $kartu[] = [
                     'modul' => $target['modul'],
                     'nama' => $target['nama'],
                     'template' => $template === 'label' ? 'label' : $template,
-                    'halaman' => $render['halaman'],
-                    'lulus' => $render['halaman'] === 1 && $render['footer'] === $render['halaman'] && ! $render['kop_jenis'],
+                    'halaman' => null,
                     'pratinjau' => route('galeri-cetak.pratinjau', ['dokumen' => $target['key'], 'template' => $template]),
                 ];
             }

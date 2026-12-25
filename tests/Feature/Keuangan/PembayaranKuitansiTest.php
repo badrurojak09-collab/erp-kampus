@@ -10,6 +10,8 @@ use App\Models\Tagihan;
 use App\Models\TahunAkademik;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\MembuatDataKeuangan;
 use Tests\MembuatDataSiakad;
 use Tests\TestCase;
@@ -176,6 +178,27 @@ class PembayaranKuitansiTest extends TestCase
 
         $kuitansi = Kuitansi::first();
         $this->assertNull($kuitansi);
+    }
+
+    public function test_catat_pembayaran_manual_dengan_bukti(): void
+    {
+        Storage::fake('unggahan');
+
+        $this->actingAs($this->admin)->post(route('keuangan.pembayaran.store', $this->tagihan), [
+            'nomor_referensi' => 'TRX-BUKTI',
+            'metode' => 'transfer',
+            'tanggal_bayar' => now()->toDateString(),
+            'nominal' => 400000,
+            'bukti' => UploadedFile::fake()->create('bukti.pdf', 10, 'application/pdf'),
+        ])->assertSessionHasNoErrors();
+
+        $bayar = Pembayaran::latest('id')->firstOrFail();
+        $this->assertNotNull($bayar->bukti_bayar);
+        Storage::disk('unggahan')->assertExists($bayar->bukti_bayar);
+
+        $this->actingAs($this->admin)
+            ->get(route('keuangan.pembayaran.bukti', $bayar))
+            ->assertOk();
     }
 
     public function test_mahasiswa_lain_tidak_dapat_membuka_tagihan_dan_kuitansi(): void

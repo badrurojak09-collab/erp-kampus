@@ -28,6 +28,18 @@ class PengaturanSistem extends Model
         'sks_tugas' => 'bkd_sks_tugas',
     ];
 
+    /**
+     * Penimpaan templat dokumen sementara (misal untuk audit PDF) tanpa mengubah baris aktif.
+     *
+     * @var array{templat_surat?:string, templat_keuangan?:string}|null
+     */
+    public static ?array $templateOverride = null;
+
+    public static function setTemplateOverride(?array $override): void
+    {
+        self::$templateOverride = $override;
+    }
+
     protected $table = 'pengaturan_sistem';
 
     protected $fillable = [
@@ -204,6 +216,15 @@ class PengaturanSistem extends Model
             $templatKeuangan = 'klasik_kotak';
         }
 
+        if (is_array(self::$templateOverride)) {
+            if (isset(self::$templateOverride['templat_surat']) && isset(self::pilihanTemplatSurat()[self::$templateOverride['templat_surat']])) {
+                $templatSurat = (string) self::$templateOverride['templat_surat'];
+            }
+            if (isset(self::$templateOverride['templat_keuangan']) && isset(self::pilihanTemplatKeuangan()[self::$templateOverride['templat_keuangan']])) {
+                $templatKeuangan = (string) self::$templateOverride['templat_keuangan'];
+            }
+        }
+
         $aksen = (string) $this->nilaiDokumen('dokumen_warna_aksen', (string) config('dokumen.default_aksen', 'hijau_hutan'));
         $palet = self::paletAksen($aksen);
 
@@ -278,7 +299,7 @@ class PengaturanSistem extends Model
     public function qrisConfig(): array
     {
         $gambar = $this->nilaiDokumen('qris_gambar', null);
-        $path = $gambar ? public_path('uploads/'.$gambar) : null;
+        $path = $gambar ? uploads_path($gambar) : null;
         $gambarAda = $path !== null && is_file($path);
 
         return [
@@ -409,7 +430,7 @@ class PengaturanSistem extends Model
         }
 
         $path = 'uploads/'.$this->logo;
-        $fullPath = public_path($path);
+        $fullPath = uploads_path($this->logo);
 
         // Return asset URL only if file exists; otherwise return null for placeholder
         if (is_file($fullPath) && is_readable($fullPath)) {
@@ -426,7 +447,7 @@ class PengaturanSistem extends Model
             return null;
         }
 
-        $path = public_path('uploads/'.$this->logo);
+        $path = uploads_path($this->logo);
 
         if (! is_file($path) || ! is_readable($path)) {
             return null;

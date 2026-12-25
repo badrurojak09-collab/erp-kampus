@@ -4,8 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Dosen;
 use App\Models\Jabatan;
-use App\Models\Kelas;
-use App\Models\Mahasiswa;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
 use App\Models\RiwayatJabatan;

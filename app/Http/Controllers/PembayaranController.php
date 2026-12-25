@@ -10,6 +10,7 @@ use App\Models\Prodi;
 use App\Models\Tagihan;
 use App\Models\User;
 use App\Services\PembayaranService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -65,7 +66,16 @@ class PembayaranController extends Controller
     {
         $this->authorize('create', Pembayaran::class);
 
-        $service->catat($tagihan, $request->validated());
+        $pembayaran = $service->catat($tagihan, $request->validated());
+
+        if ($request->hasFile('bukti')) {
+            $hasil = app(UnggahanService::class)->simpan($request->file('bukti'), 'pembayaran/bukti', now()->year);
+            $pembayaran->update([
+                'bukti_bayar' => $hasil['driver'] === 'lokal' ? $hasil['path'] : null,
+                'bukti_bayar_drive_id' => $hasil['drive_id'],
+                'bukti_bayar_penyimpanan' => $hasil['driver'],
+            ]);
+        }
 
         return redirect()
             ->route('keuangan.tagihan.show', $tagihan)
