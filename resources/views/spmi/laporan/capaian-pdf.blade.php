@@ -15,18 +15,17 @@
         <p class="judul-keterangan">Dicetak pada {{ now()->locale('id')->translatedFormat('d F Y H:i') }} WIB</p>
     </div>
 
-    <table class="tabel-data" style="font-size:7.8pt">
+    <table class="tabel-data" style="font-size:7.6pt;word-break:keep-all;overflow-wrap:normal;hyphens:none">
         <thead>
             <tr>
-                <th style="width:7%">Kode</th>
-                <th>Standar</th>
-                <th class="kanan">Sasaran</th>
-                <th class="kanan">Target</th>
-                <th class="kanan">Realisasi</th>
-                <th class="kanan">Capaian</th>
-                <th class="kanan">Tercapai</th>
-                <th class="kanan">Belum</th>
-                <th>Dasar Hukum / Rujukan</th>
+                <th style="width:8%">Kode</th>
+                <th style="width:39%">Standar</th>
+                <th class="kanan" style="width:8%">Sasaran</th>
+                <th class="kanan" style="width:10%">Target</th>
+                <th class="kanan" style="width:11%">Realisasi</th>
+                <th class="kanan" style="width:9%">Capaian</th>
+                <th class="kanan" style="width:8%">Tercapai</th>
+                <th class="kanan" style="width:7%">Belum</th>
             </tr>
         </thead>
         <tbody>
@@ -40,10 +39,14 @@
                     <td class="kanan">{{ $item['persentase'] !== null ? number_format($item['persentase'], 1, ',', '.').'%' : '-' }}</td>
                     <td class="kanan">{{ $item['tercapai'] }}</td>
                     <td class="kanan">{{ $item['belum'] }}</td>
-                    <td>{{ $item['dasar_hukum'] ?? '-' }}</td>
+                </tr>
+                <tr>
+                    <td colspan="8" style="font-size:7.2pt;color:#6b6559;padding-top:2px">
+                        <strong>Dasar Hukum / Rujukan:</strong> {{ $item['dasar_hukum'] ?? '-' }}
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="9" class="teks-redup" style="text-align:center">Belum ada data capaian.</td></tr>
+                <tr><td colspan="8" class="teks-redup" style="text-align:center">Belum ada data capaian.</td></tr>
             @endforelse
         </tbody>
     </table>
