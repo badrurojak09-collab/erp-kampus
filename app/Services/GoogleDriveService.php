@@ -308,6 +308,37 @@ class GoogleDriveService
     }
 
     /**
+     * Unduh konten berkas dari Google Drive.
+     */
+    public function unduhKonten(string $fileId): ?string
+    {
+        $config = $this->konfigurasi();
+
+        if ($config === null) {
+            return null;
+        }
+
+        $token = $this->token($config);
+
+        if ($token === null) {
+            return null;
+        }
+
+        try {
+            $url = config('google_drive.api_base').'/files/'.rawurlencode($fileId).'?alt=media&supportsAllDrives=true';
+            $respons = Http::withToken($token)->timeout(60)->get($url);
+
+            if (! $respons->successful()) {
+                return null;
+            }
+
+            return $respons->body();
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
      * @param  array{client_email:string, private_key:string, shared_drive_id:string}  $config
      */
     private function token(array $config): ?string

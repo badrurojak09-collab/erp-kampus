@@ -240,6 +240,11 @@
                             Hapus konfigurasi Google Drive
                         </label>
                     @endif
+                    <label class="flex items-center gap-2 text-sm text-slate-600">
+                        <input type="checkbox" name="unggahan_drive" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                               @checked(old('unggahan_drive', $pengaturan->unggahan_drive))>
+                        Simpan unggahan ke Google Drive
+                    </label>
                 </div>
             </div>
 

@@ -62,6 +62,7 @@ class PengaturanSistemController extends Controller
 
         $data['feeder_aktif'] = $request->boolean('feeder_aktif');
         $data['dokumen_tampilkan_logo'] = $request->boolean('dokumen_tampilkan_logo');
+        $data['unggahan_drive'] = $request->boolean('unggahan_drive');
 
         if (array_key_exists('dokumen_footer', $data) && trim((string) $data['dokumen_footer']) === '') {
             $data['dokumen_footer'] = null;
