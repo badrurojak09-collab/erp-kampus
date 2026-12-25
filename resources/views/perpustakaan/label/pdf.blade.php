@@ -73,7 +73,7 @@
             border: 0.75pt dashed #8fa396;
             background: #faf6ee;
             padding: 0;
-            height: 34mm;
+            height: 38mm;
             overflow: hidden;
         }
         .kartu-kepala {
@@ -97,7 +97,7 @@
             padding: 2mm;
         }
         .kolom-qr {
-            width: 28mm;
+            width: 32mm;
             text-align: center;
             padding-right: 1mm !important;
         }
@@ -108,8 +108,8 @@
             display: inline-block;
         }
         .bingkai-qr img {
-            width: 25mm;
-            height: 25mm;
+            width: 30mm;
+            height: 30mm;
             display: block;
         }
         .kolom-teks {
@@ -172,65 +172,7 @@
         </tr>
     </table>
 
-    @if ($items->isEmpty())
-        <div class="kosong">
-            Tidak ada eksemplar yang sesuai dengan filter label QR ini.
-        </div>
-    @else
-        <table class="grid-label">
-            @foreach ($barisList as $baris)
-                <tr>
-                    @foreach ($baris as $item)
-                        @php
-                            $eksemplar = $item['eksemplar'];
-                            $buku = $eksemplar->buku;
-                            $judulRingkas = mb_strimwidth((string) ($buku?->judul ?? '-'), 0, 52, '...');
-                            $rak = trim((string) ($eksemplar->lokasi_rak ?: ($buku?->lokasi_rak ?: '-')));
-                            $rakLabel = $rak !== '-' && stripos($rak, 'rak ') === 0 ? $rak : 'Rak: '.$rak;
-                            $namaAsli = (string) $perpus['nama_perpustakaan'];
-                            if (mb_strlen($namaAsli) > 34) {
-                                $potong = mb_substr($namaAsli, 0, 34);
-                                $spasi = mb_strrpos($potong, ' ');
-                                if ($spasi !== false && $spasi > 12) {
-                                    $potong = mb_substr($potong, 0, $spasi);
-                                }
-                                $namaPerpusRingkas = $potong.'...';
-                            } else {
-                                $namaPerpusRingkas = $namaAsli;
-                            }
-                        @endphp
-                        <td class="sel-label">
-                            <div class="kartu-label">
-                                <div class="kartu-kepala">{{ $namaPerpusRingkas }}</div>
-                                <table class="kartu-isi">
-                                    <tr>
-                                        <td class="kolom-qr">
-                                            <div class="bingkai-qr">
-                                                @if (! empty($item['qr']))
-                                                    <img src="{{ $item['qr'] }}" alt="QR {{ $eksemplar->kode_inventaris }}">
-                                                @else
-                                                    <div style="width:25mm;height:25mm;line-height:25mm;font-size:6pt;color:#6b6559;">QR</div>
-                                                @endif
-                                            </div>
-                                        </td>
-                                        <td class="kolom-teks">
-                                            <p class="label-kode">{{ $eksemplar->kode_inventaris }}</p>
-                                            <p class="label-judul">{{ $judulRingkas }}</p>
-                                            <span class="label-rak">{{ $rakLabel }}</span>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        </td>
-                    @endforeach
-                    @for ($sisa = $baris->count(); $sisa < $kolom; $sisa++)
-                        <td class="sel-label"></td>
-                    @endfor
-                </tr>
-            @endforeach
-        </table>
+    @include('partials.label-qr', ['items' => $items, 'perpus' => $perpus, 'primer' => $primer, 'gelap' => $gelap, 'garis' => $garis])
 
-        <p class="catatan-potong">Gunting mengikuti garis putus-putus. Ukuran kertas A4 portrait (3 kolom per baris).</p>
-    @endif
 </body>
 </html>

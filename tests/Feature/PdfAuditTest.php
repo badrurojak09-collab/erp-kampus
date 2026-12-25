@@ -37,6 +37,12 @@ class PdfAuditTest extends TestCase
                 $this->assertSame(1, $render['halaman'], $target['nama'].' '.$template.' harus satu halaman.');
                 $this->assertSame($render['halaman'], $render['footer'], $target['nama'].' '.$template.' footer harus satu kali.');
                 $this->assertFalse($render['kop_jenis'], $target['nama'].' '.$template.' kop tidak boleh memuat baris jenis institusi.');
+
+                if ($target['key'] === 'label_qr') {
+                    $this->assertTrue($render['qr_cukup'], $target['nama'].' '.$template.' QR harus cukup besar.');
+                }
+
+                $this->assertTrue($render['header_utuh'], $target['nama'].' '.$template.' judul tidak boleh terpotong.');
             }
         }
     }

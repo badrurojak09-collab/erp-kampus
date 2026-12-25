@@ -17,7 +17,7 @@ use Illuminate\Support\Collection;
 
 class PdfAuditService
 {
-    public function __construct(private PdfService $pdf) {}
+    public function __construct(private PdfService $pdf, private QrCodeService $qr) {}
 
     /**
      * @return array<int, array<string, mixed>>
@@ -70,6 +70,8 @@ class PdfAuditService
             'halaman' => $this->jumlahHalaman($bytes),
             'footer' => $this->jumlahFooter($bytes),
             'kop_jenis' => str_contains($html, 'class="kop-jenis"'),
+            'qr_cukup' => $key !== 'label_qr' || (str_contains($html, 'width: 30mm') && str_contains($html, 'height: 30mm')),
+            'header_utuh' => ! str_contains($html, '...'),
             'teks' => $this->teksPdf($bytes),
         ];
     }
@@ -167,7 +169,7 @@ class PdfAuditService
         $eksemplar = new EksemplarBuku(['kode_inventaris' => 'EKS-AUDIT-001', 'lokasi_rak' => null]);
         $eksemplar->buku = $buku;
 
-        return collect([['eksemplar' => $eksemplar, 'qr' => null]]);
+        return collect([['eksemplar' => $eksemplar, 'qr' => $this->qr->dataUri('EKS-AUDIT-001', 200)]]);
     }
 
     private function rtmContoh(): Rtm
