@@ -215,7 +215,8 @@
         .blok-bayar { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 10px -8px 4px; page-break-inside: avoid; }
         .blok-bayar td { width: 50%; border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 8px 10px; vertical-align: top; font-size: 8.8pt; }
         .blok-bayar .judul { font-weight: bold; color: var(--aksen-gelap); text-transform: uppercase; font-size: 8pt; letter-spacing: 0.6px; margin: 0 0 3px; }
-        .qris-tempat { border: 0.9px dashed var(--aksen); background: #fff; height: 54px; text-align: center; font-size: 7.6pt; color: var(--redup); padding-top: 20px; margin-top: 4px; }
+        .qris-tempat { border: 0.9px dashed var(--aksen); background: #fff; height: 70px; text-align: center; font-size: 7.6pt; color: var(--redup); padding-top: 20px; margin-top: 4px; }
+        .qris-tempat img { max-width: 50px; max-height: 50px; margin-top: 5px; }
 
         /* Pratinjau di layar */
         @media screen {

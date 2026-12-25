@@ -23,6 +23,10 @@
 
     @include('partials.kop', ['kopSistem' => $sistem, 'dok' => $dok])
 
+    @php
+        $qrisConfig = $sistem->qrisConfig();
+    @endphp
+
     <div class="{{ $tpl === 'klasik_kotak' ? 'kwitansi-kotak' : '' }}">
         <div class="{{ $tpl === 'klasik_kotak' ? 'kwitansi-kotak-dalam' : '' }}">
             <table class="keuangan-kepala">
@@ -132,8 +136,11 @@
                         <p style="margin:0">Cantumkan nomor tagihan <strong class="kode">{{ $tagihan->nomor }}</strong> pada berita transfer.</p>
                     </td>
                     <td>
-                        <p class="judul">{{ config('dokumen.pembayaran.qris_nanti', 'Area QRIS') }}</p>
-                        <div class="qris-tempat">Area QR / QRIS (siap diisi di pembaruan berikutnya)</div>
+                        @if ($qrisConfig['gambar_ada'] && $qrisConfig['gambar_url'])
+                            <img src="{{ $qrisConfig['gambar_url'] }}" alt="QRIS" class="qris-img" style="max-width: 80px; max-height: 80px;">
+                        @else
+                            <div class="qris-tempat">Area QR / QRIS</div>
+                        @endif
                         <p class="teks-kecil" style="margin:4px 0 0">Status tagihan: <strong>{{ $tagihan->label_status }}</strong> &middot; Sisa: Rp {{ number_format($sisa, 0, ',', '.') }}</p>
                     </td>
                 </tr>

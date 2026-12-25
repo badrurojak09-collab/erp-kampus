@@ -274,11 +274,12 @@ class PengaturanSistem extends Model
     {
         $gambar = $this->nilaiDokumen('qris_gambar', null);
         $path = $gambar ? public_path('uploads/'.$gambar) : null;
+        $gambarAda = $path !== null && is_file($path);
 
         return [
             'gambar' => $gambar,
-            'gambar_url' => $gambar ? asset('uploads/'.$gambar) : null,
-            'gambar_ada' => $path !== null && is_file($path),
+            'gambar_url' => $gambarAda ? asset('uploads/'.$gambar) : null,
+            'gambar_ada' => $gambarAda,
             'nama_merchant' => (string) $this->nilaiDokumen('qris_nama_merchant', ''),
             'nmid' => (string) $this->nilaiDokumen('qris_nmid', ''),
             'catatan' => (string) $this->nilaiDokumen('qris_catatan', 'Cantumkan NIM dan nominal unik pada berita pembayaran.'),
@@ -383,7 +384,20 @@ class PengaturanSistem extends Model
 
     public function getLogoUrlAttribute(): ?string
     {
-        return $this->logo ? asset('uploads/'.$this->logo) : null;
+        if (! $this->logo) {
+            return null;
+        }
+
+        $path = 'uploads/'.$this->logo;
+        $fullPath = public_path($path);
+
+        // Return asset URL only if file exists; otherwise return null for placeholder
+        if (is_file($fullPath) && is_readable($fullPath)) {
+            return asset($path);
+        }
+
+        // Return null so the view can show a placeholder instead of a broken image
+        return null;
     }
 
     public function getLogoDataUriAttribute(): ?string
