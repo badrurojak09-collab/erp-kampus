@@ -37,8 +37,8 @@ class CetakUnduhTest extends TestCase
         $this->assertStringContainsString('</svg>', $svg);
 
         $dataUri = $qr->dataUri($url);
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', $dataUri);
-        $this->assertStringContainsString('<svg ', (string) base64_decode(substr($dataUri, strlen('data:image/svg+xml;base64,'))));
+        $this->assertStringStartsWith('data:image/png;base64,', $dataUri);
+        $this->assertStringStartsWith("\x89PNG", (string) base64_decode(substr($dataUri, strlen('data:image/png;base64,'))));
 
         // Jangan kembali memakai renderer yang butuh ekstensi xmlwriter.
         $sumber = (string) file_get_contents(app_path('Services/QrCodeService.php'));

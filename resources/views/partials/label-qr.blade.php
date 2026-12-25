@@ -30,6 +30,9 @@
                             if (mb_strlen($namaPerpusRingkas) > 30) {
                                 $namaPerpusRingkas = $kataNama[0] ?? 'PERPUSTAKAAN';
                             }
+                            if (mb_strlen($namaPerpusRingkas) > 30) {
+                                $namaPerpusRingkas = 'PERPUSTAKAAN';
+                            }
                             if ($namaPerpusRingkas === '') {
                                 $namaPerpusRingkas = 'PERPUSTAKAAN';
                             }

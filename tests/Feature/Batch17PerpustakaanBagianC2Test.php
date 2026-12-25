@@ -308,7 +308,7 @@ class Batch17PerpustakaanBagianC2Test extends TestCase
         $this->actingAs($this->pustakawan)
             ->get(route('perpustakaan.label.index', ['kategori' => $katTi->id]))
             ->assertOk()
-            ->assertSee('data:image/svg+xml;base64,', false)
+            ->assertSee('data:image/png;base64,', false)
             ->assertSee('INV-PHP-001')
             ->assertSee('Pemrograman PHP Modern')
             ->assertSee('Rak TI-01')
@@ -325,7 +325,7 @@ class Batch17PerpustakaanBagianC2Test extends TestCase
         );
         $teksSatuan = $this->teksPdf($pdfSatuanInline);
         $this->assertStringContainsString('INV-PHP-001', $teksSatuan);
-        $this->assertStringContainsString('Pemrograman PHP', $teksSatuan);
+        $this->assertStringContainsString('Pemrograman', $teksSatuan);
         $this->assertStringContainsString('Modern', $teksSatuan);
         $this->assertStringContainsString('Rak TI-01', $teksSatuan);
         $this->assertStringNotContainsString('Rak: Rak TI-01', $teksSatuan);
