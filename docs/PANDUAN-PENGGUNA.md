@@ -183,8 +183,10 @@ layar HP, tabel halaman SPMI, AMI, dan RTM tampil sebagai kartu.
   persetujuan/penolakan sebatas prodinya; persetujuan cuti tetap oleh admin
   akademik.
 - **Mahasiswa Pindahan**, **Konversi**, dan **Laporan Pindahan** sebatas prodinya.
-- **Lembar BKD**, **Kegiatan BKD**, **Rekap BKD**, dan **Laporan Pengajaran**
-  sebatas prodinya; pilihan prodi dikunci ke prodi sendiri.
+- **Lembar BKD dan LKD**, **Kegiatan BKD**, **Kegiatan LKD**, **Rekap BKD**, dan
+  **Laporan Pengajaran** sebatas prodinya; pilihan prodi dikunci ke prodi sendiri.
+  Kolom LKD di rekap memuat SKS memenuhi, SKS terpenuhi (maks 16), kinerja lebih,
+  dan jumlah belum diverifikasi.
 
 ## Pustakawan
 
@@ -226,8 +228,11 @@ layar HP, tabel halaman SPMI, AMI, dan RTM tampil sebagai kartu.
 - **Rekap Presensi** kelas yang diampu: lihat status aman/peringatan/tidak
   memenuhi terhadap ambang kehadiran, ekspor CSV/XLSX, dan peringatan di detail
   kelas.
-- **Bimbingan Skripsi**, **Laporan Pengajaran Saya**, **Lembar BKD**, **Kegiatan
-  BKD**, **MBKM**, **RPL**, dan **Blok Akademik**.
+- **Bimbingan Skripsi**, **Laporan Pengajaran Saya**, **Lembar BKD dan LKD**,
+  **Kegiatan BKD**, **Kegiatan LKD**, **MBKM**, **RPL**, dan **Blok Akademik**.
+- **Kegiatan LKD**: isi realisasi kinerja (pendidikan, penelitian, pengabdian,
+  penunjang) per tahun akademik. Selama status masih **Belum diverifikasi**, data
+  dapat diubah atau dihapus; setelah asesor memverifikasi, data terkunci.
 - **Perpustakaan**: katalog, pinjaman saya, reservasi, kartu saya, dan
   notifikasi perpustakaan.
 - **Informasi Mutu**: melihat ringkasan standar, dokumen, dan akreditasi

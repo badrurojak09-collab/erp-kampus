@@ -416,12 +416,14 @@ cron tambahan.
   `config/sdm.php`. Setelah mengubahnya, jalankan `php artisan optimize:clear`
   lalu `php artisan optimize`.
 - Modul ini tidak menghitung pajak, BPJS, atau slip gaji. Hanya rekap honor.
-- **Laporan Pengajaran** dan **BKD** (Lembar BKD, kegiatan BKD, rekap BKD) ada
-  di sidebar. Bobot SKS BKD (pembimbing utama, pembimbing pendamping, penguji,
-  tugas tambahan) diatur di **Pengaturan Sistem**; nama dan gelar ketua prodi
-  diambil dari profil program studi. Rekap BKD dapat difilter semua prodi oleh
-  admin akademik/admin SDM, sedangkan operator prodi dibatasi ke prodinya.
-  Ekspor tersedia dalam PDF/XLSX/CSV.
+- **Laporan Pengajaran** dan **BKD/LKD** (Lembar BKD dan LKD, kegiatan BKD,
+  kegiatan LKD, verifikasi LKD, rekap BKD) ada di sidebar. Bobot SKS BKD
+  (pembimbing utama, pembimbing pendamping, penguji, tugas tambahan) diatur di
+  **Pengaturan Sistem**; nama dan gelar ketua prodi diambil dari profil program
+  studi. Rekap BKD dapat difilter semua prodi oleh admin akademik/admin SDM,
+  sedangkan operator prodi dibatasi ke prodinya. Ekspor tersedia dalam
+  PDF/XLSX/CSV. LKD memakai migrasi `lkd_kegiatan`; pemenuhan dihitung maksimal
+  16 SKS dan verifikasi hanya dapat dilakukan super admin dan admin SDM.
 - Tidak ada unggahan berkas baru untuk presensi dan cuti (surat dokter atau
   bukti cuti belum diunggah).
 

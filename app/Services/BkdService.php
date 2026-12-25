@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\BkdKegiatan;
 use App\Models\Dosen;
 use App\Models\Kelas;
+use App\Models\LkdKegiatan;
 use App\Models\PengaturanSistem;
 use App\Models\Prodi;
 use App\Models\RiwayatJabatan;
@@ -66,6 +67,22 @@ class BkdService
         $kegiatanPerJenis = collect(BkdKegiatan::JENIS)
             ->mapWithKeys(fn (string $label, string $jenis) => [$jenis => $kegiatan->where('jenis', $jenis)->values()]);
 
+        $lkd = LkdKegiatan::query()
+            ->where('dosen_id', $dosen->id)
+            ->tahunAkademik($tahunAkademikId)
+            ->with('verifikator')
+            ->orderBy('jenis')
+            ->orderByDesc('id')
+            ->get();
+
+        $lkdPerJenis = collect(LkdKegiatan::JENIS)
+            ->mapWithKeys(fn (string $label, string $jenis) => [$jenis => $lkd->where('jenis', $jenis)->values()]);
+
+        $lkdSksMemenuhi = round((float) $lkd->where('status_verifikasi', 'memenuhi')->sum('jumlah_sks'), 2);
+        $lkdSksTidakMemenuhi = round((float) $lkd->where('status_verifikasi', 'tidak_memenuhi')->sum('jumlah_sks'), 2);
+        $lkdSksBelum = round((float) $lkd->where('status_verifikasi', 'belum')->sum('jumlah_sks'), 2);
+        $lkdPemenuhan = $this->pemenuhanLkd($lkdSksMemenuhi);
+
         $sksPengajaran = (float) ($pengajaran['ringkasan']['total_sks'] ?? 0);
         $sksJenis = [];
         foreach (array_keys(BkdKegiatan::JENIS) as $jenis) {
@@ -125,6 +142,15 @@ class BkdService
             'sidang_penguji' => (int) ($penguji['ringkasan']['total_sidang'] ?? 0),
             'jumlah_penguji_sidang' => $jumlahPengujiSidang,
             'tugas_struktural_aktif' => $jumlahTugasAktif,
+            'lkd_sks_memenuhi' => $lkdPemenuhan['sks_memenuhi'],
+            'lkd_sks_terpenuhi' => $lkdPemenuhan['sks_terpenuhi'],
+            'lkd_sks_kinerja_lebih' => $lkdPemenuhan['sks_kinerja_lebih'],
+            'lkd_sks_tidak_memenuhi' => $lkdSksTidakMemenuhi,
+            'lkd_sks_belum' => $lkdSksBelum,
+            'lkd_jumlah' => $lkd->count(),
+            'lkd_jumlah_belum' => $lkd->where('status_verifikasi', 'belum')->count(),
+            'lkd_jumlah_memenuhi' => $lkd->where('status_verifikasi', 'memenuhi')->count(),
+            'lkd_jumlah_tidak_memenuhi' => $lkd->where('status_verifikasi', 'tidak_memenuhi')->count(),
         ];
 
         $tahunAkademik = $tahunAkademikId !== null ? TahunAkademik::find($tahunAkademikId) : null;
@@ -150,6 +176,8 @@ class BkdService
             ],
             'kegiatan' => $kegiatan,
             'kegiatan_per_jenis' => $kegiatanPerJenis,
+            'lkd' => $lkd,
+            'lkd_per_jenis' => $lkdPerJenis,
             'ringkasan' => $ringkasan,
             'unit_kerja' => $dosen->pegawai?->unitKerja?->nama ?? '-',
             'jabatan_struktural_aktif' => $tugas['ringkasan']['struktural_aktif'] ?? '-',
@@ -195,6 +223,23 @@ class BkdService
         $sksJenis = [];
         foreach ($kegiatan as $item) {
             $sksJenis[$item->dosen_id][$item->jenis] = ($sksJenis[$item->dosen_id][$item->jenis] ?? 0) + (float) $item->jumlah_sks;
+        }
+
+        $lkdDosen = $dosenIds->isEmpty()
+            ? collect()
+            : LkdKegiatan::query()
+                ->whereIn('dosen_id', $dosenIds)
+                ->tahunAkademik($filter['tahun_akademik_id'])
+                ->get();
+
+        $lkdMemenuhi = [];
+        $lkdBelum = [];
+        foreach ($lkdDosen as $item) {
+            if ($item->status_verifikasi === 'memenuhi') {
+                $lkdMemenuhi[$item->dosen_id] = ($lkdMemenuhi[$item->dosen_id] ?? 0) + (float) $item->jumlah_sks;
+            } elseif ($item->status_verifikasi === 'belum') {
+                $lkdBelum[$item->dosen_id] = ($lkdBelum[$item->dosen_id] ?? 0) + 1;
+            }
         }
 
         $pembimbing1Sets = [];
@@ -247,7 +292,7 @@ class BkdService
             }
         }
 
-        $baris = $daftarDosen->map(function (Dosen $dosen) use ($sksPengajaran, $sksJenis, $pembimbing1Sets, $pembimbing2Sets, $pengujiSets, $bobot): array {
+        $baris = $daftarDosen->map(function (Dosen $dosen) use ($sksPengajaran, $sksJenis, $lkdMemenuhi, $lkdBelum, $pembimbing1Sets, $pembimbing2Sets, $pengujiSets, $bobot): array {
             $pengajaran = (float) ($sksPengajaran[$dosen->id] ?? 0);
             $penelitian = round((float) ($sksJenis[$dosen->id]['penelitian'] ?? 0), 2);
             $pengabdian = round((float) ($sksJenis[$dosen->id]['pengabdian'] ?? 0), 2);
@@ -267,6 +312,8 @@ class BkdService
 
             $totalSks = round($pengajaran + $penelitian + $pengabdian + $penunjang + $sksBimbingan + $sksPenguji + $sksTugas, 2);
             $status = $this->statusBeban($totalSks);
+
+            $lkdPemenuhan = $this->pemenuhanLkd((float) ($lkdMemenuhi[$dosen->id] ?? 0));
 
             return [
                 'dosen_id' => $dosen->id,
@@ -290,6 +337,10 @@ class BkdService
                 'total_sks' => $totalSks,
                 'status_beban' => $status,
                 'status_beban_label' => $this->labelStatusBeban($status),
+                'lkd_sks_memenuhi' => $lkdPemenuhan['sks_memenuhi'],
+                'lkd_sks_terpenuhi' => $lkdPemenuhan['sks_terpenuhi'],
+                'lkd_sks_kinerja_lebih' => $lkdPemenuhan['sks_kinerja_lebih'],
+                'lkd_jumlah_belum' => $lkdBelum[$dosen->id] ?? 0,
             ];
         })->values();
 
@@ -307,7 +358,27 @@ class BkdService
                 'sks_penguji' => round((float) $baris->sum('sks_penguji'), 2),
                 'sks_tugas' => round((float) $baris->sum('sks_tugas'), 2),
                 'total_sks' => round((float) $baris->sum('total_sks'), 2),
+                'lkd_sks_memenuhi' => round((float) $baris->sum('lkd_sks_memenuhi'), 2),
+                'lkd_sks_terpenuhi' => round((float) $baris->sum('lkd_sks_terpenuhi'), 2),
+                'lkd_sks_kinerja_lebih' => round((float) $baris->sum('lkd_sks_kinerja_lebih'), 2),
+                'lkd_jumlah_belum' => (int) $baris->sum('lkd_jumlah_belum'),
             ],
+        ];
+    }
+
+    /**
+     * Hitungan pemenuhan LKD: SKS memenuhi mentok di SKS_MAKS (16), sisanya kinerja lebih.
+     *
+     * @return array{sks_memenuhi:float, sks_terpenuhi:float, sks_kinerja_lebih:float}
+     */
+    public function pemenuhanLkd(float $sksMemenuhi): array
+    {
+        $memenuhi = round($sksMemenuhi, 2);
+
+        return [
+            'sks_memenuhi' => $memenuhi,
+            'sks_terpenuhi' => round(min($memenuhi, self::SKS_MAKS), 2),
+            'sks_kinerja_lebih' => round(max(0, $memenuhi - self::SKS_MAKS), 2),
         ];
     }
 

@@ -125,16 +125,22 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
             $siakad[] = ['label' => 'Laporan Skripsi & Yudisium', 'rute' => 'laporan-akademik.index', 'aktif' => ['laporan-akademik.*']];
             $siakad[] = ['label' => 'Laporan Pengajaran', 'rute' => 'laporan-pengajar.index', 'aktif' => ['laporan-pengajar.index']];
-            $siakad[] = ['label' => 'Lembar BKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
+            $siakad[] = ['label' => 'Lembar BKD dan LKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
             $siakad[] = ['label' => 'Kegiatan BKD', 'rute' => 'bkd-kegiatan.index', 'aktif' => ['bkd-kegiatan.*']];
+            $siakad[] = ['label' => 'Kegiatan LKD', 'rute' => 'bkd.lkd.index', 'aktif' => ['bkd.lkd.index', 'bkd.lkd.create', 'bkd.lkd.edit', 'bkd.lkd.store', 'bkd.lkd.update', 'bkd.lkd.destroy', 'bkd.lkd.buka-verifikasi']];
             $siakad[] = ['label' => 'Rekap BKD', 'rute' => 'bkd.rekap', 'aktif' => ['bkd.rekap', 'bkd.rekap.*']];
+            if ($pengguna->isAdminSdm()) {
+                $siakad[] = ['label' => 'Verifikasi LKD', 'rute' => 'bkd.lkd.verifikasi.index', 'aktif' => ['bkd.lkd.verifikasi.*', 'bkd.lkd.verifikasi']];
+            }
         }
 
         if ($pengguna->isAdminSdm() && ! $pengguna->isAdminAkademik() && ! $pengguna->isOperatorProdi()) {
             $siakad[] = ['label' => 'Laporan Pengajaran', 'rute' => 'laporan-pengajar.index', 'aktif' => ['laporan-pengajar.index']];
-            $siakad[] = ['label' => 'Lembar BKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
+            $siakad[] = ['label' => 'Lembar BKD dan LKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
             $siakad[] = ['label' => 'Kegiatan BKD', 'rute' => 'bkd-kegiatan.index', 'aktif' => ['bkd-kegiatan.*']];
+            $siakad[] = ['label' => 'Kegiatan LKD', 'rute' => 'bkd.lkd.index', 'aktif' => ['bkd.lkd.index', 'bkd.lkd.create', 'bkd.lkd.edit', 'bkd.lkd.store', 'bkd.lkd.update', 'bkd.lkd.destroy', 'bkd.lkd.buka-verifikasi']];
             $siakad[] = ['label' => 'Rekap BKD', 'rute' => 'bkd.rekap', 'aktif' => ['bkd.rekap', 'bkd.rekap.*']];
+            $siakad[] = ['label' => 'Verifikasi LKD', 'rute' => 'bkd.lkd.verifikasi.index', 'aktif' => ['bkd.lkd.verifikasi.*', 'bkd.lkd.verifikasi']];
         }
 
         if ($pengguna->isAdminAkademik()) {
@@ -149,8 +155,9 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
             $siakad[] = ['label' => 'Bimbingan Skripsi', 'rute' => 'skripsi.bimbingan.index', 'aktif' => ['skripsi.bimbingan.*', 'skripsi.show', 'skripsi.nilai']];
             $siakad[] = ['label' => 'Laporan Pengajaran Saya', 'rute' => 'laporan-pengajar.saya', 'aktif' => ['laporan-pengajar.saya']];
-            $siakad[] = ['label' => 'Lembar BKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
+            $siakad[] = ['label' => 'Lembar BKD dan LKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
             $siakad[] = ['label' => 'Kegiatan BKD', 'rute' => 'bkd-kegiatan.index', 'aktif' => ['bkd-kegiatan.*']];
+            $siakad[] = ['label' => 'Kegiatan LKD', 'rute' => 'bkd.lkd.index', 'aktif' => ['bkd.lkd.index', 'bkd.lkd.create', 'bkd.lkd.edit', 'bkd.lkd.store', 'bkd.lkd.update', 'bkd.lkd.destroy']];
             $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
             $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
             $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];

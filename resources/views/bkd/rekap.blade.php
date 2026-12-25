@@ -8,7 +8,7 @@
             <div class="mb-3 flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="text-base font-semibold text-slate-900">Rekap Beban Kerja Dosen (BKD)</h2>
-                    <p class="mt-0.5 text-xs text-slate-600 sm:text-sm">Total SKS pengajaran, bimbingan, penguji, tugas tambahan, dan kegiatan BKD seluruh dosen per semester.</p>
+                    <p class="mt-0.5 text-xs text-slate-600 sm:text-sm">Total SKS pengajaran, bimbingan, penguji, tugas tambahan, kegiatan BKD, dan realisasi LKD seluruh dosen per semester.</p>
                     <p class="mt-1 text-xs text-slate-500">{{ $keteranganFilter }}</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
@@ -93,10 +93,28 @@
                 <p class="text-xs font-medium uppercase tracking-wide text-slate-500">SKS Penunjang</p>
                 <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($hasil['ringkasan']['sks_penunjang'], 2, ',', '.') }}</p>
             </div>
+            <div class="dashboard-stat rounded-2xl border border-emerald-200 bg-emerald-50 p-4 shadow-sm">
+                <p class="text-xs font-medium uppercase tracking-wide text-emerald-800">LKD SKS Memenuhi</p>
+                <p class="mt-1 text-xl font-bold text-emerald-800 sm:text-2xl">{{ number_format($hasil['ringkasan']['lkd_sks_memenuhi'], 2, ',', '.') }}</p>
+            </div>
+            <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">LKD SKS Terpenuhi (maks 16)</p>
+                <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($hasil['ringkasan']['lkd_sks_terpenuhi'], 2, ',', '.') }}</p>
+            </div>
+            <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">LKD Kinerja Lebih</p>
+                <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($hasil['ringkasan']['lkd_sks_kinerja_lebih'], 2, ',', '.') }}</p>
+            </div>
+            <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-xs font-medium uppercase tracking-wide text-slate-500">LKD Belum Diverifikasi</p>
+                <p class="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{{ number_format($hasil['ringkasan']['lkd_jumlah_belum'], 0, ',', '.') }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">kegiatan</p>
+            </div>
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 shadow-sm">
             Info status beban per dosen: <strong>Kurang</strong> (&lt; 12 SKS), <strong>Memenuhi</strong> (12–16 SKS), <strong>Lebih</strong> (&gt; 16 SKS) per semester. Status hanya informasi dan tidak memblokir.
+            <br>Kolom LKD: SKS memenuhi adalah total SKS LKD berstatus memenuhi; SKS terpenuhi dibatasi maksimal 16 SKS; selisih di atas 16 SKS dihitung kinerja lebih; belum diverifikasi adalah jumlah kegiatan LKD yang belum dinilai asesor.
         </div>
 
         <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -108,7 +126,7 @@
             <p class="tabel-petunjuk">Geser tabel ke samping untuk melihat seluruh kolom.</p>
 
             <div class="overflow-x-auto">
-                <table class="w-full min-w-[1280px] text-left text-sm">
+                <table class="w-full min-w-[1600px] text-left text-sm">
                     <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
                             <th class="px-4 py-3">NIDN</th>
@@ -124,6 +142,10 @@
                             <th class="px-4 py-3 text-right">Penunjang</th>
                             <th class="px-4 py-3 text-right">Total SKS</th>
                             <th class="px-4 py-3">Status Beban</th>
+                            <th class="px-4 py-3 text-right">LKD SKS Memenuhi</th>
+                            <th class="px-4 py-3 text-right">LKD SKS Terpenuhi (maks 16)</th>
+                            <th class="px-4 py-3 text-right">LKD Kinerja Lebih</th>
+                            <th class="px-4 py-3 text-right">LKD Belum Diverifikasi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -142,9 +164,13 @@
                                 <td class="px-4 py-3 text-right text-slate-700">{{ number_format($item['sks_penunjang'], 2, ',', '.') }}</td>
                                 <td class="px-4 py-3 text-right font-semibold text-emerald-800">{{ number_format($item['total_sks'], 2, ',', '.') }}</td>
                                 <td class="px-4 py-3 text-xs font-semibold text-slate-700">{{ $item['status_beban_label'] }}</td>
+                                <td class="px-4 py-3 text-right text-slate-700">{{ number_format($item['lkd_sks_memenuhi'], 2, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right text-slate-700">{{ number_format($item['lkd_sks_terpenuhi'], 2, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right text-slate-700">{{ number_format($item['lkd_sks_kinerja_lebih'], 2, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right text-slate-700">{{ $item['lkd_jumlah_belum'] }}</td>
                             </tr>
                         @empty
-                            <tr><td colspan="13" class="px-5 py-10 text-center text-slate-500">Belum ada data dosen atau kegiatan BKD sesuai filter.</td></tr>
+                            <tr><td colspan="17" class="px-5 py-10 text-center text-slate-500">Belum ada data dosen atau kegiatan BKD sesuai filter.</td></tr>
                         @endforelse
                     </tbody>
                     @if ($hasil['baris']->isNotEmpty())
@@ -160,6 +186,10 @@
                                 <td class="px-4 py-3 text-right">{{ number_format($hasil['ringkasan']['sks_penunjang'], 2, ',', '.') }}</td>
                                 <td class="px-4 py-3 text-right text-emerald-800">{{ number_format($hasil['ringkasan']['total_sks'], 2, ',', '.') }}</td>
                                 <td class="px-4 py-3"></td>
+                                <td class="px-4 py-3 text-right">{{ number_format($hasil['ringkasan']['lkd_sks_memenuhi'], 2, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right">{{ number_format($hasil['ringkasan']['lkd_sks_terpenuhi'], 2, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right">{{ number_format($hasil['ringkasan']['lkd_sks_kinerja_lebih'], 2, ',', '.') }}</td>
+                                <td class="px-4 py-3 text-right">{{ $hasil['ringkasan']['lkd_jumlah_belum'] }}</td>
                             </tr>
                         </tfoot>
                     @endif

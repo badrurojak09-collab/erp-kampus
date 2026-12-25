@@ -245,6 +245,8 @@ class Batch7Test extends TestCase
             'bkd.lembar',
             'bkd-kegiatan.index',
             'bkd.rekap',
+            'bkd.lkd.index',
+            'bkd.lkd.verifikasi.index',
             'wisuda.index',
             'mbkm.index',
             'rpl.index',
