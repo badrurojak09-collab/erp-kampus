@@ -71,6 +71,7 @@ class PdfAuditService
             'footer' => $this->jumlahFooter($bytes),
             'kop_jenis' => str_contains($html, 'class="kop-jenis"'),
             'qr_cukup' => $key !== 'label_qr' || (str_contains($html, 'width: 30mm') && str_contains($html, 'height: 30mm')),
+            'qr_pt' => $this->ukuranQrPdf($bytes),
             'header_utuh' => ! str_contains($html, '...'),
             'teks' => $this->teksPdf($bytes),
         ];
@@ -208,6 +209,17 @@ class PdfAuditService
         $teks = $this->teksPdf($isi);
 
         return substr_count($teks, 'Halaman');
+    }
+
+    private function ukuranQrPdf(string $bytes): float
+    {
+        $teks = $this->teksPdf($bytes);
+
+        if (preg_match('/([\d.]+) 0 0 [\d.]+ [\d.]+ [\d.]+ cm \/I\d+ Do/', $teks, $cocok)) {
+            return (float) $cocok[1];
+        }
+
+        return 0.0;
     }
 
     private function teksPdf(string $isi): string

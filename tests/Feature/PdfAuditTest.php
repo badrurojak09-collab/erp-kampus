@@ -40,6 +40,7 @@ class PdfAuditTest extends TestCase
 
                 if ($target['key'] === 'label_qr') {
                     $this->assertTrue($render['qr_cukup'], $target['nama'].' '.$template.' QR harus cukup besar.');
+                    $this->assertGreaterThanOrEqual(70, $render['qr_pt'], $target['nama'].' '.$template.' QR tercetak harus minimal 25mm.');
                 }
 
                 $this->assertTrue($render['header_utuh'], $target['nama'].' '.$template.' judul tidak boleh terpotong.');
