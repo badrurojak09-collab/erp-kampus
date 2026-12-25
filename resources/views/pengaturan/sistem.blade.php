@@ -7,6 +7,9 @@
         <p class="mb-5 text-sm text-slate-500">
             Identitas institusi dipakai di kop surat, judul halaman, dan halaman cetak.
         </p>
+        <p class="mb-5 text-sm">
+            <a href="{{ route('galeri-cetak.index') }}" class="font-semibold text-indigo-700 hover:underline">Buka Galeri Cetak PDF</a>
+        </p>
 
         <form method="POST" action="{{ route('pengaturan-sistem.update') }}" enctype="multipart/form-data" class="space-y-5">
             @csrf
