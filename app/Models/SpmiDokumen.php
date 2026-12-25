@@ -45,6 +45,8 @@ class SpmiDokumen extends Model
         'keterangan',
         'file',
         'penyimpanan',
+        'file_drive_id',
+        'file_drive_url',
         'drive_file_id',
         'drive_url',
     ];

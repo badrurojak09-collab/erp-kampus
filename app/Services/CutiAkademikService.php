@@ -46,6 +46,8 @@ class CutiAkademikService
             'alasan' => trim($data['alasan']),
             'nomor_sk' => $data['nomor_sk'] ?? null,
             'lampiran' => $data['lampiran'] ?? null,
+            'lampiran_drive_id' => $data['lampiran_drive_id'] ?? null,
+            'lampiran_drive_url' => $data['lampiran_drive_url'] ?? null,
             'status' => 'diajukan',
             'diajukan_oleh_id' => $pengaju->id,
         ]);

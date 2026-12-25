@@ -14,7 +14,7 @@ class AkreditasiButir extends Model
 
     protected $table = 'akreditasi_butir';
 
-    protected $fillable = ['prodi_id', 'nomor', 'butir', 'status', 'lampiran', 'catatan'];
+    protected $fillable = ['prodi_id', 'nomor', 'butir', 'status', 'lampiran', 'catatan', 'lampiran_drive_id', 'lampiran_drive_url'];
 
     public function prodi(): BelongsTo
     {

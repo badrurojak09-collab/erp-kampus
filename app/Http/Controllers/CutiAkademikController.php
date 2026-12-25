@@ -7,6 +7,7 @@ use App\Models\CutiAkademik;
 use App\Models\Mahasiswa;
 use App\Models\TahunAkademik;
 use App\Services\CutiAkademikService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -68,9 +69,23 @@ class CutiAkademikController extends Controller
         }
 
         $data = $request->validated();
-        $data['lampiran'] = $request->hasFile('lampiran')
-            ? $request->file('lampiran')->store('cuti-akademik', 'unggahan')
-            : null;
+        if ($request->hasFile('lampiran')) {
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('lampiran'), 'cuti-akademik', now()->year);
+                $data['lampiran'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['lampiran_drive_id'] = $hasil['drive_id'];
+                $data['lampiran_drive_url'] = $hasil['url'];
+            } else {
+                $data['lampiran'] = $request->file('lampiran')->store('cuti-akademik', 'unggahan');
+                $data['lampiran_drive_id'] = null;
+                $data['lampiran_drive_url'] = null;
+            }
+        } else {
+            $data['lampiran'] = null;
+            $data['lampiran_drive_id'] = null;
+            $data['lampiran_drive_url'] = null;
+        }
 
         $service->ajukan($mahasiswa, $data, $pengguna);
 

@@ -13,6 +13,7 @@ use App\Models\SpmiSiklus;
 use App\Models\SpmiStandar;
 use App\Models\TahunAkademik;
 use App\Services\GoogleDriveService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -128,19 +129,31 @@ class SpmiController extends Controller
         ]);
 
         $berkas = $request->file('file');
-        $path = $berkas->store('spmi', 'unggahan');
-
-        $dokumen = SpmiDokumen::create(array_merge($data, [
-            'file' => $path,
-            'penyimpanan' => 'lokal',
-        ]));
-
-        $drive->unggahBerkasSpmi(
-            $dokumen,
-            $path,
-            $berkas->getClientOriginalName(),
-            $berkas->getMimeType() ?: 'application/octet-stream',
-        );
+        $unggahan = app(UnggahanService::class);
+        $path = null;
+        $hasilUpload = null;
+        if ($unggahan->gdriveAktif()) {
+            $hasilUpload = $unggahan->simpan($berkas, 'spmi', now()->year);
+            $path = $hasilUpload['driver'] === 'lokal' ? $hasilUpload['path'] : null;
+            $dokumen = SpmiDokumen::create(array_merge($data, [
+                'file' => $path,
+                'penyimpanan' => $hasilUpload['driver'],
+                'drive_file_id' => $hasilUpload['drive_id'],
+                'drive_url' => $hasilUpload['url'],
+            ]));
+        } else {
+            $path = $berkas->store('spmi', 'unggahan');
+            $dokumen = SpmiDokumen::create(array_merge($data, [
+                'file' => $path,
+                'penyimpanan' => 'lokal',
+            ]));
+            $drive->unggahBerkasSpmi(
+                $dokumen,
+                $path,
+                $berkas->getClientOriginalName(),
+                $berkas->getMimeType() ?: 'application/octet-stream',
+            );
+        }
 
         return back()->with('sukses', 'Dokumen SPMI disimpan.');
     }

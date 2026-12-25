@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AkreditasiBorang;
 use App\Models\AkreditasiButir;
 use App\Models\AkreditasiProdi;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -19,7 +20,17 @@ class AkreditasiPersiapanController extends Controller
         $data = $this->dataBorang($request);
 
         if ($request->hasFile('file')) {
-            $data['file'] = $request->file('file')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file'), 'spmi/akreditasi', now()->year);
+                $data['file'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_drive_id'] = $hasil['drive_id'];
+                $data['file_drive_url'] = $hasil['url'];
+            } else {
+                $data['file'] = $request->file('file')->store('spmi/akreditasi', 'unggahan');
+                $data['file_drive_id'] = null;
+                $data['file_drive_url'] = null;
+            }
         }
 
         AkreditasiBorang::create($data);
@@ -37,7 +48,17 @@ class AkreditasiPersiapanController extends Controller
             if ($borang->file && Storage::disk('unggahan')->exists($borang->file)) {
                 Storage::disk('unggahan')->delete($borang->file);
             }
-            $data['file'] = $request->file('file')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file'), 'spmi/akreditasi', now()->year);
+                $data['file'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_drive_id'] = $hasil['drive_id'];
+                $data['file_drive_url'] = $hasil['url'];
+            } else {
+                $data['file'] = $request->file('file')->store('spmi/akreditasi', 'unggahan');
+                $data['file_drive_id'] = null;
+                $data['file_drive_url'] = null;
+            }
         }
 
         $borang->update($data);
@@ -65,7 +86,17 @@ class AkreditasiPersiapanController extends Controller
         $data = $this->dataButir($request);
 
         if ($request->hasFile('lampiran')) {
-            $data['lampiran'] = $request->file('lampiran')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('lampiran'), 'spmi/akreditasi', now()->year);
+                $data['lampiran'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['lampiran_drive_id'] = $hasil['drive_id'];
+                $data['lampiran_drive_url'] = $hasil['url'];
+            } else {
+                $data['lampiran'] = $request->file('lampiran')->store('spmi/akreditasi', 'unggahan');
+                $data['lampiran_drive_id'] = null;
+                $data['lampiran_drive_url'] = null;
+            }
         }
 
         AkreditasiButir::create($data);
@@ -83,7 +114,17 @@ class AkreditasiPersiapanController extends Controller
             if ($butir->lampiran && Storage::disk('unggahan')->exists($butir->lampiran)) {
                 Storage::disk('unggahan')->delete($butir->lampiran);
             }
-            $data['lampiran'] = $request->file('lampiran')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('lampiran'), 'spmi/akreditasi', now()->year);
+                $data['lampiran'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['lampiran_drive_id'] = $hasil['drive_id'];
+                $data['lampiran_drive_url'] = $hasil['url'];
+            } else {
+                $data['lampiran'] = $request->file('lampiran')->store('spmi/akreditasi', 'unggahan');
+                $data['lampiran_drive_id'] = null;
+                $data['lampiran_drive_url'] = null;
+            }
         }
 
         $butir->update($data);

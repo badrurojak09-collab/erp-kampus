@@ -176,4 +176,26 @@ class UnggahanServiceTest extends TestCase
         $this->assertNotNull($hasil['peringatan']);
         Storage::disk('unggahan')->assertExists($hasil['path']);
     }
+
+    public function test_modul_spmi_lokal_dan_rtm_fallback(): void
+    {
+        Storage::fake('unggahan');
+        $mock = $this->mock(GoogleDriveService::class);
+        $mock->shouldReceive('terkonfigurasi')->andReturn(false);
+        $service = app(UnggahanService::class);
+        $file = UploadedFile::fake()->create('spmi.pdf', 10, 'application/pdf');
+        $hasil = $service->simpan($file, 'spmi', 2025);
+        $this->assertSame('lokal', $hasil['driver']);
+        Storage::disk('unggahan')->assertExists($hasil['path']);
+
+        PengaturanSistem::aktif()->update(['unggahan_drive' => true]);
+        $mock2 = $this->mock(GoogleDriveService::class);
+        $mock2->shouldReceive('terkonfigurasi')->andReturn(true);
+        $mock2->shouldReceive('unggahKonten')->once()->andReturn(['ok' => false, 'pesan' => 'gagal']);
+        $service2 = app(UnggahanService::class);
+        $file2 = UploadedFile::fake()->create('rtm.pdf', 10, 'application/pdf');
+        $hasil2 = $service2->simpan($file2, 'spmi/rtm', 2025);
+        $this->assertSame('lokal', $hasil2['driver']);
+        $this->assertNotNull($hasil2['peringatan']);
+    }
 }

@@ -10,6 +10,7 @@ use App\Models\SpmiStandarIndikator;
 use App\Models\TahunAkademik;
 use App\Models\UnitKerja;
 use App\Services\PdfService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -198,7 +199,17 @@ class SpmiSiklusController extends Controller
         }
 
         if ($request->hasFile('lampiran')) {
-            $data['lampiran'] = $request->file('lampiran')->store('spmi/lampiran', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('lampiran'), 'spmi/lampiran', now()->year);
+                $data['lampiran'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['lampiran_drive_id'] = $hasil['drive_id'];
+                $data['lampiran_drive_url'] = $hasil['url'];
+            } else {
+                $data['lampiran'] = $request->file('lampiran')->store('spmi/lampiran', 'unggahan');
+                $data['lampiran_drive_id'] = null;
+                $data['lampiran_drive_url'] = null;
+            }
         }
 
         $item->update($data);

@@ -6,6 +6,7 @@ use App\Http\Requests\AkreditasiInstitusiRequest;
 use App\Models\AkreditasiInstitusi;
 use App\Models\SpmiStandar;
 use App\Services\AkreditasiPersiapanService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -38,7 +39,17 @@ class AkreditasiInstitusiController extends Controller
             if ($institusi->file_sk && Storage::disk('unggahan')->exists($institusi->file_sk)) {
                 Storage::disk('unggahan')->delete($institusi->file_sk);
             }
-            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_sk'), 'spmi/akreditasi', now()->year);
+                $data['file_sk'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_sk_drive_id'] = $hasil['drive_id'];
+                $data['file_sk_drive_url'] = $hasil['url'];
+            } else {
+                $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+                $data['file_sk_drive_id'] = null;
+                $data['file_sk_drive_url'] = null;
+            }
         }
 
         $institusi->update($data);
@@ -63,7 +74,17 @@ class AkreditasiInstitusiController extends Controller
         $data['status'] = $data['status'] ?? 'aktif';
 
         if ($request->hasFile('file_sk')) {
-            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_sk'), 'spmi/akreditasi', now()->year);
+                $data['file_sk'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_sk_drive_id'] = $hasil['drive_id'];
+                $data['file_sk_drive_url'] = $hasil['url'];
+            } else {
+                $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+                $data['file_sk_drive_id'] = null;
+                $data['file_sk_drive_url'] = null;
+            }
         }
 
         AkreditasiInstitusi::create($data);
@@ -89,7 +110,17 @@ class AkreditasiInstitusiController extends Controller
             if ($akreditasi->file_sk && Storage::disk('unggahan')->exists($akreditasi->file_sk)) {
                 Storage::disk('unggahan')->delete($akreditasi->file_sk);
             }
-            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_sk'), 'spmi/akreditasi', now()->year);
+                $data['file_sk'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_sk_drive_id'] = $hasil['drive_id'];
+                $data['file_sk_drive_url'] = $hasil['url'];
+            } else {
+                $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+                $data['file_sk_drive_id'] = null;
+                $data['file_sk_drive_url'] = null;
+            }
         }
 
         $akreditasi->update($data);

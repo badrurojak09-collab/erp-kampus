@@ -9,6 +9,7 @@ use App\Models\Prodi;
 use App\Models\SpmiDokumen;
 use App\Models\SpmiStandar;
 use App\Services\AkreditasiPersiapanService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -89,7 +90,17 @@ class AkreditasiProdiController extends Controller
         $data['status'] = $data['status'] ?? 'aktif';
 
         if ($request->hasFile('file_sk')) {
-            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_sk'), 'spmi/akreditasi', now()->year);
+                $data['file_sk'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_sk_drive_id'] = $hasil['drive_id'];
+                $data['file_sk_drive_url'] = $hasil['url'];
+            } else {
+                $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+                $data['file_sk_drive_id'] = null;
+                $data['file_sk_drive_url'] = null;
+            }
         }
 
         AkreditasiProdi::create($data);
@@ -118,7 +129,17 @@ class AkreditasiProdiController extends Controller
             if ($akreditasi->file_sk && Storage::disk('unggahan')->exists($akreditasi->file_sk)) {
                 Storage::disk('unggahan')->delete($akreditasi->file_sk);
             }
-            $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_sk'), 'spmi/akreditasi', now()->year);
+                $data['file_sk'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_sk_drive_id'] = $hasil['drive_id'];
+                $data['file_sk_drive_url'] = $hasil['url'];
+            } else {
+                $data['file_sk'] = $request->file('file_sk')->store('spmi/akreditasi', 'unggahan');
+                $data['file_sk_drive_id'] = null;
+                $data['file_sk_drive_url'] = null;
+            }
         }
 
         $akreditasi->update($data);

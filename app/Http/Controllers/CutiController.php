@@ -10,6 +10,7 @@ use App\Models\Pegawai;
 use App\Models\PengaturanSistem;
 use App\Models\SaldoCuti;
 use App\Services\CutiService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -80,7 +81,20 @@ class CutiController extends Controller
         $mulai = Carbon::parse($request->validated('tanggal_mulai'));
         $selesai = Carbon::parse($request->validated('tanggal_selesai'));
         $berkas = $request->file('dokumen') ?? $request->file('surat_dokter');
-        $dokumen = $berkas !== null ? $berkas->store('cuti', 'unggahan') : null;
+        $dokumen = null;
+        $dokumenDriveId = null;
+        $dokumenDriveUrl = null;
+        if ($berkas !== null) {
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($berkas, 'cuti', now()->year);
+                $dokumen = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $dokumenDriveId = $hasil['drive_id'];
+                $dokumenDriveUrl = $hasil['url'];
+            } else {
+                $dokumen = $berkas->store('cuti', 'unggahan');
+            }
+        }
 
         Cuti::create([
             'pegawai_id' => $pegawai->id,
@@ -91,6 +105,8 @@ class CutiController extends Controller
             'jumlah_hari' => $service->hitungHari($mulai, $selesai),
             'alasan' => $request->validated('alasan'),
             'dokumen' => $dokumen,
+            'dokumen_drive_id' => $dokumenDriveId,
+            'dokumen_drive_url' => $dokumenDriveUrl,
             'status' => 'diajukan',
         ]);
 
