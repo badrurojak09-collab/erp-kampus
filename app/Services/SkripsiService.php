@@ -131,7 +131,16 @@ class SkripsiService
             : (int) $daftarPembimbing[0];
 
         $file = $data['file_konsultasi'] ?? null;
-        $path = $file instanceof UploadedFile ? $file->store('skripsi', 'unggahan') : null;
+        $unggahan = app(UnggahanService::class);
+        $path = null;
+        if ($file instanceof UploadedFile) {
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($file, 'skripsi', now()->year);
+                $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+            } else {
+                $path = $file->store('skripsi', 'unggahan');
+            }
+        }
 
         $bimbingan = $skripsi->bimbingan()->create([
             'dosen_id' => $dosenId,
@@ -237,7 +246,13 @@ class SkripsiService
             ]);
         }
 
-        $path = $berkas->store('skripsi/revisi-final', 'unggahan');
+        $unggahan = app(UnggahanService::class);
+        if ($unggahan->gdriveAktif()) {
+            $hasil = $unggahan->simpan($berkas, 'skripsi/revisi-final', now()->year);
+            $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+        } else {
+            $path = $berkas->store('skripsi/revisi-final', 'unggahan');
+        }
 
         $skripsi->update([
             'file_revisi_final' => $path,
@@ -250,7 +265,16 @@ class SkripsiService
 
     public function tambahPersyaratan(Skripsi $skripsi, string $nama, ?UploadedFile $file = null, ?User $aktor = null): SkripsiPersyaratan
     {
-        $path = $file !== null ? $file->store('skripsi/syarat', 'unggahan') : null;
+        $path = null;
+        if ($file !== null) {
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($file, 'skripsi/syarat', now()->year);
+                $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+            } else {
+                $path = $file->store('skripsi/syarat', 'unggahan');
+            }
+        }
 
         return $skripsi->persyaratan()->create([
             'nama' => trim($nama),

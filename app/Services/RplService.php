@@ -53,12 +53,22 @@ class RplService
 
             $mataKuliah = MataKuliah::findOrFail($mataKuliahId);
             $file = $item['file_bukti'] ?? null;
+            $path = null;
+            if ($file instanceof UploadedFile) {
+                $unggahan = app(UnggahanService::class);
+                if ($unggahan->gdriveAktif()) {
+                    $hasil = $unggahan->simpan($file, 'rpl', now()->year);
+                    $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                } else {
+                    $path = $file->store('rpl', 'unggahan');
+                }
+            }
 
             $pengajuan->mataKuliah()->create([
                 'mata_kuliah_id' => $mataKuliah->id,
                 'sks' => (int) ($item['sks'] ?? $mataKuliah->sks),
                 'dasar_usulan' => isset($item['dasar_usulan']) ? trim((string) $item['dasar_usulan']) : null,
-                'file_bukti' => $file instanceof UploadedFile ? $file->store('rpl', 'unggahan') : null,
+                'file_bukti' => $path,
             ]);
         }
 
