@@ -94,16 +94,22 @@ class QrisService
             throw ValidationException::withMessages(['bukti' => 'Waktu pembayaran QRIS sudah habis. Silakan mulai ulang.']);
         }
 
-        $path = $berkas->store('qris/bukti', 'unggahan');
-
         if ($pembayaran->bukti_bayar) {
             Storage::disk('unggahan')->delete($pembayaran->bukti_bayar);
         }
 
+        $hasil = app(UnggahanService::class)->simpan($berkas, 'qris/bukti', now()->year);
+
         $pembayaran->update([
-            'bukti_bayar' => $path,
+            'bukti_bayar' => $hasil['driver'] === 'lokal' ? $hasil['path'] : null,
+            'bukti_bayar_drive_id' => $hasil['drive_id'],
+            'bukti_bayar_penyimpanan' => $hasil['driver'],
             'catatan' => 'Bukti pembayaran diunggah dan menunggu verifikasi admin keuangan.',
         ]);
+
+        if (! empty($hasil['peringatan'])) {
+            $pembayaran->update(['catatan' => $pembayaran->catatan.' (Peringatan: '.$hasil['peringatan'].')']);
+        }
 
         return $pembayaran->fresh();
     }

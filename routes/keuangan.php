@@ -15,6 +15,7 @@ use App\Http\Controllers\TagihanController;
 use App\Http\Controllers\TagihanSayaController;
 use App\Http\Controllers\TarifTagihanController;
 use App\Http\Controllers\TunggakanController;
+use App\Http\Controllers\UnggahanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->prefix('keuangan')->group(function () {
@@ -129,6 +130,7 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
         ->whereNumber('tagihan')->name('keuangan.tagihan.cetak');
     Route::get('tagihan/{tagihan}/pdf', [TagihanController::class, 'pdf'])
         ->whereNumber('tagihan')->name('keuangan.tagihan.pdf');
+    Route::get('pembayaran/{pembayaran}/bukti', [UnggahanController::class, 'buktiPembayaran'])->whereNumber('pembayaran')->name('keuangan.pembayaran.bukti');
     Route::get('kuitansi/{kuitansi}', [KuitansiController::class, 'show'])->name('keuangan.kuitansi.show');
     Route::get('kuitansi/{kuitansi}/cetak', [KuitansiController::class, 'cetak'])->name('keuangan.kuitansi.cetak');
     Route::get('kuitansi/{kuitansi}/pdf', [KuitansiController::class, 'pdf'])->name('keuangan.kuitansi.pdf');

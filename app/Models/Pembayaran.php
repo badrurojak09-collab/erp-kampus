@@ -39,6 +39,8 @@ class Pembayaran extends Model
         'diverifikasi_at',
         'kode_unik',
         'bukti_bayar',
+        'bukti_bayar_drive_id',
+        'bukti_bayar_penyimpanan',
         'qris_expired_at',
         'nomor_qris',
     ];
@@ -86,6 +88,10 @@ class Pembayaran extends Model
 
     public function getBuktiUrlAttribute(): ?string
     {
+        if ($this->bukti_bayar_drive_id) {
+            return route('keuangan.pembayaran.bukti', $this);
+        }
+
         return $this->bukti_bayar ? asset('uploads/'.$this->bukti_bayar) : null;
     }
 

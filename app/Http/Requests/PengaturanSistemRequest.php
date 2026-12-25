@@ -49,6 +49,7 @@ class PengaturanSistemRequest extends FormRequest
                 },
             ],
             'google_drive_shared_drive_id' => ['nullable', 'string', 'max:100'],
+            'unggahan_drive' => ['nullable', 'boolean'],
             'hapus_google_drive' => ['nullable', 'boolean'],
             'tema_aksen' => ['nullable', Rule::in(array_keys((array) config('tema.pilihan', [])))],
             'feeder_url' => [
