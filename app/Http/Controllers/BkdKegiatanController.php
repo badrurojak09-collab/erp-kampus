@@ -8,6 +8,7 @@ use App\Models\Dosen;
 use App\Models\TahunAkademik;
 use App\Models\User;
 use App\Services\LaporanPengajarService;
+use App\Services\UnggahanService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -88,7 +89,17 @@ class BkdKegiatanController extends Controller
         $data['dosen_id'] = $dosen->id;
 
         if ($request->hasFile('file_bukti')) {
-            $data['file_bukti'] = $request->file('file_bukti')->store('bkd', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_bukti'), 'bkd', now()->year);
+                $data['file_bukti'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_bukti_drive_id'] = $hasil['drive_id'];
+                $data['file_bukti_penyimpanan'] = $hasil['driver'];
+            } else {
+                $data['file_bukti'] = $request->file('file_bukti')->store('bkd', 'unggahan');
+                $data['file_bukti_drive_id'] = null;
+                $data['file_bukti_penyimpanan'] = 'lokal';
+            }
         }
 
         BkdKegiatan::create($data);
@@ -132,7 +143,17 @@ class BkdKegiatanController extends Controller
             if ($kegiatan->file_bukti) {
                 Storage::disk('unggahan')->delete($kegiatan->file_bukti);
             }
-            $data['file_bukti'] = $request->file('file_bukti')->store('bkd', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($request->file('file_bukti'), 'bkd', now()->year);
+                $data['file_bukti'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file_bukti_drive_id'] = $hasil['drive_id'];
+                $data['file_bukti_penyimpanan'] = $hasil['driver'];
+            } else {
+                $data['file_bukti'] = $request->file('file_bukti')->store('bkd', 'unggahan');
+                $data['file_bukti_drive_id'] = null;
+                $data['file_bukti_penyimpanan'] = 'lokal';
+            }
         } else {
             unset($data['file_bukti']);
         }

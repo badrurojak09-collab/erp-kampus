@@ -106,12 +106,22 @@ class MbkmService
         }
 
         $file = $data['file_bukti'] ?? null;
+        $path = null;
+        if ($file instanceof UploadedFile) {
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($file, 'mbkm', now()->year);
+                $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+            } else {
+                $path = $file->store('mbkm', 'unggahan');
+            }
+        }
 
         return $pendaftar->aktivitas()->create([
             'tanggal' => $data['tanggal'],
             'judul' => trim($data['judul']),
             'deskripsi' => isset($data['deskripsi']) ? trim((string) $data['deskripsi']) : null,
-            'file_bukti' => $file instanceof UploadedFile ? $file->store('mbkm', 'unggahan') : null,
+            'file_bukti' => $path,
         ]);
     }
 

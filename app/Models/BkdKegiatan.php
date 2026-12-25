@@ -28,6 +28,8 @@ class BkdKegiatan extends Model
         'keterangan',
         'jumlah_sks',
         'file_bukti',
+        'file_bukti_drive_id',
+        'file_bukti_penyimpanan',
     ];
 
     protected function casts(): array

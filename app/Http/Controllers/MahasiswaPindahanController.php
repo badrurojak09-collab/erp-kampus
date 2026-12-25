@@ -9,6 +9,7 @@ use App\Models\Prodi;
 use App\Models\TahunAkademik;
 use App\Services\MahasiswaPindahanService;
 use App\Services\PdfService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -233,6 +234,11 @@ class MahasiswaPindahanController extends Controller
         };
 
         $path = $pindahan->{$kolom};
+        $driveId = $pindahan->{$kolom.'_drive_id'} ?? null;
+
+        if (empty($path) && $driveId) {
+            return app(UnggahanService::class)->unduhDariDrive($driveId);
+        }
 
         abort_if(empty($path) || ! Storage::disk('unggahan')->exists($path), 404, 'Berkas tidak ditemukan.');
 
@@ -307,7 +313,17 @@ class MahasiswaPindahanController extends Controller
     ): array {
         foreach (['transkrip', 'surat_pindah', 'akreditasi'] as $kolom) {
             if ($request->hasFile($kolom)) {
-                $pathBaru = $request->file($kolom)->store('pindahan', 'unggahan');
+                $unggahan = app(UnggahanService::class);
+                if ($unggahan->gdriveAktif()) {
+                    $hasil = $unggahan->simpan($request->file($kolom), 'pindahan', now()->year);
+                    $pathBaru = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                    $data[$kolom.'_drive_id'] = $hasil['drive_id'];
+                    $data[$kolom.'_penyimpanan'] = $hasil['driver'];
+                } else {
+                    $pathBaru = $request->file($kolom)->store('pindahan', 'unggahan');
+                    $data[$kolom.'_drive_id'] = null;
+                    $data[$kolom.'_penyimpanan'] = 'lokal';
+                }
                 $pathLama = $pindahan?->{$kolom};
 
                 if ($pathLama && $pathLama !== $pathBaru && Storage::disk('unggahan')->exists($pathLama)) {
