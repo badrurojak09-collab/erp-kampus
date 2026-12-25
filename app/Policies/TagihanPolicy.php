@@ -37,4 +37,9 @@ class TagihanPolicy
     {
         return $user->isAdminKeuangan();
     }
+
+    public function update(User $user, Tagihan $tagihan): bool
+    {
+        return $user->isAdminKeuangan();
+    }
 }

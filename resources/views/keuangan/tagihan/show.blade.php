@@ -21,6 +21,23 @@
                class="inline-block rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Cetak Invoice</a>
             <a href="{{ route('keuangan.tagihan.pdf', $tagihan) }}"
                class="inline-block rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Unduh Invoice PDF</a>
+
+            @if ($bolehKelola)
+                @if ((float) $tagihan->nominal <= 0 && $tagihan->pembayaran->isEmpty())
+                    <form method="POST" action="{{ route('keuangan.tagihan.hitung-ulang', $tagihan) }}" class="inline-block">
+                        @csrf
+                        <button type="submit" class="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-100">Hitung Ulang Nominal</button>
+                    </form>
+                @endif
+                <form method="POST" action="{{ route('keuangan.tagihan.update-nominal', $tagihan) }}" class="inline-flex items-center gap-2">
+                    @csrf
+                    @method('PUT')
+                    <input name="nominal" type="number" step="1" min="0" required
+                           value="{{ (int) $tagihan->nominal }}"
+                           class="w-32 rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    <button type="submit" class="rounded-lg bg-slate-700 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Ubah Nominal</button>
+                </form>
+            @endif
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
