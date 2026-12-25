@@ -97,9 +97,9 @@
             padding: 2mm;
         }
         .kolom-qr {
-            width: 25mm;
+            width: 28mm;
             text-align: center;
-            padding-right: 1.2mm !important;
+            padding-right: 1mm !important;
         }
         .bingkai-qr {
             background: #ffffff;
@@ -108,8 +108,8 @@
             display: inline-block;
         }
         .bingkai-qr img {
-            width: 22mm;
-            height: 22mm;
+            width: 25mm;
+            height: 25mm;
             display: block;
         }
         .kolom-teks {
@@ -187,7 +187,17 @@
                             $judulRingkas = mb_strimwidth((string) ($buku?->judul ?? '-'), 0, 52, '...');
                             $rak = trim((string) ($eksemplar->lokasi_rak ?: ($buku?->lokasi_rak ?: '-')));
                             $rakLabel = $rak !== '-' && stripos($rak, 'rak ') === 0 ? $rak : 'Rak: '.$rak;
-                            $namaPerpusRingkas = mb_strimwidth((string) $perpus['nama_perpustakaan'], 0, 34, '...');
+                            $namaAsli = (string) $perpus['nama_perpustakaan'];
+                            if (mb_strlen($namaAsli) > 34) {
+                                $potong = mb_substr($namaAsli, 0, 34);
+                                $spasi = mb_strrpos($potong, ' ');
+                                if ($spasi !== false && $spasi > 12) {
+                                    $potong = mb_substr($potong, 0, $spasi);
+                                }
+                                $namaPerpusRingkas = $potong.'...';
+                            } else {
+                                $namaPerpusRingkas = $namaAsli;
+                            }
                         @endphp
                         <td class="sel-label">
                             <div class="kartu-label">
@@ -199,7 +209,7 @@
                                                 @if (! empty($item['qr']))
                                                     <img src="{{ $item['qr'] }}" alt="QR {{ $eksemplar->kode_inventaris }}">
                                                 @else
-                                                    <div style="width:22mm;height:22mm;line-height:22mm;font-size:6pt;color:#6b6559;">QR</div>
+                                                    <div style="width:25mm;height:25mm;line-height:25mm;font-size:6pt;color:#6b6559;">QR</div>
                                                 @endif
                                             </div>
                                         </td>
