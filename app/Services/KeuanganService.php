@@ -45,6 +45,146 @@ class KeuanganService
         return $tarif ? (float) $tarif->nominal : 0.0;
     }
 
+    /**
+     * Hitung ulang nominal satu tagihan yang masih 0, memakai tarif terbaru.
+     * Tidak menimpa tagihan dengan nominal > 0 atau yang sudah punya pembayaran.
+     * Mengembalikan true jika nominal berubah.
+     */
+    public function hitungUlangNominal(Tagihan $tagihan): bool
+    {
+        if ((float) $tagihan->nominal > 0) {
+            return false;
+        }
+
+        if ($tagihan->pembayaran()->exists()) {
+            return false;
+        }
+
+        if ($tagihan->trashed()) {
+            return false;
+        }
+
+        $mahasiswa = $tagihan->mahasiswa;
+        $jenis = $tagihan->jenisTagihan;
+        if ($mahasiswa === null || $jenis === null) {
+            return false;
+        }
+
+        $nominalBaru = $this->nominalUntuk($mahasiswa, $jenis);
+        if ($nominalBaru <= 0) {
+            return false;
+        }
+
+        $tagihan->update(['nominal' => $nominalBaru]);
+
+        return true;
+    }
+
+    /**
+     * Hitung ulang nominal banyak tagihan yang masih 0 dalam suatu cakupan.
+     *
+     * @return array{diperbarui:int, tetap_nol:int, dilewati:int, updated:int, still_zero:int, skipped:int}
+     */
+    public function hitungUlangTagihanNol(
+        ?TahunAkademik $tahunAkademik = null,
+        ?JenisTagihan $jenis = null,
+        ?int $prodiId = null,
+        ?int $angkatan = null,
+    ): array {
+        $diperbarui = 0;
+        $tetapNol = 0;
+        $dilewati = 0;
+
+        $query = Tagihan::query()
+            ->with(['mahasiswa', 'jenisTagihan'])
+            ->where('nominal', 0)
+            ->whereNull('deleted_at');
+
+        if ($tahunAkademik !== null) {
+            $query->where('tahun_akademik_id', $tahunAkademik->id);
+        }
+        if ($jenis !== null) {
+            $query->where('jenis_tagihan_id', $jenis->id);
+        }
+        if ($prodiId !== null) {
+            $query->whereHas('mahasiswa', fn ($q) => $q->where('prodi_id', $prodiId));
+        }
+        if ($angkatan !== null) {
+            $query->whereHas('mahasiswa', fn ($q) => $q->where('angkatan', $angkatan));
+        }
+
+        foreach ($query->get() as $tagihan) {
+            if ($tagihan->pembayaran()->exists()) {
+                $dilewati++;
+
+                continue;
+            }
+
+            if ($this->hitungUlangNominal($tagihan)) {
+                $diperbarui++;
+            } else {
+                $tetapNol++;
+            }
+        }
+
+        return [
+            'diperbarui' => $diperbarui,
+            'tetap_nol' => $tetapNol,
+            'dilewati' => $dilewati,
+            'updated' => $diperbarui,
+            'still_zero' => $tetapNol,
+            'skipped' => $dilewati,
+        ];
+    }
+
+    // Alias untuk kompatibilitas penamaan.
+    public function recalculateNominal(Tagihan $tagihan): bool
+    {
+        return $this->hitungUlangNominal($tagihan);
+    }
+
+    public function perbaruiNominalNol(Tagihan $tagihan): bool
+    {
+        return $this->hitungUlangNominal($tagihan);
+    }
+
+    public function recalcNominal(Tagihan $tagihan): bool
+    {
+        return $this->hitungUlangNominal($tagihan);
+    }
+
+    public function hitungUlangNominalTagihan(Tagihan $tagihan): bool
+    {
+        return $this->hitungUlangNominal($tagihan);
+    }
+
+    public function recalculateZeroTagihan(
+        ?TahunAkademik $tahunAkademik = null,
+        ?JenisTagihan $jenis = null,
+        ?int $prodiId = null,
+        ?int $angkatan = null,
+    ): array {
+        return $this->hitungUlangTagihanNol($tahunAkademik, $jenis, $prodiId, $angkatan);
+    }
+
+    public function perbaruiTagihanNol(
+        ?TahunAkademik $tahunAkademik = null,
+        ?JenisTagihan $jenis = null,
+        ?int $prodiId = null,
+        ?int $angkatan = null,
+    ): array {
+        return $this->hitungUlangTagihanNol($tahunAkademik, $jenis, $prodiId, $angkatan);
+    }
+
+    public function recalcZeroTagihan(
+        ?TahunAkademik $tahunAkademik = null,
+        ?JenisTagihan $jenis = null,
+        ?int $prodiId = null,
+        ?int $angkatan = null,
+    ): array {
+        return $this->hitungUlangTagihanNol($tahunAkademik, $jenis, $prodiId, $angkatan);
+    }
+
     public function beasiswaAktif(Mahasiswa $mahasiswa, TahunAkademik $tahunAkademik): ?Beasiswa
     {
         return Beasiswa::query()

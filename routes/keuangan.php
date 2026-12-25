@@ -96,6 +96,20 @@ Route::middleware('auth')->prefix('keuangan')->group(function () {
 
         Route::get('tagihan/generate', [TagihanController::class, 'generateForm'])->name('keuangan.tagihan.generate.create');
         Route::post('tagihan/generate', [TagihanController::class, 'generate'])->name('keuangan.tagihan.generate');
+
+        Route::post('tagihan/{tagihan}/hitung-ulang', [TagihanController::class, 'hitungUlang'])->whereNumber('tagihan')->name('keuangan.tagihan.hitung-ulang');
+        Route::post('tagihan/{tagihan}/recalculate', [TagihanController::class, 'hitungUlang'])->whereNumber('tagihan')->name('keuangan.tagihan.recalculate');
+        Route::post('tagihan/{tagihan}/recalc', [TagihanController::class, 'hitungUlang'])->whereNumber('tagihan')->name('keuangan.tagihan.recalc');
+
+        Route::put('tagihan/{tagihan}/nominal', [TagihanController::class, 'updateNominal'])->whereNumber('tagihan')->name('keuangan.tagihan.update-nominal');
+        Route::put('tagihan/{tagihan}/nominal', [TagihanController::class, 'updateNominal'])->whereNumber('tagihan')->name('keuangan.tagihan.nominal.update');
+        Route::put('tagihan/{tagihan}', [TagihanController::class, 'updateNominal'])->whereNumber('tagihan')->name('keuangan.tagihan.update');
+        Route::put('tagihan/{tagihan}/update-nominal', [TagihanController::class, 'updateNominal'])->whereNumber('tagihan')->name('keuangan.tagihan.update-nominal');
+
+        Route::post('tagihan/hitung-ulang-nol', [TagihanController::class, 'hitungUlangNol'])->name('keuangan.tagihan.hitung-ulang-nol');
+        Route::post('tagihan/hitung-ulang-semua', [TagihanController::class, 'hitungUlangNol'])->name('keuangan.tagihan.hitung-ulang-semua');
+        Route::post('tagihan/recalculate-zero', [TagihanController::class, 'hitungUlangNol'])->name('keuangan.tagihan.recalculate-zero');
+        Route::post('tagihan/recalc-zero', [TagihanController::class, 'hitungUlangNol'])->name('keuangan.tagihan.recalc-zero');
         Route::post('tagihan/{tagihan}/pembayaran', [PembayaranController::class, 'store'])->name('keuangan.pembayaran.store');
         Route::post('pembayaran/{pembayaran}/verifikasi', [PembayaranController::class, 'verifikasi'])->name('keuangan.pembayaran.verifikasi');
         Route::post('pembayaran/{pembayaran}/tolak', [PembayaranController::class, 'tolak'])->name('keuangan.pembayaran.tolak');

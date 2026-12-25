@@ -114,6 +114,61 @@ class TagihanController extends Controller
             ->with('sukses', 'Tagihan dibuat: '.$hasil['dibuat'].'. Dilewati karena sudah ada: '.$hasil['dilewati'].'.');
     }
 
+    public function hitungUlang(Tagihan $tagihan, KeuanganService $keuangan): RedirectResponse
+    {
+        $this->authorize('update', $tagihan);
+
+        $berubah = $keuangan->hitungUlangNominal($tagihan);
+
+        if ($berubah) {
+            return redirect()
+                ->route('keuangan.tagihan.show', $tagihan)
+                ->with('sukses', 'Nominal tagihan berhasil dihitung ulang.');
+        }
+
+        return redirect()
+            ->route('keuangan.tagihan.show', $tagihan)
+            ->with('gagal', 'Nominal tidak diubah: tagihan sudah memiliki nominal atau pembayaran, atau tarif belum tersedia.');
+    }
+
+    public function hitungUlangNol(Request $request, KeuanganService $keuangan): RedirectResponse
+    {
+        $this->authorize('create', Tagihan::class);
+
+        $data = $request->validate([
+            'tahun_akademik_id' => ['nullable', 'integer', 'exists:tahun_akademik,id'],
+            'jenis_tagihan_id' => ['nullable', 'integer', 'exists:jenis_tagihan,id'],
+            'prodi_id' => ['nullable', 'integer', 'exists:prodi,id'],
+            'angkatan' => ['nullable', 'integer'],
+        ]);
+
+        $hasil = $keuangan->hitungUlangTagihanNol(
+            isset($data['tahun_akademik_id']) ? TahunAkademik::find($data['tahun_akademik_id']) : null,
+            isset($data['jenis_tagihan_id']) ? JenisTagihan::find($data['jenis_tagihan_id']) : null,
+            isset($data['prodi_id']) ? (int) $data['prodi_id'] : null,
+            isset($data['angkatan']) ? (int) $data['angkatan'] : null,
+        );
+
+        return redirect()
+            ->route('keuangan.tagihan.generate.create')
+            ->with('sukses', 'Hitung ulang selesai. Diperbarui: '.$hasil['diperbarui'].'. Tetap 0: '.$hasil['tetap_nol'].'. Dilewati (punya pembayaran): '.$hasil['dilewati'].'.');
+    }
+
+    public function updateNominal(Request $request, Tagihan $tagihan): RedirectResponse
+    {
+        $this->authorize('update', $tagihan);
+
+        $data = $request->validate([
+            'nominal' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $tagihan->update(['nominal' => $data['nominal']]);
+
+        return redirect()
+            ->route('keuangan.tagihan.show', $tagihan)
+            ->with('sukses', 'Nominal tagihan berhasil diubah.');
+    }
+
     public function show(Tagihan $tagihan): View
     {
         $this->authorize('view', $tagihan);

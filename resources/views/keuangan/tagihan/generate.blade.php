@@ -78,4 +78,59 @@
             </div>
         </form>
     </div>
+
+    <div class="mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h3 class="mb-2 text-sm font-semibold text-slate-900">Hitung Ulang Tagihan dengan Nominal 0</h3>
+        <p class="mb-4 text-sm text-slate-600">
+            Mengisi ulang nominal tagihan yang masih 0 menggunakan tarif terbaru. Tagihan yang sudah memiliki
+            nominal atau pembayaran tidak diubah.
+        </p>
+        <form method="POST" action="{{ route('keuangan.tagihan.hitung-ulang-nol') }}" class="space-y-4">
+            @csrf
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="ru_tahun_akademik_id" class="mb-1 block text-sm font-medium text-slate-700">Tahun Akademik</label>
+                    <select id="ru_tahun_akademik_id" name="tahun_akademik_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">Semua</option>
+                        @foreach ($daftarTahun as $tahun)
+                            <option value="{{ $tahun->id }}">{{ $tahun->label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="ru_jenis_tagihan_id" class="mb-1 block text-sm font-medium text-slate-700">Jenis Tagihan</label>
+                    <select id="ru_jenis_tagihan_id" name="jenis_tagihan_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">Semua</option>
+                        @foreach ($jenisTagihan as $jenis)
+                            <option value="{{ $jenis->id }}">{{ $jenis->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="ru_prodi_id" class="mb-1 block text-sm font-medium text-slate-700">Program Studi</label>
+                    <select id="ru_prodi_id" name="prodi_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">Semua prodi</option>
+                        @foreach ($prodi as $item)
+                            <option value="{{ $item->id }}">{{ $item->nama }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="ru_angkatan" class="mb-1 block text-sm font-medium text-slate-700">Angkatan</label>
+                    <select id="ru_angkatan" name="angkatan" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                        <option value="">Semua angkatan</option>
+                        @foreach ($angkatan as $tahun)
+                            <option value="{{ $tahun }}">{{ $tahun }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="rounded-lg bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-amber-700"
+                    onclick="return confirm('Hitung ulang nominal tagihan yang masih 0 pada cakupan ini?');">
+                Hitung Ulang Nominal 0
+            </button>
+        </form>
+    </div>
 @endsection
