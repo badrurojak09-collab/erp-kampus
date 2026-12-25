@@ -193,7 +193,17 @@ class PmbService
 
             foreach (['berkas_ijazah', 'berkas_rapor', 'berkas_foto'] as $kolom) {
                 if (isset($berkas[$kolom]) && $berkas[$kolom] instanceof UploadedFile) {
-                    $data[$kolom] = $berkas[$kolom]->store('pmb/'.$gelombang->tahun, 'unggahan');
+                    $unggahan = app(UnggahanService::class);
+                    if ($unggahan->gdriveAktif()) {
+                        $hasil = $unggahan->simpan($berkas[$kolom], 'pmb/'.$gelombang->tahun, $gelombang->tahun);
+                        $data[$kolom] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                        $data[$kolom.'_drive_id'] = $hasil['drive_id'];
+                        $data[$kolom.'_penyimpanan'] = $hasil['driver'];
+                    } else {
+                        $data[$kolom] = $berkas[$kolom]->store('pmb/'.$gelombang->tahun, 'unggahan');
+                        $data[$kolom.'_drive_id'] = null;
+                        $data[$kolom.'_penyimpanan'] = 'lokal';
+                    }
                 }
             }
 
