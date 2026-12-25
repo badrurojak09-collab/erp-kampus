@@ -22,6 +22,7 @@ class SuratService
         array $data,
         ?UploadedFile $dokumen = null,
         ?GoogleDriveService $drive = null,
+        ?UnggahanService $unggahan = null,
     ): Surat {
         $surat = Surat::create([
             'jenis' => 'keluar',
@@ -43,19 +44,31 @@ class SuratService
         ]);
 
         if ($dokumen !== null) {
-            $path = $dokumen->store('surat-pengajuan', 'unggahan');
-
-            if ($path !== false) {
+            if ($unggahan !== null && $unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($dokumen, 'surat-pengajuan', now()->year);
+                $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
                 $surat->forceFill(['dokumen_pendukung' => $path])->save();
+                $surat->forceFill([
+                    'dokumen_pendukung_penyimpanan' => $hasil['driver'],
+                    'dokumen_pendukung_drive_id' => $hasil['drive_id'],
+                    'dokumen_pendukung_drive_url' => $hasil['url'],
+                    'penyimpanan' => $hasil['driver'],
+                ])->save();
+            } else {
+                $path = $dokumen->store('surat-pengajuan', 'unggahan');
 
-                if ($drive !== null) {
-                    $drive->unggahBerkasSurat(
-                        $surat,
-                        'dokumen_pendukung',
-                        $path,
-                        $dokumen->getClientOriginalName(),
-                        $dokumen->getMimeType() ?: 'application/octet-stream',
-                    );
+                if ($path !== false) {
+                    $surat->forceFill(['dokumen_pendukung' => $path])->save();
+
+                    if ($drive !== null) {
+                        $drive->unggahBerkasSurat(
+                            $surat,
+                            'dokumen_pendukung',
+                            $path,
+                            $dokumen->getClientOriginalName(),
+                            $dokumen->getMimeType() ?: 'application/octet-stream',
+                        );
+                    }
                 }
             }
         }

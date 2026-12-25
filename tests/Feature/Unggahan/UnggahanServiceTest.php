@@ -94,4 +94,45 @@ class UnggahanServiceTest extends TestCase
 
         $this->assertSame('isi-berkas', $service->unduhDariDrive('drive-999'));
     }
+
+    public function test_berkas_mahasiswa_lokal_dan_gdrive(): void
+    {
+        Storage::fake('unggahan');
+
+        $mock = $this->mock(GoogleDriveService::class);
+        $mock->shouldReceive('terkonfigurasi')->andReturn(false);
+        $service = app(UnggahanService::class);
+        $file = UploadedFile::fake()->create('ijazah.pdf', 10, 'application/pdf');
+        $hasil = $service->simpan($file, 'mahasiswa', 2025);
+        $this->assertSame('lokal', $hasil['driver']);
+        Storage::disk('unggahan')->assertExists($hasil['path']);
+
+        PengaturanSistem::aktif()->update(['unggahan_drive' => true]);
+        $mock2 = $this->mock(GoogleDriveService::class);
+        $mock2->shouldReceive('terkonfigurasi')->andReturn(true);
+        $mock2->shouldReceive('unggahKonten')->once()->andReturn(['ok' => true, 'file_id' => 'mhs-1', 'url' => 'u']);
+        $service2 = app(UnggahanService::class);
+        $file2 = UploadedFile::fake()->create('ijazah.pdf', 10, 'application/pdf');
+        $hasil2 = $service2->simpan($file2, 'mahasiswa', 2025);
+        $this->assertSame('gdrive', $hasil2['driver']);
+        $this->assertSame('mhs-1', $hasil2['file_id']);
+    }
+
+    public function test_lampiran_surat_fallback_saat_drive_gagal(): void
+    {
+        Storage::fake('unggahan');
+        PengaturanSistem::aktif()->update(['unggahan_drive' => true]);
+
+        $mock = $this->mock(GoogleDriveService::class);
+        $mock->shouldReceive('terkonfigurasi')->andReturn(true);
+        $mock->shouldReceive('unggahKonten')->once()->andReturn(['ok' => false, 'pesan' => 'gagal']);
+
+        $service = app(UnggahanService::class);
+        $file = UploadedFile::fake()->create('scan.pdf', 10, 'application/pdf');
+        $hasil = $service->simpan($file, 'surat', 2025);
+
+        $this->assertSame('lokal', $hasil['driver']);
+        $this->assertNotNull($hasil['peringatan']);
+        Storage::disk('unggahan')->assertExists($hasil['path']);
+    }
 }

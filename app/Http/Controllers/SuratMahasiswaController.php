@@ -9,6 +9,7 @@ use App\Services\PdfService;
 use App\Services\PenilaianService;
 use App\Services\QrCodeService;
 use App\Services\SuratService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -64,6 +65,7 @@ class SuratMahasiswaController extends Controller
             $data,
             $request->file('dokumen_pendukung'),
             $drive,
+            app(UnggahanService::class),
         );
 
         return redirect()->route('surat-saya.show', $surat)

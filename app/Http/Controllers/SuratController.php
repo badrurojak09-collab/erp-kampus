@@ -10,6 +10,7 @@ use App\Services\PenilaianService;
 use App\Services\PenomoranSuratService;
 use App\Services\QrCodeService;
 use App\Services\SuratService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -77,8 +78,17 @@ class SuratController extends Controller
     {
         $data = $request->validated();
 
+        $hasilUpload = null;
+        $fileBaru = null;
         if ($request->hasFile('file_scan')) {
-            $data['file_scan'] = $request->file('file_scan')->store('surat', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasilUpload = $unggahan->simpan($request->file('file_scan'), 'surat', now()->year);
+                $data['file_scan'] = $hasilUpload['driver'] === 'lokal' ? $hasilUpload['path'] : null;
+            } else {
+                $data['file_scan'] = $request->file('file_scan')->store('surat', 'unggahan');
+                $fileBaru = $data['file_scan'];
+            }
         } else {
             unset($data['file_scan']);
         }
@@ -95,11 +105,18 @@ class SuratController extends Controller
             $surat = Surat::create($data);
         }
 
-        if (! empty($data['file_scan'])) {
+        if ($hasilUpload !== null) {
+            $surat->forceFill([
+                'file_scan_penyimpanan' => $hasilUpload['driver'],
+                'file_scan_drive_id' => $hasilUpload['drive_id'],
+                'file_scan_drive_url' => $hasilUpload['url'],
+                'penyimpanan' => $hasilUpload['driver'],
+            ])->save();
+        } elseif ($fileBaru !== null) {
             $drive->unggahBerkasSurat(
                 $surat,
                 'file_scan',
-                $data['file_scan'],
+                $fileBaru,
                 $request->file('file_scan')->getClientOriginalName(),
                 $request->file('file_scan')->getMimeType() ?: 'application/octet-stream',
             );
@@ -155,10 +172,18 @@ class SuratController extends Controller
         $catatan = $request->input('catatan_revisi');
         $fileLama = $surat->file_scan;
         $fileBaru = null;
+        $hasilUpload = null;
 
         if ($request->hasFile('file_scan')) {
-            $fileBaru = $request->file('file_scan')->store('surat', 'unggahan');
-            $validated['file_scan'] = $fileBaru;
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasilUpload = $unggahan->simpan($request->file('file_scan'), 'surat', now()->year);
+                $fileBaru = $hasilUpload['driver'] === 'lokal' ? $hasilUpload['path'] : null;
+                $validated['file_scan'] = $fileBaru;
+            } else {
+                $fileBaru = $request->file('file_scan')->store('surat', 'unggahan');
+                $validated['file_scan'] = $fileBaru;
+            }
         } else {
             unset($validated['file_scan']);
         }
@@ -173,7 +198,18 @@ class SuratController extends Controller
 
         $surat = $service->perbarui($surat, $validated, $request->user(), true, $catatan);
 
-        if ($fileBaru !== null) {
+        if ($hasilUpload !== null) {
+            if ($fileLama) {
+                Storage::disk('unggahan')->delete($fileLama);
+            }
+
+            $surat->forceFill([
+                'file_scan_penyimpanan' => $hasilUpload['driver'],
+                'file_scan_drive_id' => $hasilUpload['drive_id'],
+                'file_scan_drive_url' => $hasilUpload['url'],
+                'penyimpanan' => $hasilUpload['driver'],
+            ])->save();
+        } elseif ($fileBaru !== null) {
             if ($fileLama) {
                 Storage::disk('unggahan')->delete($fileLama);
             }
