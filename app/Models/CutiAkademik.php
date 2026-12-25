@@ -27,6 +27,8 @@ class CutiAkademik extends Model
         'alasan',
         'nomor_sk',
         'lampiran',
+        'lampiran_drive_id',
+        'lampiran_drive_url',
         'status',
         'diajukan_oleh_id',
         'diproses_oleh_id',

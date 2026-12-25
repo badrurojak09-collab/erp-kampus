@@ -17,6 +17,8 @@ class Rtm extends Model
         'peserta',
         'notulen',
         'lampiran',
+        'lampiran_drive_id',
+        'lampiran_drive_url',
     ];
 
     protected function casts(): array

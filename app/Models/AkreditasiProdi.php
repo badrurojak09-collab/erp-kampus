@@ -40,7 +40,7 @@ class AkreditasiProdi extends Model
         'riwayat' => 'Riwayat',
     ];
 
-    protected $fillable = ['prodi_id', 'peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan', 'dasar_hukum'];
+    protected $fillable = ['prodi_id', 'peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan', 'dasar_hukum', 'file_sk_drive_id', 'file_sk_drive_url'];
 
     protected function casts(): array
     {

@@ -15,7 +15,7 @@ class AkreditasiBorang extends Model
 
     protected $table = 'akreditasi_borang';
 
-    protected $fillable = ['prodi_id', 'nama', 'jenis', 'file', 'keterangan', 'dasar_hukum'];
+    protected $fillable = ['prodi_id', 'nama', 'jenis', 'file', 'keterangan', 'dasar_hukum', 'file_drive_id', 'file_drive_url'];
 
     public function prodi(): BelongsTo
     {

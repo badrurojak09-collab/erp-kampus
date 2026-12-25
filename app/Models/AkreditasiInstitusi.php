@@ -11,7 +11,7 @@ class AkreditasiInstitusi extends Model
 
     protected $table = 'akreditasi_institusi';
 
-    protected $fillable = ['peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan', 'dasar_hukum'];
+    protected $fillable = ['peringkat', 'lembaga', 'nomor_sk', 'tanggal_sk', 'masa_berlaku_akhir', 'file_sk', 'status', 'keterangan', 'dasar_hukum', 'file_sk_drive_id', 'file_sk_drive_url'];
 
     protected function casts(): array
     {

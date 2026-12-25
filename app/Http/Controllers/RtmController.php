@@ -6,6 +6,7 @@ use App\Models\Rtm;
 use App\Models\RtmTindakLanjut;
 use App\Models\TahunAkademik;
 use App\Services\PdfService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -57,7 +58,17 @@ class RtmController extends Controller
         $lampiran = $request->file('lampiran');
 
         if ($lampiran) {
-            $data['lampiran'] = $lampiran->store('spmi/rtm', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($lampiran, 'spmi/rtm', now()->year);
+                $data['lampiran'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['lampiran_drive_id'] = $hasil['drive_id'];
+                $data['lampiran_drive_url'] = $hasil['url'];
+            } else {
+                $data['lampiran'] = $lampiran->store('spmi/rtm', 'unggahan');
+                $data['lampiran_drive_id'] = null;
+                $data['lampiran_drive_url'] = null;
+            }
         }
 
         $rtm = Rtm::create($data);
@@ -98,7 +109,17 @@ class RtmController extends Controller
             if ($rtm->lampiran && Storage::disk('unggahan')->exists($rtm->lampiran)) {
                 Storage::disk('unggahan')->delete($rtm->lampiran);
             }
-            $data['lampiran'] = $lampiran->store('spmi/rtm', 'unggahan');
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($lampiran, 'spmi/rtm', now()->year);
+                $data['lampiran'] = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['lampiran_drive_id'] = $hasil['drive_id'];
+                $data['lampiran_drive_url'] = $hasil['url'];
+            } else {
+                $data['lampiran'] = $lampiran->store('spmi/rtm', 'unggahan');
+                $data['lampiran_drive_id'] = null;
+                $data['lampiran_drive_url'] = null;
+            }
         }
 
         $rtm->update($data);

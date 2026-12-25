@@ -28,6 +28,8 @@ class Cuti extends Model
         'jumlah_hari',
         'alasan',
         'dokumen',
+        'dokumen_drive_id',
+        'dokumen_drive_url',
         'status',
         'direkomendasikan_oleh_id',
         'direkomendasikan_at',

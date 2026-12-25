@@ -6,6 +6,7 @@ use App\Models\Prodi;
 use App\Models\SpmiDokumen;
 use App\Models\UnitKerja;
 use App\Services\GoogleDriveService;
+use App\Services\UnggahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -60,14 +61,27 @@ class SpmiDokumenController extends Controller
 
         $data = $this->dataValid($request, true);
         $berkas = $request->file('file');
-        $path = $berkas->store('spmi', 'unggahan');
-
-        $data['file'] = $path;
-        $data['penyimpanan'] = 'lokal';
+        $unggahan = app(UnggahanService::class);
+        if ($unggahan->gdriveAktif()) {
+            $hasil = $unggahan->simpan($berkas, 'spmi', now()->year);
+            $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+            $data['file'] = $path;
+            $data['penyimpanan'] = $hasil['driver'];
+            $data['drive_file_id'] = $hasil['drive_id'];
+            $data['drive_url'] = $hasil['url'];
+        } else {
+            $path = $berkas->store('spmi', 'unggahan');
+            $data['file'] = $path;
+            $data['penyimpanan'] = 'lokal';
+            $data['drive_file_id'] = null;
+            $data['drive_url'] = null;
+        }
 
         $dokumen = SpmiDokumen::create($data);
 
-        $drive->unggahBerkasSpmi($dokumen, $path, $berkas->getClientOriginalName(), $berkas->getMimeType() ?: 'application/pdf');
+        if (! $unggahan->gdriveAktif()) {
+            $drive->unggahBerkasSpmi($dokumen, $path, $berkas->getClientOriginalName(), $berkas->getMimeType() ?: 'application/pdf');
+        }
 
         return redirect()->route('spmi.dokumen.index')->with('sukses', 'Dokumen mutu disimpan.');
     }
@@ -91,14 +105,26 @@ class SpmiDokumenController extends Controller
 
         if ($request->hasFile('file')) {
             $berkas = $request->file('file');
-            $path = $berkas->store('spmi', 'unggahan');
-            $data['file'] = $path;
-            $data['penyimpanan'] = 'lokal';
-            $data['drive_file_id'] = null;
-            $data['drive_url'] = null;
+            $unggahan = app(UnggahanService::class);
+            if ($unggahan->gdriveAktif()) {
+                $hasil = $unggahan->simpan($berkas, 'spmi', now()->year);
+                $path = $hasil['driver'] === 'lokal' ? $hasil['path'] : null;
+                $data['file'] = $path;
+                $data['penyimpanan'] = $hasil['driver'];
+                $data['drive_file_id'] = $hasil['drive_id'];
+                $data['drive_url'] = $hasil['url'];
+            } else {
+                $path = $berkas->store('spmi', 'unggahan');
+                $data['file'] = $path;
+                $data['penyimpanan'] = 'lokal';
+                $data['drive_file_id'] = null;
+                $data['drive_url'] = null;
+            }
 
             $dokumen->update($data);
-            $drive->unggahBerkasSpmi($dokumen, $path, $berkas->getClientOriginalName(), $berkas->getMimeType() ?: 'application/pdf');
+            if (! $unggahan->gdriveAktif()) {
+                $drive->unggahBerkasSpmi($dokumen, $path, $berkas->getClientOriginalName(), $berkas->getMimeType() ?: 'application/pdf');
+            }
         } else {
             $dokumen->update($data);
         }
@@ -125,6 +151,10 @@ class SpmiDokumenController extends Controller
 
         if ($dokumen->file && Storage::disk('unggahan')->exists($dokumen->file)) {
             return response()->download(public_path('uploads/'.$dokumen->file), basename($dokumen->file));
+        }
+
+        if ($dokumen->drive_file_id) {
+            return app(UnggahanService::class)->unduhDariDrive($dokumen->drive_file_id);
         }
 
         if ($dokumen->drive_url) {
