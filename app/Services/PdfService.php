@@ -42,12 +42,6 @@ class PdfService
         $lebar = $canvas->get_width();
         $tinggi = $canvas->get_height();
 
-        $kakiKiri = trim($sistem->nama_institusi.' · '.($dokumen['footer'] ?? ''));
-        if (mb_strlen($kakiKiri) > 110) {
-            $kakiKiri = mb_substr($kakiKiri, 0, 107).'...';
-        }
-
-        $canvas->page_text(34, $tinggi - 24, $kakiKiri, $font, 7.2, $warna);
         $canvas->page_text(
             $lebar - 130,
             $tinggi - 24,

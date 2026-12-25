@@ -43,7 +43,7 @@
                 </tr>
             </table>
 
-            <table class="tabel-identitas">
+            <table class="tabel-identitas" style="font-size:9pt">
                 <tr>
                     <td class="label" style="width:22%">Nama Mahasiswa</td>
                     <td class="titik">:</td>
@@ -77,7 +77,7 @@
             </table>
 
             <h2 class="bagian-judul">Rincian Tagihan</h2>
-            <table class="tabel-data">
+            <table class="tabel-data" style="font-size:8.8pt">
                 <thead>
                     <tr>
                         <th style="width:6%">No</th>
@@ -126,7 +126,7 @@
                 </tfoot>
             </table>
 
-            <table class="blok-bayar">
+            <table class="blok-bayar" style="font-size:8.4pt">
                 <tr>
                     <td>
                         <p class="judul">Tujuan Pembayaran</p>
@@ -137,21 +137,21 @@
                     </td>
                     <td>
                         @if ($qrisConfig['gambar_ada'] && $qrisConfig['gambar_url'])
-                            <img src="{{ $qrisConfig['gambar_url'] }}" alt="QRIS" class="qris-img" style="max-width: 80px; max-height: 80px;">
+                            <img src="{{ $qrisConfig['gambar_url'] }}" alt="QRIS" class="qris-img" style="max-width: 100px; max-height: 100px; display:block;margin:0 auto;">
                         @else
-                            <div class="qris-tempat">Area QR / QRIS</div>
+                            <div class="qris-tempat" style="height:48px;padding-top:12px">QRIS belum diatur<br><span class="teks-kecil">Hubungi bagian keuangan</span></div>
                         @endif
                         <p class="teks-kecil" style="margin:4px 0 0">Status tagihan: <strong>{{ $tagihan->label_status }}</strong> &middot; Sisa: Rp {{ number_format($sisa, 0, ',', '.') }}</p>
                     </td>
                 </tr>
             </table>
 
-            <div class="kotak kotak-tegas">
+            <div class="kotak kotak-tegas" style="font-size:8.6pt">
                 <strong>Catatan:</strong> {{ $tagihan->keterangan ?: config('dokumen.pembayaran.catatan') }}
             </div>
 
             @if ($nominal > 0)
-                <div class="terbilang">Terbilang: <strong>{{ \App\Support\Terbilang::rupiah($sisa) }}</strong></div>
+                <div class="terbilang" style="font-size:8.6pt">Terbilang: <strong>{{ \App\Support\Terbilang::rupiah($sisa) }}</strong></div>
             @endif
 
             <table class="kwitansi-kaki">

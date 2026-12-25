@@ -10,9 +10,9 @@
     <tr>
         <td class="ttd-kiri">
             @if ($qr)
-                <div class="ttd-kotak" style="width:200px">
+                <div class="ttd-kotak" style="width:128px">
                     <strong>{{ $labelQr }}</strong>
-                    <img src="{{ $qr }}" alt="QR verifikasi">
+                    <img src="{{ $qr }}" alt="QR verifikasi" style="width:96px;height:96px">
                     <div class="teks-kecil">Pindai QR untuk memeriksa keaslian dokumen.</div>
                 </div>
             @endif

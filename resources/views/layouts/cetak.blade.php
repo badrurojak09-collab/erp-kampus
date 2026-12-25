@@ -20,8 +20,8 @@
         html, body { margin: 0; padding: 0; }
         body {
             font-family: "DejaVu Sans", Arial, sans-serif;
-            font-size: 10.2pt;
-            line-height: 1.55;
+            font-size: 10pt;
+            line-height: 1.45;
             color: #2b2a23;
             background: #ffffff;
             --aksen: {{ $dokumen['primer'] }};
@@ -47,15 +47,15 @@
             padding: 7px 14px; font-weight: 700; font-size: 12px; cursor: pointer;
         }
         .kertas { width: 210mm; min-height: 297mm; margin: 0 auto; background: #ffffff; }
-        .dokumen { padding: 13mm 15mm 18mm; position: relative; }
+        .dokumen { padding: 10mm 12mm 8mm; position: relative; }
         .dokumen-kaki {
-            margin-top: 14px; padding-top: 7px; border-top: 1px solid var(--krem-garis);
+            margin-top: 10px; padding-top: 5px; border-top: 1px solid var(--krem-garis);
             font-size: 7.8pt; color: var(--redup); line-height: 1.4;
         }
         .dokumen-kaki strong { color: var(--tinta); }
 
         /* Kop surat */
-        .kop { margin-bottom: 10px; }
+        .kop { margin-bottom: 8px; }
         .kop-tabel { width: 100%; border-collapse: collapse; }
         .kop-tabel td { vertical-align: middle; border: 0; padding: 0; }
         .kop-logo { width: 74px; }
@@ -66,7 +66,7 @@
         .kop-nama-serif { font-family: "DejaVu Serif", Georgia, serif; }
         .kop-alamat { font-size: 8.2pt; margin: 0; color: #4b463d; }
         .kop-kontak { font-size: 8.2pt; margin: 1px 0 0; color: var(--redup); }
-        .kop-garis { border: 0; border-top: 2.5pt double var(--aksen-gelap); margin: 6px 0 0; }
+        .kop-garis { border: 0; border-top: 2.5pt double var(--aksen-gelap); margin: 5px 0 0; }
         .kop-garis-emas { border: 0; border-top: 1.2pt solid var(--emas); margin: 3px 0 0; }
 
         /* Kop modern minimalis */
@@ -77,7 +77,7 @@
         .tpl-modern_minimalis .kop-logo img { width: 50px; max-height: 56px; }
         .tpl-modern_minimalis .kop-jenis { color: var(--aksen); font-weight: bold; letter-spacing: 1.8px; }
         .tpl-modern_minimalis .kop-garis { border-top: 0; margin: 0; }
-        .tpl-modern_minimalis .judul-blok { text-align: left; border-left: 4px solid var(--aksen); padding-left: 10px; margin: 14px 0 12px; }
+        .tpl-modern_minimalis .judul-blok { text-align: left; border-left: 4px solid var(--aksen); padding-left: 10px; margin: 10px 0 9px; }
         .tpl-modern_minimalis .judul-blok h1 { text-align: left; letter-spacing: 0.4px; }
         .tpl-modern_minimalis .judul-blok .judul-nomor { text-align: left; }
         .tpl-modern_minimalis .judul-blok .judul-keterangan { text-align: left; }
@@ -88,27 +88,27 @@
         .tpl-elegan_bingkai .kop-nama { font-family: "DejaVu Serif", Georgia, serif; font-size: 16pt; letter-spacing: 1.2px; }
         .tpl-elegan_bingkai .kop-jenis { color: var(--emas); letter-spacing: 2px; }
         .tpl-elegan_bingkai .kop-garis { display: none; }
-        .tpl-elegan_bingkai .judul-blok { margin-top: 16px; }
+        .tpl-elegan_bingkai .judul-blok { margin-top: 12px; }
         .tpl-elegan_bingkai .judul-blok h1 { font-family: "DejaVu Serif", Georgia, serif; letter-spacing: 1.2px; font-size: 13.5pt; }
         .tpl-elegan_bingkai .judul-blok::after { content: ""; display: block; width: 58px; border-top: 1.5pt solid var(--emas); margin: 6px auto 0; }
 
         /* Judul dokumen */
-        .judul-blok { text-align: center; margin: 12px 0 12px; }
-        .judul-blok h1 { margin: 0; font-size: 12.8pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; color: var(--aksen-gelap); }
+        .judul-blok { text-align: center; margin: 9px 0 9px; }
+        .judul-blok h1 { margin: 0; font-size: 12.4pt; font-weight: bold; text-transform: uppercase; letter-spacing: 0.8px; color: var(--aksen-gelap); }
         .judul-nomor { margin: 3px 0 0; font-size: 9.2pt; color: #4b463d; }
         .judul-keterangan { margin: 2px 0 0; font-size: 8.8pt; color: var(--redup); }
 
         /* Isi dan tabel */
         .isi { font-size: 10.2pt; }
-        .isi p { margin: 0 0 8px; }
+        .isi p { margin: 0 0 6px; }
         .isi .paragraf { text-align: justify; }
-        .tabel-data { width: 100%; border-collapse: collapse; margin: 6px 0 8px; font-size: 9.2pt; }
+        .tabel-data { width: 100%; border-collapse: collapse; margin: 2px 0 4px; font-size: 9.2pt; }
         .tabel-data th {
             background: var(--aksen-lembut); color: var(--aksen-gelap); text-align: left;
             font-size: 7.9pt; text-transform: uppercase; letter-spacing: 0.5px;
-            padding: 6px 7px; border-top: 1px solid var(--aksen-garis); border-bottom: 1.2px solid var(--aksen);
+            padding: 5px 6px; border-top: 1px solid var(--aksen-garis); border-bottom: 1.2px solid var(--aksen);
         }
-        .tabel-data td { padding: 5px 7px; border-bottom: 0.6px solid #e8e0d2; vertical-align: top; overflow-wrap: anywhere; }
+        .tabel-data td { padding: 4px 6px; border-bottom: 0.6px solid #e8e0d2; vertical-align: top; overflow-wrap: anywhere; }
         .tabel-data tbody tr:nth-child(even) td { background: #fcfaf6; }
         .tabel-data thead { display: table-header-group; }
         .tabel-data tr { page-break-inside: avoid; }
@@ -116,17 +116,17 @@
         .tabel-data .tengah { text-align: center; }
         .tabel-data .tebal { font-weight: bold; }
         .tabel-data tfoot td { font-weight: bold; background: var(--aksen-lembut); border-top: 1.2px solid var(--aksen); }
-        .tabel-identitas { width: 100%; border-collapse: collapse; margin: 4px 0 10px; font-size: 9.8pt; }
-        .tabel-identitas td { padding: 2.5px 4px; vertical-align: top; border-bottom: 0.5px solid #efe8db; overflow-wrap: anywhere; }
+        .tabel-identitas { width: 100%; border-collapse: collapse; margin: 2px 0 4px; font-size: 9.8pt; }
+        .tabel-identitas td { padding: 2px 3px; vertical-align: top; border-bottom: 0.5px solid #efe8db; overflow-wrap: anywhere; }
         .tabel-identitas td.label { width: 32%; color: var(--redup); }
         .tabel-identitas td.titik { width: 10px; color: var(--redup); }
-        .kotak { border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 9px 12px; margin: 8px 0; font-size: 9.3pt; }
+        .kotak { border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 5px 8px; margin: 4px 0; font-size: 9.3pt; }
         .kotak-tegas { border-left: 3px solid var(--aksen); }
         .ringkasan { width: 100%; border-collapse: separate; border-spacing: 6px 0; margin: 6px -6px 8px; }
         .ringkasan td { width: 33.33%; border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 8px 10px; vertical-align: top; }
         .ringkasan .label { font-size: 8.2pt; letter-spacing: 0.2px; color: var(--redup); margin: 0; }
         .ringkasan .nilai { font-size: 13pt; font-weight: bold; color: var(--aksen-gelap); margin: 2px 0 0; }
-        .bagian-judul { margin: 12px 0 4px; font-size: 10pt; font-weight: bold; color: var(--aksen-gelap); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--aksen-garis); padding-bottom: 3px; }
+        .bagian-judul { margin: 6px 0 2px; font-size: 10pt; font-weight: bold; color: var(--aksen-gelap); text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--aksen-garis); padding-bottom: 2px; }
         .daftar-tegas { margin: 4px 0 8px; padding-left: 16px; }
         .daftar-tegas li { margin-bottom: 5px; }
         .teks-kecil { font-size: 8.2pt; color: var(--redup); }
@@ -137,26 +137,26 @@
         .page-break { page-break-before: always; }
 
         /* Blok tanda tangan */
-        .ttd-baris { width: 100%; border-collapse: collapse; margin-top: 16px; page-break-inside: avoid; }
+        .ttd-baris { width: 100%; border-collapse: collapse; margin-top: 12px; page-break-inside: avoid; }
         .ttd-baris td { vertical-align: top; border: 0; padding: 0; }
         .ttd-kiri { width: 46%; padding-right: 12px !important; }
         .ttd-kanan { width: 54%; text-align: center; }
         .ttd-kotak { border: 0.8px solid var(--aksen-garis); background: var(--krem); padding: 8px 9px; text-align: left; font-size: 8.4pt; }
-        .ttd-kotak img { display: block; width: 82px; height: 82px; margin: 4px 0; }
+        .ttd-kotak img { display: block; width: 90px; height: 90px; margin: 4px 0; }
         .ttd-url { word-break: break-all; font-size: 7.4pt; color: var(--redup); }
         .ttd-tempat { margin: 0; font-size: 9.4pt; }
         .ttd-jabatan { margin: 1px 0 0; font-size: 9.4pt; }
-        .ttd-ruang { height: 58px; }
+        .ttd-ruang { height: 46px; }
         .ttd-nama { margin: 0; font-size: 9.8pt; font-weight: bold; text-decoration: underline; }
         .ttd-ket { margin: 1px 0 0; font-size: 8.2pt; color: var(--redup); }
         .ttd-ganda { width: 100%; border-collapse: collapse; margin-top: 14px; page-break-inside: avoid; }
         .ttd-ganda td { width: 50%; text-align: center; vertical-align: top; padding: 0 8px; border: 0; }
-        .tembusan { margin-top: 12px; font-size: 8.6pt; color: #4b463d; }
+        .tembusan { margin-top: 8px; font-size: 8.6pt; color: #4b463d; }
         .tembusan p { margin: 0 0 2px; font-weight: bold; }
         .tembusan ol { margin: 0; padding-left: 16px; }
 
         /* Kwitansi dan invoice */
-        .keuangan-kepala { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
+        .keuangan-kepala { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
         .keuangan-kepala td { border: 0; padding: 0; vertical-align: top; }
         .keuangan-judul { font-family: "DejaVu Serif", Georgia, serif; font-size: 16pt; font-weight: bold; color: var(--aksen-gelap); margin: 0; letter-spacing: 0.4px; }
         .keuangan-subjudul { margin: 2px 0 0; font-size: 8.6pt; color: var(--redup); text-transform: uppercase; letter-spacing: 1px; }
@@ -164,22 +164,22 @@
         .keuangan-nomor .label { font-size: 7.8pt; text-transform: uppercase; letter-spacing: 0.6px; color: var(--redup); margin: 0; }
         .keuangan-nomor .nomor { font-family: "DejaVu Sans Mono", monospace; font-size: 11pt; font-weight: bold; color: var(--aksen-gelap); margin: 2px 0 0; }
         .keuangan-nomor .tanggal { font-size: 8.8pt; color: #4b463d; margin: 2px 0 0; }
-        .kwitansi-kotak { border: 1.6pt solid var(--aksen); padding: 14px 16px 12px; }
-        .kwitansi-kotak-dalam { border: 0.7pt solid var(--aksen-garis); padding: 12px 14px; }
-        .kwitansi-baris { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 9.8pt; }
-        .kwitansi-baris td { padding: 5px 4px; vertical-align: top; border-bottom: 0.7px solid #ded4c2; }
+        .kwitansi-kotak { border: 1.6pt solid var(--aksen); padding: 12px 14px 10px; }
+        .kwitansi-kotak-dalam { border: 0.7pt solid var(--aksen-garis); padding: 10px 12px; }
+        .kwitansi-baris { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 9.8pt; }
+        .kwitansi-baris td { padding: 4px 3px; vertical-align: top; border-bottom: 0.7px solid #ded4c2; }
         .kwitansi-baris td.label { width: 31%; color: var(--redup); }
         .kwitansi-baris td.titik { width: 10px; color: var(--redup); }
         .kwitansi-baris td.nilai { font-weight: bold; color: var(--tinta); }
-        .kwitansi-jumlah { margin-top: 10px; border: 1pt solid var(--aksen); background: var(--aksen-lembut); padding: 8px 12px; }
+        .kwitansi-jumlah { margin-top: 8px; border: 1pt solid var(--aksen); background: var(--aksen-lembut); padding: 7px 10px; }
         .kwitansi-jumlah .label { font-size: 8pt; text-transform: uppercase; letter-spacing: 0.8px; color: var(--redup); margin: 0; }
         .kwitansi-jumlah .angka { font-size: 15pt; font-weight: bold; color: var(--aksen-gelap); margin: 2px 0 0; }
-        .terbilang { margin-top: 8px; border: 0.8px dashed var(--aksen-garis); background: var(--krem); padding: 7px 10px; font-size: 9.2pt; font-style: italic; color: #3d3a32; }
-        .kwitansi-kaki { width: 100%; border-collapse: collapse; margin-top: 12px; page-break-inside: avoid; }
+        .terbilang { margin-top: 4px; border: 0.8px dashed var(--aksen-garis); background: var(--krem); padding: 4px 6px; font-size: 9.2pt; font-style: italic; color: #3d3a32; }
+        .kwitansi-kaki { width: 100%; border-collapse: collapse; margin-top: 6px; page-break-inside: avoid; }
         .kwitansi-kaki td { vertical-align: bottom; border: 0; padding: 0; }
         .kwitansi-kaki .catatan { width: 55%; padding-right: 12px; font-size: 8.2pt; color: var(--redup); }
         .kwitansi-kaki .ttd { width: 45%; text-align: center; font-size: 9.2pt; }
-        .kwitansi-kaki .ttd .ruang { height: 46px; }
+        .kwitansi-kaki .ttd .ruang { height: 32px; }
         .kwitansi-kaki .ttd .nama { font-weight: bold; text-decoration: underline; }
         .kwitansi-kaki .ttd .jabatan { color: var(--redup); font-size: 8.6pt; }
 
@@ -196,8 +196,8 @@
         .tpl-modern_tabel .terbilang { border: 0; border-left: 3px solid var(--aksen); border-radius: 0; background: var(--aksen-lembut); }
 
         /* Kwitansi elegan berbingkai */
-        .tpl-elegan_bingkai.jenis-keuangan .kertas { padding: 9mm; }
-        .tpl-elegan_bingkai.jenis-keuangan .dokumen { border: 1.6pt solid var(--aksen-gelap); padding: 11mm; position: relative; }
+        .tpl-elegan_bingkai.jenis-keuangan .kertas { padding: 7mm; }
+        .tpl-elegan_bingkai.jenis-keuangan .dokumen { border: 1.6pt solid var(--aksen-gelap); padding: 9mm; position: relative; }
         .tpl-elegan_bingkai.jenis-keuangan .dokumen::before { content: ""; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px; border: 0.7pt solid var(--emas); pointer-events: none; }
         .tpl-elegan_bingkai.jenis-keuangan .keuangan-judul { font-family: "DejaVu Serif", Georgia, serif; text-align: center; font-size: 17pt; }
         .tpl-elegan_bingkai.jenis-keuangan .keuangan-kepala { text-align: center; }
@@ -212,11 +212,11 @@
         .tpl-elegan_bingkai.isian-bingkai .dokumen::before { content: ""; position: absolute; top: 4px; left: 4px; right: 4px; bottom: 4px; border: 0.6pt solid var(--emas); pointer-events: none; }
 
         /* Blok pembayaran invoice */
-        .blok-bayar { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 10px -8px 4px; page-break-inside: avoid; }
-        .blok-bayar td { width: 50%; border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 8px 10px; vertical-align: top; font-size: 8.8pt; }
+        .blok-bayar { width: 100%; border-collapse: separate; border-spacing: 8px 0; margin: 6px -8px 2px; }
+        .blok-bayar td { width: 50%; border: 0.9px solid var(--aksen-garis); background: var(--krem); padding: 5px 6px; vertical-align: top; font-size: 8.8pt; }
         .blok-bayar .judul { font-weight: bold; color: var(--aksen-gelap); text-transform: uppercase; font-size: 8pt; letter-spacing: 0.6px; margin: 0 0 3px; }
-        .qris-tempat { border: 0.9px dashed var(--aksen); background: #fff; height: 70px; text-align: center; font-size: 7.6pt; color: var(--redup); padding-top: 20px; margin-top: 4px; }
-        .qris-tempat img { max-width: 50px; max-height: 50px; margin-top: 5px; }
+        .qris-tempat { border: 0.9px dashed var(--aksen); background: #fff; height: 60px; text-align: center; font-size: 7.6pt; color: var(--redup); padding-top: 16px; margin-top: 4px; }
+        .qris-tempat img { max-width: 70px; max-height: 70px; margin-top: 5px; }
 
         /* Pratinjau di layar */
         @media screen {
@@ -227,8 +227,8 @@
             .tanpa-cetak { display: none !important; }
             body, body.layar { background: #fff !important; }
             .kertas { width: auto; min-height: 0; margin: 0; box-shadow: none !important; }
-            .dokumen { padding: 11mm 12mm 15mm; }
-            .tpl-elegan_bingkai.isian-bingkai .kertas { padding: 8mm; }
+            .dokumen { padding: 9mm 11mm 8mm; }
+            .tpl-elegan_bingkai.isian-bingkai .kertas { padding: 7mm; }
         }
         @media screen and (max-width: 767px) {
             .kertas { width: 100%; min-height: 0; }
