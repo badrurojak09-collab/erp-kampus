@@ -137,6 +137,35 @@ class PengaturanSistemTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_halaman_pengaturan_sistem_tidak_ada_form_bersarang_dan_simpan_berhasil(): void
+    {
+        $response = $this->actingAs($this->pengguna('super_admin'))
+            ->get(route('pengaturan-sistem.edit'));
+
+        $response->assertOk()->assertSee('Simpan Pengaturan');
+
+        $html = $response->getContent();
+        $dom = new \DOMDocument;
+        @$dom->loadHTML($html);
+        $xpath = new \DOMXPath($dom);
+        $this->assertSame(0, $xpath->query('//form//form')->length, 'Halaman Pengaturan Sistem masih memiliki form bersarang.');
+
+        $this->actingAs($this->pengguna('super_admin'))
+            ->put(route('pengaturan-sistem.update'), [
+                'nama_institusi' => 'Kampus Uji Form',
+                'jenis_perguruan_tinggi' => 'universitas',
+                'format_nim' => '{tahun}{kode_prodi}{urut}',
+                'dokumen_tampilkan_logo' => '1',
+                'denda_perpustakaan' => 1000,
+            ])
+            ->assertRedirect(route('pengaturan-sistem.edit'))
+            ->assertSessionHas('sukses');
+
+        $sistem = PengaturanSistem::aktif()->fresh();
+        $this->assertSame('Kampus Uji Form', $sistem->nama_institusi);
+        $this->assertTrue((bool) $sistem->dokumen_tampilkan_logo);
+    }
+
     public function test_perintah_artisan_backup_database_membuat_arsip(): void
     {
         $this->folderBackup = storage_path('framework/testing/backup-'.uniqid());
