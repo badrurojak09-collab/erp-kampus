@@ -119,6 +119,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Kurikulum', 'rute' => 'kurikulum.index', 'aktif' => ['kurikulum.*']];
             $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*', 'rekap-presensi.*']];
             $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+            $siakad[] = ['label' => 'Catatan Perwalian', 'rute' => 'perwalian.index', 'aktif' => ['perwalian.*']];
             $siakad[] = ['label' => 'Pemantauan KRS', 'rute' => 'pemantauan-krs.index', 'aktif' => ['pemantauan-krs.*']];
             $siakad[] = ['label' => 'Revisi Nilai', 'rute' => 'revisi-nilai.index', 'aktif' => ['revisi-nilai.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
@@ -157,6 +158,7 @@ class MenuNavigasi
         if ($pengguna->isDosen()) {
             $siakad[] = ['label' => 'Kelas Kuliah', 'rute' => 'kelas.index', 'aktif' => ['kelas.*', 'absensi.*', 'nilai.*', 'rekap-presensi.*']];
             $siakad[] = ['label' => 'Persetujuan KRS', 'rute' => 'persetujuan-krs.index', 'aktif' => ['persetujuan-krs.*']];
+            $siakad[] = ['label' => 'Perwalian', 'rute' => 'perwalian.index', 'aktif' => ['perwalian.*']];
             $siakad[] = ['label' => 'Bimbingan Skripsi', 'rute' => 'skripsi.bimbingan.index', 'aktif' => ['skripsi.bimbingan.*', 'skripsi.show', 'skripsi.nilai']];
             $siakad[] = ['label' => 'Laporan Pengajaran Saya', 'rute' => 'laporan-pengajar.saya', 'aktif' => ['laporan-pengajar.saya']];
             $siakad[] = ['label' => 'Lembar BKD dan LKD', 'rute' => 'bkd.lembar', 'aktif' => ['bkd.lembar', 'bkd.lembar.*']];
@@ -174,6 +176,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];
             $siakad[] = ['label' => 'Kartu Hasil Studi', 'rute' => 'khs.index', 'aktif' => ['khs.*']];
             $siakad[] = ['label' => 'Transkrip Akademik', 'rute' => 'transkrip.index', 'aktif' => ['transkrip.*']];
+            $siakad[] = ['label' => 'Perwalian', 'rute' => 'perwalian.mahasiswa.index', 'aktif' => ['perwalian.mahasiswa.*', 'perwalian.catatan.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];

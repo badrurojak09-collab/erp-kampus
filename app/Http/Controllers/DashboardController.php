@@ -6,6 +6,7 @@ use App\Models\AmiTemuan;
 use App\Models\AmiTugas;
 use App\Models\Aset;
 use App\Models\Buku;
+use App\Models\CatatanPerwalian;
 use App\Models\Cuti;
 use App\Models\Dosen;
 use App\Models\EksemplarBuku;
@@ -286,11 +287,23 @@ class DashboardController extends Controller
             ? $honor->rekap($tahunAktif, null, $dosen->id)->first()
             : null;
 
+        $catatanTerbuka = CatatanPerwalian::query()
+            ->where('dosen_wali_id', $dosen->id)
+            ->where('status_tindak_lanjut', 'terbuka')
+            ->count();
+
+        $mahasiswaTanpaCatatan = Mahasiswa::query()
+            ->where('dosen_wali_id', $dosen->id)
+            ->whereDoesntHave('catatanPerwalian')
+            ->count();
+
         return [
             'kelas' => $kelas,
             'jadwal' => $kelas->where('hari', $hariIni)->values(),
             'honor' => $honorBaris,
             'hari_ini' => ucfirst($hariIni),
+            'catatan_terbuka' => $catatanTerbuka,
+            'mahasiswa_tanpa_catatan' => $mahasiswaTanpaCatatan,
         ];
     }
 

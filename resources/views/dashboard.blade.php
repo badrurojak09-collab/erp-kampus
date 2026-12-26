@@ -253,6 +253,13 @@
                     @endif
                     <a href="{{ route('sdm.honor.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat honor</a>
                 </div>
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <p class="text-sm text-slate-500">Perwalian</p>
+                    <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $widgetDosen['catatan_terbuka'] }}</p>
+                    <p class="mt-1 text-xs text-slate-500">Catatan terbuka</p>
+                    <p class="mt-2 text-sm text-slate-700">{{ $widgetDosen['mahasiswa_tanpa_catatan'] }} mahasiswa wali tanpa catatan</p>
+                    <a href="{{ route('perwalian.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat perwalian</a>
+                </div>
             </div>
         </div>
     @endif
