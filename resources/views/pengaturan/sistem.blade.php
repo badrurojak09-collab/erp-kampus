@@ -256,17 +256,6 @@
                         Simpan unggahan ke Google Drive
                     </label>
                 </div>
-
-                <div class="mt-3 flex flex-wrap gap-2">
-                    <form method="POST" action="{{ route('pengaturan-sistem.google-drive.tes') }}">
-                        @csrf
-                        <button type="submit" class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-100">Tes Koneksi Google Drive</button>
-                    </form>
-                    <form method="POST" action="{{ route('pengaturan-sistem.google-drive.sinkron') }}" onsubmit="return confirm('Unggah dokumen lama yang belum ada di Google Drive?');">
-                        @csrf
-                        <button type="submit" class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">Sinkronkan Dokumen ke Google Drive</button>
-                    </form>
-                </div>
             </div>
 
             <div class="border-t border-slate-100 pt-4">
