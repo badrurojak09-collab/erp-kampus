@@ -142,6 +142,11 @@ class Kelas extends Model
         return $this->hasMany(Kuis::class);
     }
 
+    public function forumTopik(): HasMany
+    {
+        return $this->hasMany(ForumTopik::class);
+    }
+
     public function komponenNilai(): HasMany
     {
         return $this->hasMany(KomponenNilai::class);

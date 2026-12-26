@@ -9,11 +9,13 @@ use App\Models\Buku;
 use App\Models\Cuti;
 use App\Models\Dosen;
 use App\Models\EksemplarBuku;
+use App\Models\ForumTopik;
 use App\Models\GelombangPmb;
 use App\Models\Kelas;
 use App\Models\Krs;
 use App\Models\Kuis;
 use App\Models\KuisPercobaan;
+use App\Models\LmsBaca;
 use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
 use App\Models\Pembayaran;
@@ -202,6 +204,7 @@ class DashboardController extends Controller
 
         $tugasBelum = [];
         $kuisBelum = [];
+        $forumBelum = [];
         foreach ($kelasSaya as $kelasItem) {
             $tugasIds = Tugas::query()
                 ->where('kelas_id', $kelasItem->id)
@@ -224,6 +227,16 @@ class DashboardController extends Controller
                 ->pluck('kuis_id')
                 ->unique();
             $kuisBelum[$kelasItem->id] = $kuisIds->diff($selesaiKuis)->count();
+
+            $forumIds = ForumTopik::query()
+                ->where('kelas_id', $kelasItem->id)
+                ->pluck('id');
+            $bacaForum = LmsBaca::query()
+                ->where('user_id', auth()->id())
+                ->where('jenis', 'forum_topik')
+                ->whereIn('item_id', $forumIds)
+                ->pluck('item_id');
+            $forumBelum[$kelasItem->id] = $forumIds->diff($bacaForum)->count();
         }
 
         return [
@@ -237,6 +250,7 @@ class DashboardController extends Controller
             'kelas' => $kelasSaya,
             'tugasBelum' => $tugasBelum,
             'kuisBelum' => $kuisBelum,
+            'forumBelum' => $forumBelum,
         ];
     }
 

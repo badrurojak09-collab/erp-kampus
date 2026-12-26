@@ -92,6 +92,13 @@ class LmsKelasController extends Controller
         }
         $kuis = $kuisQuery->get();
 
+        $forumTopik = $kelas->forumTopik()
+            ->with('penulis')
+            ->orderByDesc('is_pinned')
+            ->orderByDesc('created_at')
+            ->take(5)
+            ->get();
+
         $bolehUbah = $this->bolehUbah($pengguna, $kelas);
 
         if ($pengguna->isMahasiswa()) {
@@ -104,6 +111,7 @@ class LmsKelasController extends Controller
             'pengumuman' => $pengumuman,
             'tugas' => $tugas,
             'kuis' => $kuis,
+            'forumTopik' => $forumTopik,
             'bolehUbah' => $bolehUbah,
             'maxPertemuan' => $maxPertemuan,
         ]);
