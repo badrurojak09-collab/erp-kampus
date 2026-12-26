@@ -15,6 +15,7 @@ use App\Http\Controllers\MahasiswaPindahanController;
 use App\Http\Controllers\NilaiKelasController;
 use App\Http\Controllers\PemantauanKrsController;
 use App\Http\Controllers\PersetujuanKrsController;
+use App\Http\Controllers\PerwalianController;
 use App\Http\Controllers\PindahanKonversiController;
 use App\Http\Controllers\PindahanLaporanController;
 use App\Http\Controllers\RekapPresensiController;
@@ -337,6 +338,25 @@ Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_p
                 Route::delete('{kegiatan}', [LkdKegiatanController::class, 'destroy'])->name('destroy');
             });
     });
+
+Route::middleware('auth')->prefix('siakad')->group(function () {
+    Route::middleware('role:super_admin|admin_akademik|operator_prodi|dosen')->group(function () {
+        Route::get('perwalian', [PerwalianController::class, 'index'])->name('perwalian.index');
+        Route::get('perwalian/ekspor/csv', [PerwalianController::class, 'eksporCsv'])->name('perwalian.ekspor.csv');
+        Route::get('perwalian/ekspor/xlsx', [PerwalianController::class, 'eksporXlsx'])->name('perwalian.ekspor.xlsx');
+        Route::get('perwalian/mahasiswa/{mahasiswa}', [PerwalianController::class, 'show'])->whereNumber('mahasiswa')->name('perwalian.show');
+        Route::post('perwalian/mahasiswa/{mahasiswa}/catatan', [PerwalianController::class, 'store'])->whereNumber('mahasiswa')->name('perwalian.catatan.store');
+        Route::put('perwalian/catatan/{catatan}', [PerwalianController::class, 'update'])->whereNumber('catatan')->name('perwalian.catatan.update');
+        Route::post('perwalian/catatan/{catatan}/tutup', [PerwalianController::class, 'tutup'])->whereNumber('catatan')->name('perwalian.catatan.tutup');
+        Route::get('perwalian/mahasiswa/{mahasiswa}/pdf', [PerwalianController::class, 'pdf'])->whereNumber('mahasiswa')->name('perwalian.pdf');
+    });
+
+    Route::middleware('role:mahasiswa')->group(function () {
+        Route::get('perwalian/saya', [PerwalianController::class, 'mahasiswaIndex'])->name('perwalian.mahasiswa.index');
+        Route::post('perwalian/catatan/{catatan}/baca', [PerwalianController::class, 'baca'])->whereNumber('catatan')->name('perwalian.catatan.baca');
+        Route::post('perwalian/catatan/{catatan}/tanggapi', [PerwalianController::class, 'tanggapi'])->whereNumber('catatan')->name('perwalian.catatan.tanggapi');
+    });
+});
 
 Route::middleware(['auth', 'role:super_admin|admin_akademik|admin_sdm|operator_prodi'])
     ->group(function () {

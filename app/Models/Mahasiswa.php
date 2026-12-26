@@ -73,6 +73,11 @@ class Mahasiswa extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function catatanPerwalian(): HasMany
+    {
+        return $this->hasMany(CatatanPerwalian::class);
+    }
+
     public function dosenWali(): BelongsTo
     {
         return $this->belongsTo(Dosen::class, 'dosen_wali_id');
