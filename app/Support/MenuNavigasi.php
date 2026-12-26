@@ -65,6 +65,10 @@ class MenuNavigasi
             'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2',
             'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
         ],
+        'lms' => [
+            'M4 19.5A2.5 2.5 0 0 1 6.5 17H20',
+            'M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z',
+        ],
     ];
 
     /**
@@ -182,6 +186,18 @@ class MenuNavigasi
 
         if ($siakad !== []) {
             $modul[] = self::modul('siakad', 'SIAKAD', $siakad);
+        }
+
+        $lms = [];
+
+        if ($pengguna->isMahasiswa()) {
+            $lms[] = ['label' => 'Kelas Saya', 'rute' => 'lms.kelas.index', 'aktif' => ['lms.*']];
+        } elseif ($pengguna->isDosen() || $pengguna->isAdminAkademik() || $pengguna->isOperatorProdi() || $pengguna->hasRole('super_admin')) {
+            $lms[] = ['label' => 'Materi & Pengumuman', 'rute' => 'lms.kelas.index', 'aktif' => ['lms.*']];
+        }
+
+        if ($lms !== []) {
+            $modul[] = self::modul('lms', 'LMS', $lms);
         }
 
         $keuangan = [];

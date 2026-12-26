@@ -122,6 +122,16 @@ class Kelas extends Model
         return $this->hasMany(Absensi::class);
     }
 
+    public function materiAjar(): HasMany
+    {
+        return $this->hasMany(MateriAjar::class);
+    }
+
+    public function pengumumanKelas(): HasMany
+    {
+        return $this->hasMany(PengumumanKelas::class);
+    }
+
     public function komponenNilai(): HasMany
     {
         return $this->hasMany(KomponenNilai::class);

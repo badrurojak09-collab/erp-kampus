@@ -176,6 +176,21 @@
                 </div>
             </div>
         </div>
+        <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-900">Kelas Saya</h3>
+            <ul class="mt-3 space-y-2 text-sm">
+                @forelse ($widgetMahasiswa['kelas'] as $kelas)
+                    <li class="rounded-lg bg-slate-50 px-3 py-2">
+                        <a href="{{ route('lms.kelas.show', $kelas) }}" class="font-medium text-indigo-600 hover:text-indigo-800">
+                            {{ $kelas->mataKuliah?->kode }} &middot; {{ $kelas->mataKuliah?->nama }} (Kelas {{ $kelas->kode_kelas }})
+                        </a>
+                        <p class="text-xs text-slate-500">{{ $kelas->dosen?->nama ?? '-' }} &middot; {{ $kelas->tahunAkademik?->label }}</p>
+                    </li>
+                @empty
+                    <li class="text-slate-500">Belum ada kelas dari KRS yang disetujui.</li>
+                @endforelse
+            </ul>
+        </div>
     @endif
 
     @if ($widgetDosen)
