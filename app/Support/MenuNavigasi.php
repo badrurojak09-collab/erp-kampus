@@ -81,8 +81,12 @@ class MenuNavigasi
      *     items:array<int, array{label:string, rute:string, aktif:string|array<int, string>, baru_tab?:bool}>
      * }>
      */
-    public static function untuk(User $pengguna): array
+    public static function untuk(?User $pengguna): array
     {
+        if ($pengguna === null) {
+            return [];
+        }
+
         $modul = [];
 
         $modul[] = self::modul('dasbor', 'Dasbor', [
@@ -127,6 +131,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Laporan Pindahan', 'rute' => 'pindahan.laporan', 'aktif' => ['pindahan.laporan', 'pindahan.laporan.*']];
             $siakad[] = ['label' => 'Riwayat Status', 'rute' => 'riwayat-status.index', 'aktif' => ['riwayat-status.*']];
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
+            $siakad[] = ['label' => 'Repositori TA', 'rute' => 'repositori.admin.index', 'aktif' => ['repositori.*']];
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
             $siakad[] = ['label' => 'Laporan Skripsi & Yudisium', 'rute' => 'laporan-akademik.index', 'aktif' => ['laporan-akademik.*']];
             $siakad[] = ['label' => 'Laporan Pengajaran', 'rute' => 'laporan-pengajar.index', 'aktif' => ['laporan-pengajar.index']];
@@ -179,6 +184,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Perwalian', 'rute' => 'perwalian.mahasiswa.index', 'aktif' => ['perwalian.mahasiswa.*', 'perwalian.catatan.*']];
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
+            $siakad[] = ['label' => 'Repositori TA', 'rute' => 'repositori.index', 'aktif' => ['repositori.*']];
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
             $siakad[] = ['label' => 'Wisuda', 'rute' => 'wisuda.index', 'aktif' => ['wisuda.*']];
         }

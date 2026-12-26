@@ -87,8 +87,8 @@
         </nav>
 
         <div class="border-t border-slate-200 px-5 py-4 text-xs">
-            <p class="truncate font-semibold text-slate-800">{{ $pengguna->name }}</p>
-            <p class="truncate text-slate-500">{{ $pengguna->label_peran }}</p>
+            <p class="truncate font-semibold text-slate-800">{{ $pengguna?->name }}</p>
+            <p class="truncate text-slate-500">{{ $pengguna?->label_peran }}</p>
         </div>
     </aside>
 
@@ -115,8 +115,8 @@
 
                 <div class="flex shrink-0 items-center gap-2 text-sm sm:gap-3">
                     <div class="hidden text-right sm:block">
-                        <p class="max-w-[12rem] truncate font-semibold text-slate-800">{{ $pengguna->name }}</p>
-                        <p class="text-xs text-slate-500">{{ $pengguna->label_peran }}</p>
+                        <p class="max-w-[12rem] truncate font-semibold text-slate-800">{{ $pengguna?->name }}</p>
+                        <p class="text-xs text-slate-500">{{ $pengguna?->label_peran }}</p>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

@@ -99,6 +99,8 @@ class PengaturanSistem extends Model
         'blokir_terlambat_hari',
         'ambang_kemiripan_tugas',
         'tampilkan_kemiripan_mahasiswa',
+        'repositori_ukuran_maks_mb',
+        'repositori_publik_beranda',
     ];
 
     protected function casts(): array
@@ -130,6 +132,8 @@ class PengaturanSistem extends Model
             'blokir_terlambat_hari' => 'integer',
             'ambang_kemiripan_tugas' => 'integer',
             'tampilkan_kemiripan_mahasiswa' => 'boolean',
+            'repositori_ukuran_maks_mb' => 'integer',
+            'repositori_publik_beranda' => 'boolean',
         ];
     }
 
@@ -397,6 +401,18 @@ class PengaturanSistem extends Model
     public static function tampilkanKemiripanMahasiswa(): bool
     {
         return (bool) (static::aktif()->tampilkan_kemiripan_mahasiswa ?? false);
+    }
+
+    public static function repositoriUkuranMaksMb(): int
+    {
+        $nilai = (int) (static::aktif()->repositori_ukuran_maks_mb ?? 30);
+
+        return min(100, max(1, $nilai));
+    }
+
+    public static function repositoriPublikBeranda(): bool
+    {
+        return (bool) (static::aktif()->repositori_publik_beranda ?? false);
     }
 
     /**

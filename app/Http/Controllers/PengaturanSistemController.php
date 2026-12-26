@@ -63,6 +63,7 @@ class PengaturanSistemController extends Controller
         $data['feeder_aktif'] = $request->boolean('feeder_aktif');
         $data['dokumen_tampilkan_logo'] = $request->boolean('dokumen_tampilkan_logo');
         $data['unggahan_drive'] = $request->boolean('unggahan_drive');
+        $data['repositori_publik_beranda'] = $request->boolean('repositori_publik_beranda');
         $data['tampilkan_kemiripan_mahasiswa'] = $request->boolean('tampilkan_kemiripan_mahasiswa');
 
         if (array_key_exists('dokumen_footer', $data) && trim((string) $data['dokumen_footer']) === '') {
@@ -81,7 +82,7 @@ class PengaturanSistemController extends Controller
             $data['templat_keuangan'] = 'klasik_kotak';
         }
 
-        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari', 'kehadiran_minimal', 'ambang_peringatan_absen', 'ambang_kemiripan_tugas'] as $kolom) {
+        foreach (['pertemuan_per_semester', 'cuti_melahirkan_maks_hari', 'kehadiran_minimal', 'ambang_peringatan_absen', 'ambang_kemiripan_tugas', 'repositori_ukuran_maks_mb'] as $kolom) {
             if (array_key_exists($kolom, $data) && $data[$kolom] === null) {
                 unset($data[$kolom]);
             }
