@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\LmsKelasController;
+use App\Http\Controllers\LmsKuisController;
 use App\Http\Controllers\LmsTugasController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,12 +27,31 @@ Route::middleware('auth')->prefix('lms')->name('lms.')->group(function () {
         Route::get('kelas/{kelas}/tugas/{tugas}/rekap', [LmsTugasController::class, 'rekap'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.rekap');
         Route::get('kelas/{kelas}/tugas/{tugas}/rekap/csv', [LmsTugasController::class, 'rekapCsv'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.rekap.csv');
         Route::get('kelas/{kelas}/tugas/{tugas}/rekap/xlsx', [LmsTugasController::class, 'rekapXlsx'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.rekap.xlsx');
+
+        Route::post('kelas/{kelas}/kuis', [LmsKuisController::class, 'store'])->whereNumber('kelas')->name('kuis.store');
+        Route::get('kelas/{kelas}/kuis/{kuis}/edit', [LmsKuisController::class, 'edit'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.edit');
+        Route::put('kelas/{kelas}/kuis/{kuis}', [LmsKuisController::class, 'update'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.update');
+        Route::delete('kelas/{kelas}/kuis/{kuis}', [LmsKuisController::class, 'destroy'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.destroy');
+        Route::patch('kelas/{kelas}/kuis/{kuis}/terbit', [LmsKuisController::class, 'toggle'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.toggle');
+        Route::post('kelas/{kelas}/kuis/{kuis}/soal', [LmsKuisController::class, 'soalStore'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.soal.store');
+        Route::put('kelas/{kelas}/kuis/{kuis}/soal/{soal}', [LmsKuisController::class, 'soalUpdate'])->whereNumber('kelas')->whereNumber('kuis')->whereNumber('soal')->name('kuis.soal.update');
+        Route::delete('kelas/{kelas}/kuis/{kuis}/soal/{soal}', [LmsKuisController::class, 'soalDestroy'])->whereNumber('kelas')->whereNumber('kuis')->whereNumber('soal')->name('kuis.soal.destroy');
+        Route::get('kelas/{kelas}/kuis/{kuis}/rekap', [LmsKuisController::class, 'rekap'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.rekap');
+        Route::get('kelas/{kelas}/kuis/{kuis}/rekap/csv', [LmsKuisController::class, 'rekapCsv'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.rekap.csv');
+        Route::get('kelas/{kelas}/kuis/{kuis}/rekap/xlsx', [LmsKuisController::class, 'rekapXlsx'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.rekap.xlsx');
     });
 
+    Route::get('kelas/{kelas}/kuis/{kuis}', [LmsKuisController::class, 'show'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.show');
     Route::get('kelas/{kelas}/tugas/{tugas}', [LmsTugasController::class, 'show'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.show');
     Route::post('tugas/{tugas}/kumpul', [LmsTugasController::class, 'kumpul'])->whereNumber('tugas')->name('tugas.kumpul');
     Route::get('tugas/{tugas}/soal/unduh', [LmsTugasController::class, 'unduhSoal'])->whereNumber('tugas')->name('tugas.soal.unduh');
     Route::get('pengumpulan/{pengumpulan}/unduh', [LmsTugasController::class, 'unduhJawaban'])->whereNumber('pengumpulan')->name('pengumpulan.unduh');
+
+    Route::post('kuis/{kuis}/mulai', [LmsKuisController::class, 'mulai'])->whereNumber('kuis')->name('kuis.mulai');
+    Route::get('kuis/{kuis}/percobaan/{percobaan}/kerjakan', [LmsKuisController::class, 'kerjakan'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.kerjakan');
+    Route::post('kuis/{kuis}/percobaan/{percobaan}/jawab', [LmsKuisController::class, 'jawab'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.jawab');
+    Route::post('kuis/{kuis}/percobaan/{percobaan}/selesai', [LmsKuisController::class, 'selesai'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.selesai');
+    Route::get('kuis/{kuis}/percobaan/{percobaan}/hasil', [LmsKuisController::class, 'hasil'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.hasil');
 
     Route::get('materi/{materi}/unduh', [LmsKelasController::class, 'unduh'])->whereNumber('materi')->name('materi.unduh');
 });

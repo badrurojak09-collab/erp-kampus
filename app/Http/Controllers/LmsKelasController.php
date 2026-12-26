@@ -86,6 +86,12 @@ class LmsKelasController extends Controller
         }
         $tugas = $tugasQuery->get();
 
+        $kuisQuery = $kelas->kuis()->orderByDesc('created_at');
+        if ($pengguna->isMahasiswa()) {
+            $kuisQuery->where('status', 'terbit');
+        }
+        $kuis = $kuisQuery->get();
+
         $bolehUbah = $this->bolehUbah($pengguna, $kelas);
 
         if ($pengguna->isMahasiswa()) {
@@ -97,6 +103,7 @@ class LmsKelasController extends Controller
             'materi' => $materi,
             'pengumuman' => $pengumuman,
             'tugas' => $tugas,
+            'kuis' => $kuis,
             'bolehUbah' => $bolehUbah,
             'maxPertemuan' => $maxPertemuan,
         ]);

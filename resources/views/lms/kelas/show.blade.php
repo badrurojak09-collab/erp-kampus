@@ -275,6 +275,134 @@
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-sm font-semibold text-slate-900">Kuis</h3>
+            </div>
+
+            @if ($bolehUbah)
+                <form method="POST" action="{{ route('lms.kuis.store', $kelas) }}" class="mt-4 space-y-4 rounded-xl border border-slate-100 bg-slate-50 p-4">
+                    @csrf
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Judul</label>
+                            <input type="text" name="judul" value="{{ old('judul') }}" maxlength="200"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Status</label>
+                            <select name="status" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                                <option value="draft" @selected(old('status') === 'draft')>Draft</option>
+                                <option value="terbit" @selected(old('status', 'terbit') === 'terbit')>Terbit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Waktu Mulai (opsional)</label>
+                            <input type="datetime-local" name="mulai_at" value="{{ old('mulai_at') }}"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Waktu Selesai (opsional)</label>
+                            <input type="datetime-local" name="selesai_at" value="{{ old('selesai_at') }}"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Durasi (menit, opsional)</label>
+                            <input type="number" name="durasi_menit" min="1" max="1440" value="{{ old('durasi_menit') }}"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Percobaan Maksimal</label>
+                            <input type="number" name="max_percobaan" min="1" max="10" value="{{ old('max_percobaan', 1) }}"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="mb-1 block text-sm font-medium text-slate-700">Nilai Lulus (opsional)</label>
+                            <input type="number" name="nilai_lulus" min="0" max="100" value="{{ old('nilai_lulus') }}"
+                                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Petunjuk</label>
+                        <textarea name="petunjuk" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">{{ old('petunjuk') }}</textarea>
+                    </div>
+                    <div class="flex flex-wrap gap-4 text-sm text-slate-700">
+                        <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" name="acak_soal" value="1" @checked(old('acak_soal'))>
+                            Acak urutan soal
+                        </label>
+                        <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" name="acak_pilihan" value="1" @checked(old('acak_pilihan'))>
+                            Acak urutan pilihan
+                        </label>
+                        <label class="inline-flex items-center gap-2">
+                            <input type="checkbox" name="tampilkan_nilai" value="1" @checked(old('tampilkan_nilai', true))>
+                            Tampilkan nilai setelah selesai
+                        </label>
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                            Tambah Kuis
+                        </button>
+                    </div>
+                </form>
+            @endif
+
+            @if ($kuis->isEmpty())
+                <p class="mt-3 text-sm text-slate-500">Belum ada kuis.</p>
+            @else
+                <ul class="mt-3 space-y-3">
+                    @foreach ($kuis as $item)
+                        <li class="rounded-xl border border-slate-100 bg-slate-50 p-4">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <p class="font-medium text-slate-900">
+                                        {{ $item->judul }}
+                                        @if ($item->status === 'draft')
+                                            <span class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Draft</span>
+                                        @endif
+                                    </p>
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        Mulai: {{ $item->mulai_at?->format('d/m/Y H:i') ?? 'langsung' }} &middot;
+                                        Selesai: {{ $item->selesai_at?->format('d/m/Y H:i') ?? '-' }} &middot;
+                                        Durasi: {{ $item->durasi_menit ? $item->durasi_menit.' menit' : '-' }} &middot;
+                                        Soal: {{ $item->soal()->count() }}
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap gap-2">
+                                    <a href="{{ route('lms.kuis.show', [$kelas, $item]) }}"
+                                       class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                                        Detail
+                                    </a>
+                                    @if ($bolehUbah)
+                                        <a href="{{ route('lms.kuis.edit', [$kelas, $item]) }}"
+                                           class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                                            Ubah
+                                        </a>
+                                        <form method="POST" action="{{ route('lms.kuis.toggle', [$kelas, $item]) }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="submit" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                                                {{ $item->status === 'terbit' ? 'Jadikan Draft' : 'Terbitkan' }}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ route('lms.kuis.destroy', [$kelas, $item]) }}"
+                                              onsubmit="return confirm('Hapus kuis ini?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50">
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="text-sm font-semibold text-slate-900">Pengumuman Kelas</h3>
             @if ($pengumuman->isEmpty())
                 <p class="mt-2 text-sm text-slate-500">Belum ada pengumuman.</p>
