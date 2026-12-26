@@ -12,6 +12,8 @@ use App\Models\EksemplarBuku;
 use App\Models\GelombangPmb;
 use App\Models\Kelas;
 use App\Models\Krs;
+use App\Models\Kuis;
+use App\Models\KuisPercobaan;
 use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
 use App\Models\Pembayaran;
@@ -199,6 +201,7 @@ class DashboardController extends Controller
             ->get();
 
         $tugasBelum = [];
+        $kuisBelum = [];
         foreach ($kelasSaya as $kelasItem) {
             $tugasIds = Tugas::query()
                 ->where('kelas_id', $kelasItem->id)
@@ -209,6 +212,18 @@ class DashboardController extends Controller
                 ->whereIn('tugas_id', $tugasIds)
                 ->pluck('tugas_id');
             $tugasBelum[$kelasItem->id] = $tugasIds->diff($terkumpul)->count();
+
+            $kuisIds = Kuis::query()
+                ->where('kelas_id', $kelasItem->id)
+                ->where('status', 'terbit')
+                ->pluck('id');
+            $selesaiKuis = KuisPercobaan::query()
+                ->where('mahasiswa_id', $mahasiswa?->id)
+                ->whereIn('kuis_id', $kuisIds)
+                ->whereNotNull('selesai_at')
+                ->pluck('kuis_id')
+                ->unique();
+            $kuisBelum[$kelasItem->id] = $kuisIds->diff($selesaiKuis)->count();
         }
 
         return [
@@ -221,6 +236,7 @@ class DashboardController extends Controller
             'hari_ini' => ucfirst($hariIni),
             'kelas' => $kelasSaya,
             'tugasBelum' => $tugasBelum,
+            'kuisBelum' => $kuisBelum,
         ];
     }
 

@@ -189,6 +189,11 @@
                                 {{ $widgetMahasiswa['tugasBelum'][$kelas->id] }} tugas belum dikumpulkan
                             </span>
                         @endif
+                        @if (($widgetMahasiswa['kuisBelum'][$kelas->id] ?? 0) > 0)
+                            <span class="ml-2 inline-flex rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700">
+                                {{ $widgetMahasiswa['kuisBelum'][$kelas->id] }} kuis belum dikerjakan
+                            </span>
+                        @endif
                         <p class="text-xs text-slate-500">{{ $kelas->dosen?->nama ?? '-' }} &middot; {{ $kelas->tahunAkademik?->label }}</p>
                     </li>
                 @empty
