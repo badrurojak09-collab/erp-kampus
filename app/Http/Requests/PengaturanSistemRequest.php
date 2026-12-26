@@ -95,6 +95,12 @@ class PengaturanSistemRequest extends FormRequest
             'blokir_terlambat_hari' => ['nullable', 'integer', 'min:0', 'max:365'],
             'repositori_ukuran_maks_mb' => ['nullable', 'integer', 'min:1', 'max:100'],
             'repositori_publik_beranda' => ['nullable', 'boolean'],
+            'obe_ambang_ketercapaian' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'obe_tampilkan_capaian_mahasiswa' => ['nullable', 'boolean'],
+            'obe_nilai_a_min' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'obe_nilai_b_min' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'obe_nilai_c_min' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'obe_nilai_d_min' => ['nullable', 'integer', 'min:0', 'max:100'],
         ];
     }
 

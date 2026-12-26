@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Fakultas;
+use App\Models\PengaturanSistem;
 use App\Models\User;
 
 /**
@@ -132,6 +133,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Riwayat Status', 'rute' => 'riwayat-status.index', 'aktif' => ['riwayat-status.*']];
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
             $siakad[] = ['label' => 'Repositori TA', 'rute' => 'repositori.admin.index', 'aktif' => ['repositori.*']];
+            $siakad[] = ['label' => 'OBE', 'rute' => 'obe.cpl.index', 'aktif' => ['obe.*']];
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
             $siakad[] = ['label' => 'Laporan Skripsi & Yudisium', 'rute' => 'laporan-akademik.index', 'aktif' => ['laporan-akademik.*']];
             $siakad[] = ['label' => 'Laporan Pengajaran', 'rute' => 'laporan-pengajar.index', 'aktif' => ['laporan-pengajar.index']];
@@ -172,6 +174,7 @@ class MenuNavigasi
             $siakad[] = ['label' => 'MBKM', 'rute' => 'mbkm.index', 'aktif' => ['mbkm.*']];
             $siakad[] = ['label' => 'RPL', 'rute' => 'rpl.index', 'aktif' => ['rpl.*']];
             $siakad[] = ['label' => 'Blok Akademik', 'rute' => 'blok-akademik.index', 'aktif' => ['blok-akademik.*']];
+            $siakad[] = ['label' => 'OBE', 'rute' => 'obe.rps.index', 'aktif' => ['obe.*']];
         }
 
         if ($pengguna->isMahasiswa()) {
@@ -185,6 +188,9 @@ class MenuNavigasi
             $siakad[] = ['label' => 'Cuti Akademik', 'rute' => 'cuti-akademik.index', 'aktif' => ['cuti-akademik.*']];
             $siakad[] = ['label' => 'Skripsi / Tugas Akhir', 'rute' => 'skripsi.index', 'aktif' => ['skripsi.*']];
             $siakad[] = ['label' => 'Repositori TA', 'rute' => 'repositori.index', 'aktif' => ['repositori.*']];
+            if (PengaturanSistem::aktif()->obe_tampilkan_capaian_mahasiswa) {
+                $siakad[] = ['label' => 'Capaian OBE', 'rute' => 'obe.capaian.mahasiswa', 'aktif' => ['obe.capaian.mahasiswa']];
+            }
             $siakad[] = ['label' => 'Yudisium', 'rute' => 'yudisium.index', 'aktif' => ['yudisium.*']];
             $siakad[] = ['label' => 'Wisuda', 'rute' => 'wisuda.index', 'aktif' => ['wisuda.*']];
         }

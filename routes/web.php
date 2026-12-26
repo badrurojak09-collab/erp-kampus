@@ -162,3 +162,4 @@ require __DIR__.'/mbkm.php';
 require __DIR__.'/lms.php';
 require __DIR__.'/repositori.php';
 require __DIR__.'/cms.php';
+require __DIR__.'/obe.php';

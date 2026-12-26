@@ -324,6 +324,7 @@ class Batch7Test extends TestCase
             'audit-log.index',
             'pengaturan-sistem.edit',
             'backup.index',
+            'obe.cpl.index',
         ];
 
         foreach ($wajib as $nama) {
