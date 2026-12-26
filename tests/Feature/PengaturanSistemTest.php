@@ -176,4 +176,23 @@ class PengaturanSistemTest extends TestCase
         $berkas = glob($this->folderBackup.'/backup-*.sql.gz') ?: [];
         $this->assertCount(1, $berkas);
     }
+
+    public function test_gaya_kaca_dashboard_dapat_disimpan(): void
+    {
+        $this->actingAs($this->pengguna('super_admin'))
+            ->put(route('pengaturan-sistem.update'), [
+                'nama_institusi' => 'Kampus Uji Kaca',
+                'jenis_perguruan_tinggi' => 'universitas',
+                'format_nim' => '{tahun}{kode_prodi}{urut}',
+                'denda_perpustakaan' => 1000,
+                'dashboard_gaya_kaca' => '1',
+                'dashboard_kaca_tingkat' => 'penuh',
+            ])
+            ->assertRedirect(route('pengaturan-sistem.edit'))
+            ->assertSessionHas('sukses');
+
+        $sistem = PengaturanSistem::aktif()->fresh();
+        $this->assertTrue((bool) $sistem->dashboard_gaya_kaca);
+        $this->assertSame('penuh', $sistem->dashboard_kaca_tingkat);
+    }
 }

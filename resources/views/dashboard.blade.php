@@ -3,6 +3,21 @@
 @section('judul', 'Dasbor')
 
 @section('konten')
+    @php
+        $pengaturanDasbor = \App\Models\PengaturanSistem::aktif();
+        $kacaAktif = (bool) ($pengaturanDasbor->dashboard_gaya_kaca ?? true);
+        $kacaTingkat = (string) ($pengaturanDasbor->dashboard_kaca_tingkat ?? 'halus');
+        if (! in_array($kacaTingkat, ['halus', 'penuh'], true)) {
+            $kacaTingkat = 'halus';
+        }
+    @endphp
+    <div class="dasbor-root {{ $kacaAktif ? 'dasbor-kaca' : 'dasbor-standar' }}" data-kaca-tingkat="{{ $kacaAktif ? $kacaTingkat : 'mati' }}">
+        <div class="dasbor-latar" aria-hidden="true">
+            <span class="dasbor-blob dasbor-blob--satu"></span>
+            <span class="dasbor-blob dasbor-blob--dua"></span>
+            <span class="dasbor-blob dasbor-blob--tiga"></span>
+        </div>
+        <div class="dasbor-konten relative z-10">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
             <h2 class="poles-display-md">Ringkasan Akademik</h2>
@@ -27,7 +42,7 @@
             ['judul' => 'Program Studi', 'nilai' => $statistik['prodi'], 'warna' => 'text-indigo-700', 'ikon' => 'prodi'],
             ['judul' => 'Mata Kuliah', 'nilai' => $statistik['mata_kuliah'], 'warna' => 'text-indigo-700', 'ikon' => 'mata-kuliah'],
         ] as $kartu)
-            <div class="dashboard-stat rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:p-7">
+            <div class="dashboard-stat rounded-2xl dasbor-panel border border-slate-200 bg-white p-6 shadow-sm lg:p-7">
                 <div class="flex items-start justify-between gap-3">
                     <div>
                         <p class="poles-caption font-medium">{{ $kartu['judul'] }}</p>
@@ -64,32 +79,32 @@
                 </span>
             </div>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                <a href="{{ route('perpustakaan.buku.index') }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
+                <a href="{{ route('perpustakaan.buku.index') }}" class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
                     <p class="text-xs font-medium text-slate-500">Koleksi Buku</p>
                     <p class="mt-2 text-2xl font-bold text-indigo-700">{{ number_format($widgetPerpustakaan['koleksi'], 0, ',', '.') }}</p>
                     <p class="mt-1 text-[11px] text-slate-500">Judul terdaftar</p>
                 </a>
-                <a href="{{ route('perpustakaan.buku.index', ['ketersediaan' => 'tersedia']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:bg-slate-50">
+                <a href="{{ route('perpustakaan.buku.index', ['ketersediaan' => 'tersedia']) }}" class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:bg-slate-50">
                     <p class="text-xs font-medium text-slate-500">Eksemplar Tersedia</p>
                     <p class="mt-2 text-2xl font-bold text-emerald-700">{{ number_format($widgetPerpustakaan['eksemplar_tersedia'], 0, ',', '.') }}</p>
                     <p class="mt-1 text-[11px] text-slate-500">Siap dipinjam</p>
                 </a>
-                <a href="{{ route('perpustakaan.peminjaman.index', ['status' => 'aktif']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
+                <a href="{{ route('perpustakaan.peminjaman.index', ['status' => 'aktif']) }}" class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
                     <p class="text-xs font-medium text-slate-500">Sedang Dipinjam</p>
                     <p class="mt-2 text-2xl font-bold text-indigo-600">{{ number_format($widgetPerpustakaan['dipinjam'], 0, ',', '.') }}</p>
                     <p class="mt-1 text-[11px] text-slate-500">Transaksi aktif</p>
                 </a>
-                <a href="{{ route('perpustakaan.peminjaman.index', ['status' => 'terlambat']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-amber-300 hover:bg-slate-50">
+                <a href="{{ route('perpustakaan.peminjaman.index', ['status' => 'terlambat']) }}" class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-4 shadow-sm transition hover:border-amber-300 hover:bg-slate-50">
                     <p class="text-xs font-medium text-slate-500">Pinjaman Terlambat</p>
                     <p class="mt-2 text-2xl font-bold text-amber-700">{{ number_format($widgetPerpustakaan['terlambat'], 0, ',', '.') }}</p>
                     <p class="mt-1 text-[11px] text-slate-500">Lewat jatuh tempo</p>
                 </a>
-                <a href="{{ route('perpustakaan.reservasi.index', ['status' => 'menunggu']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
+                <a href="{{ route('perpustakaan.reservasi.index', ['status' => 'menunggu']) }}" class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-4 shadow-sm transition hover:border-indigo-300 hover:bg-slate-50">
                     <p class="text-xs font-medium text-slate-500">Reservasi Menunggu</p>
                     <p class="mt-2 text-2xl font-bold text-slate-800">{{ number_format($widgetPerpustakaan['reservasi_menunggu'], 0, ',', '.') }}</p>
                     <p class="mt-1 text-[11px] text-slate-500">Antrean buku</p>
                 </a>
-                <a href="{{ route('perpustakaan.denda.index', ['status' => 'belum_lunas']) }}" class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-rose-300 hover:bg-slate-50">
+                <a href="{{ route('perpustakaan.denda.index', ['status' => 'belum_lunas']) }}" class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-4 shadow-sm transition hover:border-rose-300 hover:bg-slate-50">
                     <p class="text-xs font-medium text-slate-500">Denda Belum Lunas</p>
                     <p class="mt-2 text-xl font-bold text-rose-700">Rp {{ number_format($widgetPerpustakaan['denda_belum_lunas_total'], 0, ',', '.') }}</p>
                     <p class="mt-1 text-[11px] text-slate-500">{{ number_format($widgetPerpustakaan['denda_belum_lunas_jumlah'], 0, ',', '.') }} transaksi</p>
@@ -108,22 +123,22 @@
         <div class="mt-6">
             <h2 class="poles-heading-md mb-4">Ringkasan SPMI &amp; AMI</h2>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Standar Mutu Aktif</p>
                     <p class="mt-2 text-3xl font-bold text-indigo-600">{{ number_format($widgetMutu['standar_aktif'], 0, ',', '.') }}</p>
                     <p class="text-xs text-slate-500">{{ $widgetMutu['dokumen_berlaku'] }} dokumen berlaku</p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Siklus PPEPP Berjalan</p>
                     <p class="mt-2 text-3xl font-bold text-emerald-600">{{ number_format($widgetMutu['siklus_berjalan'], 0, ',', '.') }}</p>
                     <p class="text-xs text-slate-500">{{ $widgetMutu['temuan_terbuka'] }} temuan AMI terbuka</p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Temuan AMI Selesai</p>
                     <p class="mt-2 text-3xl font-bold text-amber-600">{{ number_format($widgetMutu['temuan_selesai'], 0, ',', '.') }}</p>
                     <p class="text-xs text-slate-500">{{ $widgetMutu['akreditasi_hampir_habis'] }} akreditasi perlu perhatian</p>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Jadwal Mendatang</p>
                     <p class="mt-2 text-3xl font-bold text-rose-600">{{ $widgetMutu['jadwal_audit']->count() + $widgetMutu['jadwal_rtm']->count() }}</p>
                     <p class="text-xs text-slate-500">{{ $widgetMutu['jadwal_audit']->count() }} audit &middot; {{ $widgetMutu['jadwal_rtm']->count() }} RTM</p>
@@ -142,7 +157,7 @@
         <div class="mt-6">
             <h2 class="poles-heading-md mb-4">Ringkasan Saya</h2>
             <div class="grid gap-4 lg:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <div class="flex items-center justify-between">
                         <p class="text-sm text-slate-500">Jadwal Hari Ini ({{ $widgetMahasiswa['hari_ini'] ?? '-' }})</p>
                     </div>
@@ -157,7 +172,7 @@
                         @endforelse
                     </ul>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Status KRS</p>
                     @if ($widgetMahasiswa['krs'])
                         <p class="mt-2 text-xl font-bold text-slate-900">{{ $widgetMahasiswa['krs']->label_status }}</p>
@@ -168,7 +183,7 @@
                     @endif
                     <a href="{{ route('krs.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Buka KRS</a>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Tagihan Belum Lunas</p>
                     <p class="mt-2 text-3xl font-bold text-rose-600">{{ $widgetMahasiswa['tagihan']['jumlah'] }}</p>
                     <p class="mt-1 text-xs text-slate-500">Total sisa Rp {{ number_format($widgetMahasiswa['tagihan']['total'], 0, ',', '.') }}</p>
@@ -176,7 +191,7 @@
                 </div>
             </div>
         </div>
-        <div class="mt-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="mt-4 rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
             <h3 class="text-sm font-semibold text-slate-900">Kelas Saya</h3>
             <ul class="mt-3 space-y-2 text-sm">
                 @forelse ($widgetMahasiswa['kelas'] as $kelas)
@@ -217,7 +232,7 @@
         <div class="mt-6">
             <h2 class="poles-heading-md mb-4">Ringkasan Mengajar</h2>
             <div class="grid gap-4 lg:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Kelas Diampu</p>
                     <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $widgetDosen['kelas']->count() }}</p>
                     <ul class="mt-3 space-y-1 text-xs text-slate-600">
@@ -230,7 +245,7 @@
                     </ul>
                     <a href="{{ route('kelas.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat kelas</a>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Jadwal Hari Ini ({{ $widgetDosen['hari_ini'] ?? '-' }})</p>
                     <ul class="mt-3 space-y-2 text-sm">
                         @forelse ($widgetDosen['jadwal'] as $kelas)
@@ -243,7 +258,7 @@
                         @endforelse
                     </ul>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Honor Mengajar</p>
                     @if ($widgetDosen['honor'])
                         <p class="mt-2 text-xl font-bold text-emerald-700">Rp {{ number_format($widgetDosen['honor']['honor_bulanan'], 0, ',', '.') }} / bulan</p>
@@ -253,7 +268,7 @@
                     @endif
                     <a href="{{ route('sdm.honor.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat honor</a>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Perwalian</p>
                     <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $widgetDosen['catatan_terbuka'] }}</p>
                     <p class="mt-1 text-xs text-slate-500">Catatan terbuka</p>
@@ -268,13 +283,13 @@
         <div class="mt-6">
             <h2 class="poles-heading-md mb-4">Ringkasan Keuangan</h2>
             <div class="grid gap-4 lg:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Tunggakan</p>
                     <p class="mt-2 text-3xl font-bold text-rose-600">{{ $widgetKeuangan['tunggakan_jumlah'] }}</p>
                     <p class="mt-1 text-xs text-slate-500">Total sisa Rp {{ number_format($widgetKeuangan['tunggakan_total'], 0, ',', '.') }} &middot; {{ number_format($widgetKeuangan['tunggakan_jumlah'], 0, ',', '.') }} tagihan belum lunas</p>
                     <a href="{{ route('keuangan.tunggakan.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat tunggakan</a>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
                     <div class="flex items-center justify-between">
                         <p class="text-sm text-slate-500">Pembayaran Terbaru</p>
                         <a href="{{ route('keuangan.pembayaran.index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Semua</a>
@@ -301,13 +316,13 @@
         <div class="mt-6">
             <h2 class="poles-heading-md mb-4">Ringkasan SDM</h2>
             <div class="grid gap-4 lg:grid-cols-3">
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                     <p class="text-sm text-slate-500">Presensi Hari Ini</p>
                     <p class="mt-2 text-3xl font-bold text-indigo-600">{{ $widgetSdm['presensi']['tercatat'] }}</p>
                     <p class="mt-1 text-xs text-slate-500">Hadir {{ $widgetSdm['presensi']['hadir'] }} &middot; Telat {{ $widgetSdm['presensi']['telat'] }} &middot; Alfa {{ $widgetSdm['presensi']['alfa'] }}</p>
                     <a href="{{ route('sdm.presensi.index') }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat presensi</a>
                 </div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+                <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
                     <div class="flex items-center justify-between">
                         <p class="text-sm text-slate-500">Cuti Menunggu Persetujuan ({{ $widgetSdm['cuti_menunggu_jumlah'] }})</p>
                         <a href="{{ route('sdm.cuti.index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Semua</a>
@@ -338,7 +353,7 @@
             </div>
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @forelse ($widgetPmb['gelombang'] as $gelombang)
-                    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                         <div class="flex items-center justify-between gap-2">
                             <p class="text-sm font-medium text-slate-800">{{ $gelombang->nama }}</p>
                             <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">{{ $gelombang->label_status }}</span>
@@ -348,13 +363,13 @@
                         <a href="{{ route('pmb.pendaftaran.index', ['gelombang_id' => $gelombang->id]) }}" class="mt-3 inline-block text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat pendaftar</a>
                     </div>
                 @empty
-                    <div class="rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm">Belum ada gelombang PMB.</div>
+                    <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 text-sm text-slate-500 shadow-sm">Belum ada gelombang PMB.</div>
                 @endforelse
             </div>
         </div>
     @endif
 
-    <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="mt-6 rounded-2xl dasbor-panel border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <h3 class="poles-heading-md">5 Mahasiswa Terbaru</h3>
             @if (auth()->user()->bisaMelihatMasterData())
@@ -399,21 +414,21 @@
     <div class="mt-6">
         <h2 class="poles-heading-md mb-4">Ringkasan Penunjang</h2>
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-sm text-slate-500">Buku Perpustakaan</p>
                 <p class="mt-2 text-3xl font-bold text-indigo-600">{{ number_format($ringkasanPenunjang['buku'], 0, ',', '.') }}</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-sm text-slate-500">Pinjaman Aktif</p>
                 <p class="mt-2 text-3xl font-bold text-emerald-600">{{ number_format($ringkasanPenunjang['pinjaman_aktif'], 0, ',', '.') }}</p>
                 <p class="text-xs text-slate-500">{{ $ringkasanPenunjang['pinjaman_terlambat'] }} terlambat</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-sm text-slate-500">Aset Aktif</p>
                 <p class="mt-2 text-3xl font-bold text-amber-600">{{ number_format($ringkasanPenunjang['aset'], 0, ',', '.') }}</p>
                 <p class="text-xs text-slate-500">Baik {{ $ringkasanPenunjang['aset_baik'] }} &middot; Rusak ringan {{ $ringkasanPenunjang['aset_rusak_ringan'] }} &middot; Rusak berat {{ $ringkasanPenunjang['aset_rusak_berat'] }}</p>
             </div>
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div class="rounded-2xl dasbor-panel border border-slate-200 bg-white p-5 shadow-sm">
                 <p class="text-sm text-slate-500">Surat Bulan Ini</p>
                 <p class="mt-2 text-3xl font-bold text-rose-600">{{ number_format($ringkasanPenunjang['surat_bulan_ini'], 0, ',', '.') }}</p>
                 <p class="text-xs text-slate-500">{{ $ringkasanPenunjang['pengumuman_terbit'] }} pengumuman aktif</p>
@@ -421,7 +436,7 @@
         </div>
     </div>
 
-    <div class="mt-6 rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="mt-6 rounded-2xl dasbor-panel border border-slate-200 bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
             <h3 class="poles-heading-md">Pengumuman Aktif</h3>
             <a href="{{ route('pengumuman.index') }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">Lihat semua</a>
@@ -436,5 +451,7 @@
                 <li class="px-5 py-6 text-center text-sm text-slate-500">Belum ada pengumuman aktif untuk Anda.</li>
             @endforelse
         </ul>
+    </div>
+        </div>
     </div>
 @endsection

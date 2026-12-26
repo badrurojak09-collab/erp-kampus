@@ -507,3 +507,23 @@ Salinan referensi ini dipakai sebagai panduan tampilan landing page dan dasbor E
 - `{colors.ruby}`, `{colors.magenta}`, dan `{colors.lemon}` tidak dipakai sebagai warna primer; aksen hangat memakai `--tema-emas`.
 
 Kelas utilitas hasil pemetaan ada di `resources/css/app.css` (`.poles-*`, `.compro-*`, `.tabel-kartu`). Font Sohne tidak dipakai karena proprietary dan tanpa CDN; proyek memakai font sans-serif sistem dengan display weight 300, tracking negatif, body 15px, dan tabular figure `tnum` untuk angka.
+
+## Gaya Kaca Dashboard (Batch 24)
+
+### Token dan kelas
+- Gunakan kelas `.dasbor-root` pada pembungkus dashboard. Tambah `.dasbor-kaca` bila pengaturan aktif, `.dasbor-standar` bila mati.
+- Panel kaca memakai kelas `.dasbor-panel` pada elemen rounded (kartu, widget, tabel).
+- Latar kaca memakai `.dasbor-latar` dan `.dasbor-blob` dengan warna dari `--tema-utama`, `--tema-emas`, `--tema-utama-lembut`.
+
+### Blur dan opacity
+- Halus: `backdrop-filter: blur(10px)` (8px di HP).
+- Penuh: `backdrop-filter: blur(18px)`.
+- Panel: `background-color: color-mix(in srgb, var(--tema-permukaan) 68%, transparent)` untuk halus, 58% untuk penuh.
+- Garis tepi 1px: `color-mix(in srgb, var(--tema-garis) 72%, transparent)`.
+- Maksimal 3 blob latar. Matikan animasi dengan `prefers-reduced-motion`.
+
+### Kapan dipakai
+- Hanya di dashboard (`/dasbor`). Jangan pakai glassmorphism di modul lain.
+- Saat toggle mati, gunakan `.dasbor-standar`: latar solid, tanpa blur, tanpa animasi masuk.
+- Hover/tekan hanya pada perangkat dengan hover (`@media (hover: hover)`), tekan selalu tersedia.
+- Jangan tambah library animasi; CSS murni.
