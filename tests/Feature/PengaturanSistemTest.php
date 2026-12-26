@@ -177,7 +177,25 @@ class PengaturanSistemTest extends TestCase
         $this->assertCount(1, $berkas);
     }
 
-    public function test_gaya_kaca_dashboard_dapat_disimpan(): void
+    public function test_tema_dasbor_dapat_disimpan(): void
+    {
+        foreach (['standar', 'kaca_halus', 'kaca_penuh'] as $tema) {
+            $this->actingAs($this->pengguna('super_admin'))
+                ->put(route('pengaturan-sistem.update'), [
+                    'nama_institusi' => 'Kampus Uji Kaca',
+                    'jenis_perguruan_tinggi' => 'universitas',
+                    'format_nim' => '{tahun}{kode_prodi}{urut}',
+                    'denda_perpustakaan' => 1000,
+                    'tema_dasbor' => $tema,
+                ])
+                ->assertRedirect(route('pengaturan-sistem.edit'))
+                ->assertSessionHas('sukses');
+
+            $this->assertSame($tema, PengaturanSistem::aktif()->fresh()->tema_dasbor);
+        }
+    }
+
+    public function test_tema_dasbor_tidak_dikenal_ditolak(): void
     {
         $this->actingAs($this->pengguna('super_admin'))
             ->put(route('pengaturan-sistem.update'), [
@@ -185,14 +203,8 @@ class PengaturanSistemTest extends TestCase
                 'jenis_perguruan_tinggi' => 'universitas',
                 'format_nim' => '{tahun}{kode_prodi}{urut}',
                 'denda_perpustakaan' => 1000,
-                'dashboard_gaya_kaca' => '1',
-                'dashboard_kaca_tingkat' => 'penuh',
+                'tema_dasbor' => 'cair',
             ])
-            ->assertRedirect(route('pengaturan-sistem.edit'))
-            ->assertSessionHas('sukses');
-
-        $sistem = PengaturanSistem::aktif()->fresh();
-        $this->assertTrue((bool) $sistem->dashboard_gaya_kaca);
-        $this->assertSame('penuh', $sistem->dashboard_kaca_tingkat);
+            ->assertSessionHasErrors('tema_dasbor');
     }
 }

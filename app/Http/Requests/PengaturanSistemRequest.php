@@ -101,8 +101,7 @@ class PengaturanSistemRequest extends FormRequest
             'obe_nilai_b_min' => ['nullable', 'integer', 'min:0', 'max:100'],
             'obe_nilai_c_min' => ['nullable', 'integer', 'min:0', 'max:100'],
             'obe_nilai_d_min' => ['nullable', 'integer', 'min:0', 'max:100'],
-            'dashboard_gaya_kaca' => ['nullable', 'boolean'],
-            'dashboard_kaca_tingkat' => ['nullable', Rule::in(['halus', 'penuh'])],
+            'tema_dasbor' => ['nullable', Rule::in(['standar', 'kaca_halus', 'kaca_penuh'])],
         ];
     }
 

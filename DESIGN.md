@@ -527,3 +527,8 @@ Kelas utilitas hasil pemetaan ada di `resources/css/app.css` (`.poles-*`, `.comp
 - Saat toggle mati, gunakan `.dasbor-standar`: latar solid, tanpa blur, tanpa animasi masuk.
 - Hover/tekan hanya pada perangkat dengan hover (`@media (hover: hover)`), tekan selalu tersedia.
 - Jangan tambah library animasi; CSS murni.
+
+### Koreksi Batch 25
+- Gaya kaca bukan default. Super admin memilih `tema_dasbor` di Pengaturan Sistem: `standar`, `kaca_halus`, atau `kaca_penuh`.
+- Bawaan adalah `standar`: tanpa blur, animasi, atau blob.
+- Pemilih memakai kartu seperti pilihan tema aksen. Nilai tidak dikenal jatuh ke `standar`.
