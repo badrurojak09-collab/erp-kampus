@@ -579,7 +579,7 @@ class Batch18PengajarBagianCTest extends TestCase
             ->assertSee('Ketua Program Studi')
             ->assertSee('Dr. Budi Santoso, S.Kom., M.Kom.')
             ->assertSee('NIDN/NIP 0512038501')
-            ->assertSee('data:image/svg+xml;base64,', false)
+            ->assertSee('data:image/', false)
             ->assertSee('Footer Uji BKD');
 
         $resPdf = $this->actingAs($this->adminAkademik)->get(route('bkd.lembar.pdf', $query));

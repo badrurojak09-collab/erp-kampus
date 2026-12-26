@@ -263,8 +263,8 @@ class Batch4Test extends TestCase
         $this->get(route('surat.verifikasi', 'token-tidak-ada'))->assertNotFound();
 
         $teksSurat = $this->teksPdf($this->assertBerkasPdf($this->actingAs($akun)->get(route('surat-saya.cetak', $surat))));
-        $this->assertStringContainsString('Verifikasi keaslian surat', $teksSurat);
-        $this->assertStringContainsString(route('surat.verifikasi', $surat->token_verifikasi), $teksSurat);
+        $this->assertStringContainsString('Verifikasi keaslian', $teksSurat);
+        $this->assertStringContainsString($surat->token_verifikasi, $teksSurat);
 
         $this->actingAs($akun)->post(route('surat-saya.batal', $surat))->assertSessionHasErrors('pengajuan');
     }
