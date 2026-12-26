@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\KemiripanController;
 use App\Http\Controllers\LaporanAkademikController;
 use App\Http\Controllers\SkripsiController;
 use App\Http\Controllers\WisudaController;
@@ -27,6 +28,8 @@ Route::middleware('auth')->prefix('skripsi')->name('skripsi.')->group(function (
             ->whereNumber('bimbingan')->name('bimbingan.tinjau');
         Route::post('{skripsi}/nilai', [SkripsiController::class, 'inputNilai'])
             ->whereNumber('skripsi')->name('nilai');
+        Route::post('{skripsi}/cek-kemiripan', [KemiripanController::class, 'cekSkripsi'])
+            ->whereNumber('skripsi')->name('cek-kemiripan');
     });
 
     Route::middleware('role:super_admin|admin_akademik|operator_prodi')->group(function () {

@@ -196,6 +196,22 @@
                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                         <p class="mt-1 text-xs text-slate-500">Default 10 poin di bawah kehadiran minimal. Mahasiswa dengan kehadiran di bawah ambang minimal tetapi masih dalam rentang ini diberi status Peringatan.</p>
                     </div>
+                    <div>
+                        <label for="ambang_kemiripan_tugas" class="mb-1 block text-sm font-medium text-slate-700">Ambang Kemiripan Tugas (%)</label>
+                        <input id="ambang_kemiripan_tugas" name="ambang_kemiripan_tugas" type="number" min="0" max="100"
+                               value="{{ old('ambang_kemiripan_tugas', $pengaturan->ambang_kemiripan_tugas ?? 25) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                        <p class="mt-1 text-xs text-slate-500">Default 25%. Hasil di atas ambang ditandai merah.</p>
+                    </div>
+                    <div>
+                        <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                            <input type="checkbox" name="tampilkan_kemiripan_mahasiswa" value="1"
+                                   {{ old('tampilkan_kemiripan_mahasiswa', $pengaturan->tampilkan_kemiripan_mahasiswa ?? false) ? 'checked' : '' }}
+                                   class="rounded border-slate-300 text-indigo-600">
+                            Tampilkan hasil kemiripan ke mahasiswa
+                        </label>
+                        <p class="mt-1 text-xs text-slate-500">Default mati. Bila aktif, mahasiswa melihat persentase kemiripan miliknya sendiri.</p>
+                    </div>
                 </div>
             </div>
 

@@ -28,6 +28,8 @@ class PengaturanSistemRequest extends FormRequest
             'cuti_melahirkan_maks_hari' => ['nullable', 'integer', 'min:30', 'max:365'],
             'kehadiran_minimal' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'ambang_peringatan_absen' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'ambang_kemiripan_tugas' => ['nullable', 'integer', 'min:0', 'max:100'],
+            'tampilkan_kemiripan_mahasiswa' => ['nullable', 'boolean'],
             'tahun_akademik_id' => ['nullable', 'integer', 'exists:tahun_akademik,id'],
             'denda_perpustakaan' => ['required', 'numeric', 'min:0', 'max:999999999'],
             'bkd_sks_pembimbing1' => ['nullable', 'numeric', 'min:0', 'max:99.99'],

@@ -10,6 +10,7 @@ use App\Http\Requests\SkripsiPersyaratanRequest;
 use App\Http\Requests\SkripsiRequest;
 use App\Http\Requests\SkripsiRevisiFinalRequest;
 use App\Http\Requests\SkripsiTinjauanRequest;
+use App\Models\CekKemiripan;
 use App\Models\Dosen;
 use App\Models\Skripsi;
 use App\Models\SkripsiBimbingan;
@@ -151,6 +152,15 @@ class SkripsiController extends Controller
         $pengguna = auth()->user();
         $bisaKelola = $pengguna->can('kelola', $skripsi);
         $bisaIsiBimbingan = $pengguna->isMahasiswa() && $pengguna->mahasiswa_id === $skripsi->mahasiswa_id;
+        $bisaCekKemiripan = $pengguna->hasRole('super_admin')
+            || $pengguna->isAdminAkademik()
+            || ($pengguna->isDosen() && $pengguna->dosen_id !== null && $skripsi->melibatkanDosen((int) $pengguna->dosen_id));
+
+        $cekSkripsi = CekKemiripan::query()
+            ->where('jenis_dokumen', 'skripsi')
+            ->where('dokumen_id', $skripsi->id)
+            ->latest()
+            ->first();
 
         return view('skripsi.show', [
             'skripsi' => $skripsi,
@@ -160,6 +170,8 @@ class SkripsiController extends Controller
             'bisaNilai' => $pengguna->can('inputNilai', $skripsi),
             'bisaIsiBimbingan' => $bisaIsiBimbingan,
             'bisaRevisiFinal' => $pengguna->can('ajukanRevisiFinal', $skripsi),
+            'bisaCekKemiripan' => $bisaCekKemiripan,
+            'cekSkripsi' => $cekSkripsi,
         ]);
     }
 
