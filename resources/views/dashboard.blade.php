@@ -181,9 +181,14 @@
             <ul class="mt-3 space-y-2 text-sm">
                 @forelse ($widgetMahasiswa['kelas'] as $kelas)
                     <li class="rounded-lg bg-slate-50 px-3 py-2">
-                        <a href="{{ route('lms.kelas.show', $kelas) }}" class="font-medium text-indigo-600 hover:text-indigo-800">
+                                                    <a href="{{ route('lms.kelas.show', $kelas) }}" class="font-medium text-indigo-600 hover:text-indigo-800">
                             {{ $kelas->mataKuliah?->kode }} &middot; {{ $kelas->mataKuliah?->nama }} (Kelas {{ $kelas->kode_kelas }})
                         </a>
+                        @if (($widgetMahasiswa['tugasBelum'][$kelas->id] ?? 0) > 0)
+                            <span class="ml-2 inline-flex rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
+                                {{ $widgetMahasiswa['tugasBelum'][$kelas->id] }} tugas belum dikumpulkan
+                            </span>
+                        @endif
                         <p class="text-xs text-slate-500">{{ $kelas->dosen?->nama ?? '-' }} &middot; {{ $kelas->tahunAkademik?->label }}</p>
                     </li>
                 @empty
