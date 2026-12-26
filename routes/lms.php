@@ -2,8 +2,9 @@
 
 use App\Http\Controllers\LmsForumController;
 use App\Http\Controllers\LmsKelasController;
-use App\Http\Controllers\LmsPresensiController;
 use App\Http\Controllers\LmsKuisController;
+use App\Http\Controllers\LmsNilaiController;
+use App\Http\Controllers\LmsPresensiController;
 use App\Http\Controllers\LmsTugasController;
 use Illuminate\Support\Facades\Route;
 
@@ -48,6 +49,13 @@ Route::middleware('auth')->prefix('lms')->name('lms.')->group(function () {
         Route::get('kelas/{kelas}/forum/rekap/csv', [LmsForumController::class, 'rekapCsv'])->whereNumber('kelas')->name('forum.rekap.csv');
         Route::get('kelas/{kelas}/forum/rekap/xlsx', [LmsForumController::class, 'rekapXlsx'])->whereNumber('kelas')->name('forum.rekap.xlsx');
 
+        Route::post('kelas/{kelas}/nilai/komponen/{komponen}/pemetaan', [LmsNilaiController::class, 'storePemetaan'])->whereNumber('kelas')->whereNumber('komponen')->name('nilai.pemetaan.store');
+        Route::delete('kelas/{kelas}/nilai/komponen/{komponen}/pemetaan', [LmsNilaiController::class, 'destroyPemetaan'])->whereNumber('kelas')->whereNumber('komponen')->name('nilai.pemetaan.destroy');
+        Route::get('kelas/{kelas}/nilai/komponen/{komponen}/pratinjau', [LmsNilaiController::class, 'pratinjau'])->whereNumber('kelas')->whereNumber('komponen')->name('nilai.pratinjau');
+        Route::post('kelas/{kelas}/nilai/komponen/{komponen}/simpan', [LmsNilaiController::class, 'simpan'])->whereNumber('kelas')->whereNumber('komponen')->name('nilai.simpan');
+        Route::get('kelas/{kelas}/nilai/rekap/csv', [LmsNilaiController::class, 'rekapCsv'])->whereNumber('kelas')->name('nilai.rekap.csv');
+        Route::get('kelas/{kelas}/nilai/rekap/xlsx', [LmsNilaiController::class, 'rekapXlsx'])->whereNumber('kelas')->name('nilai.rekap.xlsx');
+
         Route::post('kelas/{kelas}/presensi/buka', [LmsPresensiController::class, 'buka'])->whereNumber('kelas')->name('presensi.buka');
         Route::get('presensi/sesi/{sesi}', [LmsPresensiController::class, 'sesi'])->whereNumber('sesi')->name('presensi.sesi');
         Route::patch('presensi/sesi/{sesi}/tutup', [LmsPresensiController::class, 'tutup'])->whereNumber('sesi')->name('presensi.tutup');
@@ -75,6 +83,7 @@ Route::middleware('auth')->prefix('lms')->name('lms.')->group(function () {
     Route::get('forum/topik/{topik}/unduh', [LmsForumController::class, 'unduhTopik'])->whereNumber('topik')->name('forum.topik.unduh');
     Route::get('forum/balasan/{balasan}/unduh', [LmsForumController::class, 'unduhBalasan'])->whereNumber('balasan')->name('forum.balasan.unduh');
 
+    Route::get('kelas/{kelas}/nilai', [LmsNilaiController::class, 'index'])->whereNumber('kelas')->name('nilai.index');
     Route::get('kelas/{kelas}/presensi', [LmsPresensiController::class, 'index'])->whereNumber('kelas')->name('presensi.index');
     Route::get('presensi/sesi/{sesi}/masuk', [LmsPresensiController::class, 'masukForm'])->whereNumber('sesi')->name('presensi.masuk.form');
     Route::post('presensi/sesi/{sesi}/masuk', [LmsPresensiController::class, 'masuk'])->whereNumber('sesi')->name('presensi.masuk');
