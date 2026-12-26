@@ -20,7 +20,7 @@ class ObeCplController extends Controller
             ->when($request->filled('prodi_id'), fn ($q) => $q->where('prodi_id', $request->prodi_id))
             ->orderBy('prodi_id')->orderBy('urutan')->paginate(15)->withQueryString();
 
-        return view('obe.cpl.index', ['daftar' => $daftar]);
+        return view('obe.cpl.index', ['daftar' => $daftar, 'daftarProdi' => Prodi::aktif()->orderBy('nama')->get()]);
     }
 
     public function create(): View
