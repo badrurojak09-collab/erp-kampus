@@ -191,6 +191,11 @@ class DashboardController extends Controller
             ->belumLunas()
             ->get();
 
+        $kelasSaya = Kelas::with(['mataKuliah', 'dosen', 'tahunAkademik'])
+            ->whereIn('id', $kelasIds)
+            ->orderBy('id')
+            ->get();
+
         return [
             'jadwal' => $jadwal,
             'krs' => $krs,
@@ -199,6 +204,7 @@ class DashboardController extends Controller
                 'total' => (float) $tagihan->sum(fn (Tagihan $item) => $item->sisa()),
             ],
             'hari_ini' => ucfirst($hariIni),
+            'kelas' => $kelasSaya,
         ];
     }
 
