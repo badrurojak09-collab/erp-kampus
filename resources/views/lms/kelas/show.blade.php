@@ -403,6 +403,68 @@
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-sm font-semibold text-slate-900">Forum Diskusi</h3>
+                <a href="{{ route('lms.forum.index', $kelas) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                    Buka forum
+                </a>
+            </div>
+
+            @if (auth()->user()->isMahasiswa() || $bolehUbah)
+                <form method="POST" action="{{ route('lms.forum.store', $kelas) }}" enctype="multipart/form-data" class="mt-4 space-y-3 rounded-xl border border-slate-100 bg-slate-50 p-4">
+                    @csrf
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Judul Topik</label>
+                        <input type="text" name="judul" value="{{ old('judul') }}" maxlength="200"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Isi</label>
+                        <textarea name="isi" rows="3" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" required>{{ old('isi') }}</textarea>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Lampiran (opsional)</label>
+                        <input type="file" name="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">
+                            Buat Topik
+                        </button>
+                    </div>
+                </form>
+            @endif
+
+            @if ($forumTopik->isEmpty())
+                <p class="mt-3 text-sm text-slate-500">Belum ada topik diskusi.</p>
+            @else
+                <ul class="mt-3 space-y-2">
+                    @foreach ($forumTopik as $topik)
+                        <li class="rounded-xl border border-slate-100 bg-slate-50 p-3">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <a href="{{ route('lms.forum.show', $topik) }}" class="font-medium text-slate-900 hover:text-indigo-700">
+                                        {{ $topik->judul }}
+                                    </a>
+                                    @if ($topik->is_pinned)
+                                        <span class="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Pin</span>
+                                    @endif
+                                    @if ($topik->status === 'tutup')
+                                        <span class="ml-2 rounded-full bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-700">Tutup</span>
+                                    @endif
+                                    <p class="mt-1 text-xs text-slate-500">
+                                        {{ $topik->penulis?->name }} &middot; {{ $topik->created_at?->format('d/m/Y H:i') }} &middot;
+                                        {{ $topik->balasan()->count() }} balasan
+                                    </p>
+                                </div>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="text-sm font-semibold text-slate-900">Pengumuman Kelas</h3>
             @if ($pengumuman->isEmpty())
                 <p class="mt-2 text-sm text-slate-500">Belum ada pengumuman.</p>

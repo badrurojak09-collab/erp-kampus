@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LmsForumController;
 use App\Http\Controllers\LmsKelasController;
 use App\Http\Controllers\LmsKuisController;
 use App\Http\Controllers\LmsTugasController;
@@ -39,6 +40,12 @@ Route::middleware('auth')->prefix('lms')->name('lms.')->group(function () {
         Route::get('kelas/{kelas}/kuis/{kuis}/rekap', [LmsKuisController::class, 'rekap'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.rekap');
         Route::get('kelas/{kelas}/kuis/{kuis}/rekap/csv', [LmsKuisController::class, 'rekapCsv'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.rekap.csv');
         Route::get('kelas/{kelas}/kuis/{kuis}/rekap/xlsx', [LmsKuisController::class, 'rekapXlsx'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.rekap.xlsx');
+
+        Route::patch('forum/{topik}/tutup', [LmsForumController::class, 'toggleTopik'])->whereNumber('topik')->name('forum.toggle');
+        Route::patch('forum/{topik}/pin', [LmsForumController::class, 'pinTopik'])->whereNumber('topik')->name('forum.pin');
+        Route::delete('kelas/{kelas}/forum/{topik}', [LmsForumController::class, 'destroyTopik'])->whereNumber('kelas')->whereNumber('topik')->name('forum.destroy');
+        Route::get('kelas/{kelas}/forum/rekap/csv', [LmsForumController::class, 'rekapCsv'])->whereNumber('kelas')->name('forum.rekap.csv');
+        Route::get('kelas/{kelas}/forum/rekap/xlsx', [LmsForumController::class, 'rekapXlsx'])->whereNumber('kelas')->name('forum.rekap.xlsx');
     });
 
     Route::get('kelas/{kelas}/kuis/{kuis}', [LmsKuisController::class, 'show'])->whereNumber('kelas')->whereNumber('kuis')->name('kuis.show');
@@ -52,6 +59,15 @@ Route::middleware('auth')->prefix('lms')->name('lms.')->group(function () {
     Route::post('kuis/{kuis}/percobaan/{percobaan}/jawab', [LmsKuisController::class, 'jawab'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.jawab');
     Route::post('kuis/{kuis}/percobaan/{percobaan}/selesai', [LmsKuisController::class, 'selesai'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.selesai');
     Route::get('kuis/{kuis}/percobaan/{percobaan}/hasil', [LmsKuisController::class, 'hasil'])->whereNumber('kuis')->whereNumber('percobaan')->name('kuis.hasil');
+
+    Route::get('kelas/{kelas}/forum', [LmsForumController::class, 'index'])->whereNumber('kelas')->name('forum.index');
+    Route::post('kelas/{kelas}/forum', [LmsForumController::class, 'storeTopik'])->whereNumber('kelas')->name('forum.store');
+    Route::get('forum/{topik}', [LmsForumController::class, 'show'])->whereNumber('topik')->name('forum.show');
+    Route::post('forum/{topik}/balasan', [LmsForumController::class, 'storeBalasan'])->whereNumber('topik')->name('forum.balasan.store');
+    Route::put('forum/balasan/{balasan}', [LmsForumController::class, 'updateBalasan'])->whereNumber('balasan')->name('forum.balasan.update');
+    Route::delete('forum/balasan/{balasan}', [LmsForumController::class, 'destroyBalasan'])->whereNumber('balasan')->name('forum.balasan.destroy');
+    Route::get('forum/topik/{topik}/unduh', [LmsForumController::class, 'unduhTopik'])->whereNumber('topik')->name('forum.topik.unduh');
+    Route::get('forum/balasan/{balasan}/unduh', [LmsForumController::class, 'unduhBalasan'])->whereNumber('balasan')->name('forum.balasan.unduh');
 
     Route::get('materi/{materi}/unduh', [LmsKelasController::class, 'unduh'])->whereNumber('materi')->name('materi.unduh');
 });
