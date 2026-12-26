@@ -7,6 +7,7 @@ use App\Models\Krs;
 use App\Models\LmsBaca;
 use App\Models\MateriAjar;
 use App\Models\PengumumanKelas;
+use App\Models\PresensiSesi;
 use App\Models\User;
 use App\Services\KalenderAkademikService;
 use App\Services\UnggahanService;
@@ -99,6 +100,11 @@ class LmsKelasController extends Controller
             ->take(5)
             ->get();
 
+        $sesiPresensiBuka = PresensiSesi::query()
+            ->where('kelas_id', $kelas->id)
+            ->where('status', 'buka')
+            ->count();
+
         $bolehUbah = $this->bolehUbah($pengguna, $kelas);
 
         if ($pengguna->isMahasiswa()) {
@@ -112,6 +118,7 @@ class LmsKelasController extends Controller
             'tugas' => $tugas,
             'kuis' => $kuis,
             'forumTopik' => $forumTopik,
+            'sesiPresensiBuka' => $sesiPresensiBuka,
             'bolehUbah' => $bolehUbah,
             'maxPertemuan' => $maxPertemuan,
         ]);
