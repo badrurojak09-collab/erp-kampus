@@ -177,6 +177,12 @@ class DashboardController extends Controller
                 'jadwal' => collect(),
                 'krs' => null,
                 'tagihan' => ['jumlah' => 0, 'total' => 0.0],
+                'hari_ini' => ucfirst($hariIni),
+                'kelas' => collect(),
+                'tugasBelum' => [],
+                'kuisBelum' => [],
+                'forumBelum' => [],
+                'presensiBuka' => [],
             ];
         }
 
@@ -273,6 +279,9 @@ class DashboardController extends Controller
                 'kelas' => collect(),
                 'jadwal' => collect(),
                 'honor' => null,
+                'hari_ini' => ucfirst($hariIni ?? ''),
+                'catatan_terbuka' => 0,
+                'mahasiswa_tanpa_catatan' => 0,
             ];
         }
 

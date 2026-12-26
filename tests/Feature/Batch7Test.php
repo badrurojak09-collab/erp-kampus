@@ -34,6 +34,7 @@ class Batch7Test extends TestCase
                 'Dasbor',
                 'Master Data',
                 'SIAKAD',
+                'LMS',
                 'Keuangan',
                 'SDM',
                 'PMB',
@@ -86,7 +87,7 @@ class Batch7Test extends TestCase
         $modul = MenuNavigasi::untuk($superAdmin);
 
         $this->assertSame(
-            ['dasbor', 'master', 'siakad', 'keuangan', 'sdm', 'pmb', 'penunjang', 'spmi', 'pddikti', 'website', 'akun'],
+            ['dasbor', 'master', 'siakad', 'lms', 'keuangan', 'sdm', 'pmb', 'penunjang', 'spmi', 'pddikti', 'website', 'akun'],
             array_column($modul, 'kunci'),
         );
 
@@ -127,7 +128,7 @@ class Batch7Test extends TestCase
     public function test_role_terbatas_hanya_melihat_modul_yang_diizinkan(): void
     {
         $mahasiswa = $this->pengguna('mahasiswa');
-        $this->assertSame(['dasbor', 'siakad', 'keuangan', 'penunjang', 'spmi', 'akun'], $this->modulKeys($mahasiswa));
+        $this->assertSame(['dasbor', 'siakad', 'lms', 'keuangan', 'penunjang', 'spmi', 'akun'], $this->modulKeys($mahasiswa));
 
         $this->actingAs($mahasiswa)
             ->get(route('dashboard'))
@@ -149,7 +150,7 @@ class Batch7Test extends TestCase
             ->assertDontSee('Auditor');
 
         $dosen = $this->pengguna('dosen');
-        $this->assertSame(['dasbor', 'siakad', 'sdm', 'penunjang', 'spmi', 'akun'], $this->modulKeys($dosen));
+        $this->assertSame(['dasbor', 'siakad', 'lms', 'sdm', 'penunjang', 'spmi', 'akun'], $this->modulKeys($dosen));
 
         $this->actingAs($dosen)
             ->get(route('dashboard'))
@@ -164,7 +165,7 @@ class Batch7Test extends TestCase
             ->assertDontSee('data-menu-modul="master"', false);
 
         $adminAkademik = $this->pengguna('admin_akademik');
-        $this->assertSame(['dasbor', 'master', 'siakad', 'penunjang', 'spmi', 'akun'], $this->modulKeys($adminAkademik));
+        $this->assertSame(['dasbor', 'master', 'siakad', 'lms', 'penunjang', 'spmi', 'akun'], $this->modulKeys($adminAkademik));
 
         $this->actingAs($adminAkademik)
             ->get(route('dashboard'))
@@ -252,6 +253,9 @@ class Batch7Test extends TestCase
             'rpl.index',
             'blok-akademik.index',
             'pengaturan-nilai.index',
+            'perwalian.index',
+            'repositori.admin.index',
+            'lms.kelas.index',
             'keuangan.jenis-tagihan.index',
             'keuangan.tarif.index',
             'keuangan.beasiswa.index',
