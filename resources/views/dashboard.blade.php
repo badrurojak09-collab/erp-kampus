@@ -199,6 +199,11 @@
                                 {{ $widgetMahasiswa['forumBelum'][$kelas->id] }} topik forum baru
                             </span>
                         @endif
+                        @if (($widgetMahasiswa['presensiBuka'][$kelas->id] ?? 0) > 0)
+                            <span class="ml-2 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                                Presensi sedang buka
+                            </span>
+                        @endif
                         <p class="text-xs text-slate-500">{{ $kelas->dosen?->nama ?? '-' }} &middot; {{ $kelas->tahunAkademik?->label }}</p>
                     </li>
                 @empty

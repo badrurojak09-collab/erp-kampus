@@ -23,6 +23,7 @@ use App\Models\Peminjaman;
 use App\Models\PengumpulanTugas;
 use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
+use App\Models\PresensiSesi;
 use App\Models\Prodi;
 use App\Models\ReservasiPerpustakaan;
 use App\Models\Rtm;
@@ -205,6 +206,7 @@ class DashboardController extends Controller
         $tugasBelum = [];
         $kuisBelum = [];
         $forumBelum = [];
+        $presensiBuka = [];
         foreach ($kelasSaya as $kelasItem) {
             $tugasIds = Tugas::query()
                 ->where('kelas_id', $kelasItem->id)
@@ -237,6 +239,11 @@ class DashboardController extends Controller
                 ->whereIn('item_id', $forumIds)
                 ->pluck('item_id');
             $forumBelum[$kelasItem->id] = $forumIds->diff($bacaForum)->count();
+
+            $presensiBuka[$kelasItem->id] = PresensiSesi::query()
+                ->where('kelas_id', $kelasItem->id)
+                ->where('status', 'buka')
+                ->count();
         }
 
         return [
@@ -251,6 +258,7 @@ class DashboardController extends Controller
             'tugasBelum' => $tugasBelum,
             'kuisBelum' => $kuisBelum,
             'forumBelum' => $forumBelum,
+            'presensiBuka' => $presensiBuka,
         ];
     }
 

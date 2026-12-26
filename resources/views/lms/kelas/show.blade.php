@@ -465,6 +465,18 @@
         </div>
 
         <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h3 class="text-sm font-semibold text-slate-900">Presensi Online</h3>
+                <a href="{{ route('lms.presensi.index', $kelas) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                    Buka presensi
+                </a>
+            </div>
+            <p class="mt-2 text-sm text-slate-600">
+                Sesi sedang buka: {{ $sesiPresensiBuka }}
+            </p>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <h3 class="text-sm font-semibold text-slate-900">Pengumuman Kelas</h3>
             @if ($pengumuman->isEmpty())
                 <p class="mt-2 text-sm text-slate-500">Belum ada pengumuman.</p>
