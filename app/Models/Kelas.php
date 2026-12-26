@@ -132,6 +132,11 @@ class Kelas extends Model
         return $this->hasMany(PengumumanKelas::class);
     }
 
+    public function tugas(): HasMany
+    {
+        return $this->hasMany(Tugas::class);
+    }
+
     public function komponenNilai(): HasMany
     {
         return $this->hasMany(KomponenNilai::class);

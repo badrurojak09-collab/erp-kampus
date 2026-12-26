@@ -16,6 +16,7 @@ use App\Models\Mahasiswa;
 use App\Models\MataKuliah;
 use App\Models\Pembayaran;
 use App\Models\Peminjaman;
+use App\Models\PengumpulanTugas;
 use App\Models\Pengumuman;
 use App\Models\PresensiPegawai;
 use App\Models\Prodi;
@@ -27,6 +28,7 @@ use App\Models\SpmiStandar;
 use App\Models\Surat;
 use App\Models\Tagihan;
 use App\Models\TahunAkademik;
+use App\Models\Tugas;
 use App\Services\HonorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -196,6 +198,19 @@ class DashboardController extends Controller
             ->orderBy('id')
             ->get();
 
+        $tugasBelum = [];
+        foreach ($kelasSaya as $kelasItem) {
+            $tugasIds = Tugas::query()
+                ->where('kelas_id', $kelasItem->id)
+                ->where('status', 'terbit')
+                ->pluck('id');
+            $terkumpul = PengumpulanTugas::query()
+                ->where('mahasiswa_id', $mahasiswa?->id)
+                ->whereIn('tugas_id', $tugasIds)
+                ->pluck('tugas_id');
+            $tugasBelum[$kelasItem->id] = $tugasIds->diff($terkumpul)->count();
+        }
+
         return [
             'jadwal' => $jadwal,
             'krs' => $krs,
@@ -205,6 +220,7 @@ class DashboardController extends Controller
             ],
             'hari_ini' => ucfirst($hariIni),
             'kelas' => $kelasSaya,
+            'tugasBelum' => $tugasBelum,
         ];
     }
 
