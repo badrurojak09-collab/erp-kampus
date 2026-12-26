@@ -107,6 +107,8 @@ class PengaturanSistem extends Model
         'obe_nilai_b_min',
         'obe_nilai_c_min',
         'obe_nilai_d_min',
+        'dashboard_gaya_kaca',
+        'dashboard_kaca_tingkat',
     ];
 
     protected function casts(): array
@@ -146,6 +148,7 @@ class PengaturanSistem extends Model
             'obe_nilai_b_min' => 'integer',
             'obe_nilai_c_min' => 'integer',
             'obe_nilai_d_min' => 'integer',
+            'dashboard_gaya_kaca' => 'boolean',
         ];
     }
 
@@ -433,6 +436,18 @@ class PengaturanSistem extends Model
     public static function pilihanTema(): array
     {
         return (array) config('tema.pilihan', []);
+    }
+
+    public static function dashboardGlassAktif(): bool
+    {
+        return (bool) (static::aktif()->dashboard_gaya_kaca ?? true);
+    }
+
+    public static function dashboardGlassTingkat(): string
+    {
+        $tingkat = (string) (static::aktif()->dashboard_kaca_tingkat ?? 'halus');
+
+        return in_array($tingkat, ['halus', 'penuh'], true) ? $tingkat : 'halus';
     }
 
     public static function temaDefault(): string

@@ -522,6 +522,27 @@
                 </div>
             </div>
 
+            <div class="border-t border-slate-100 pt-5">
+                <h2 class="text-sm font-semibold text-slate-900">Gaya Kaca Dashboard</h2>
+                <p class="mt-1 text-xs text-slate-500">
+                    Aktifkan tampilan kaca transparan di dasbor. Saat dimatikan, dasbor kembali ke tampilan standar.
+                </p>
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                    <label class="flex items-center gap-2 text-sm text-slate-700">
+                        <input type="checkbox" name="dashboard_gaya_kaca" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                               @checked(old('dashboard_gaya_kaca', $pengaturan->dashboard_gaya_kaca ?? true))>
+                        Aktifkan gaya kaca di dashboard
+                    </label>
+                    <div>
+                        <label for="dashboard_kaca_tingkat" class="mb-1 block text-sm font-medium text-slate-700">Tingkat efek</label>
+                        <select id="dashboard_kaca_tingkat" name="dashboard_kaca_tingkat" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                            <option value="halus" @selected(old('dashboard_kaca_tingkat', $pengaturan->dashboard_kaca_tingkat ?? 'halus') === 'halus')>Halus (disarankan)</option>
+                            <option value="penuh" @selected(old('dashboard_kaca_tingkat', $pengaturan->dashboard_kaca_tingkat ?? 'halus') === 'penuh')>Penuh</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
             <div class="flex justify-end pt-2">
                 <button type="submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Simpan Pengaturan</button>
             </div>
