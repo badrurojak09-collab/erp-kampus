@@ -229,6 +229,42 @@
                 </div>
             </div>
 
+            <div class="rounded-xl border border-slate-200 p-4">
+                <h3 class="mb-3 text-sm font-semibold text-slate-800">OBE</h3>
+                <div class="grid gap-3 md:grid-cols-2">
+                    <div>
+                        <label for="obe_ambang_ketercapaian" class="mb-1 block text-sm font-medium text-slate-700">Ambang Ketercapaian CPMK (%)</label>
+                        <input id="obe_ambang_ketercapaian" name="obe_ambang_ketercapaian" type="number" min="0" max="100"
+                               value="{{ old('obe_ambang_ketercapaian', $pengaturan->obe_ambang_ketercapaian ?? 60) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Tampilkan capaian ke mahasiswa</label>
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" name="obe_tampilkan_capaian_mahasiswa" value="1"
+                                   {{ old('obe_tampilkan_capaian_mahasiswa', $pengaturan->obe_tampilkan_capaian_mahasiswa ?? false) ? 'checked' : '' }}>
+                            Aktif
+                        </label>
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Batas nilai A (>=)</label>
+                        <input name="obe_nilai_a_min" type="number" min="0" max="100" value="{{ old('obe_nilai_a_min', $pengaturan->obe_nilai_a_min ?? 85) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Batas nilai B (>=)</label>
+                        <input name="obe_nilai_b_min" type="number" min="0" max="100" value="{{ old('obe_nilai_b_min', $pengaturan->obe_nilai_b_min ?? 75) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Batas nilai C (>=)</label>
+                        <input name="obe_nilai_c_min" type="number" min="0" max="100" value="{{ old('obe_nilai_c_min', $pengaturan->obe_nilai_c_min ?? 60) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="mb-1 block text-sm font-medium text-slate-700">Batas nilai D (>=)</label>
+                        <input name="obe_nilai_d_min" type="number" min="0" max="100" value="{{ old('obe_nilai_d_min', $pengaturan->obe_nilai_d_min ?? 50) }}" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                </div>
+            </div>
+
             <div class="border-t border-slate-100 pt-4">
                 <h2 class="mb-1 text-sm font-semibold text-slate-900">Sistem Blok</h2>
                 <p class="mb-3 text-xs text-slate-500">

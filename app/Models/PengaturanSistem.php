@@ -101,6 +101,12 @@ class PengaturanSistem extends Model
         'tampilkan_kemiripan_mahasiswa',
         'repositori_ukuran_maks_mb',
         'repositori_publik_beranda',
+        'obe_ambang_ketercapaian',
+        'obe_tampilkan_capaian_mahasiswa',
+        'obe_nilai_a_min',
+        'obe_nilai_b_min',
+        'obe_nilai_c_min',
+        'obe_nilai_d_min',
     ];
 
     protected function casts(): array
@@ -134,6 +140,12 @@ class PengaturanSistem extends Model
             'tampilkan_kemiripan_mahasiswa' => 'boolean',
             'repositori_ukuran_maks_mb' => 'integer',
             'repositori_publik_beranda' => 'boolean',
+            'obe_ambang_ketercapaian' => 'integer',
+            'obe_tampilkan_capaian_mahasiswa' => 'boolean',
+            'obe_nilai_a_min' => 'integer',
+            'obe_nilai_b_min' => 'integer',
+            'obe_nilai_c_min' => 'integer',
+            'obe_nilai_d_min' => 'integer',
         ];
     }
 
