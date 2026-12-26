@@ -13,6 +13,14 @@
                     <h2 class="text-lg font-semibold text-slate-900">{{ $tugas->judul }}</h2>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('lms.tugas.rekap', [$kelas, $tugas]) }}"
+                       class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+                        Semua
+                    </a>
+                    <a href="{{ route('lms.tugas.rekap', [$kelas, $tugas, 'filter' => 'perlu_dicek']) }}"
+                       class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
+                        Perlu dicek
+                    </a>
                     <a href="{{ route('lms.tugas.rekap.csv', [$kelas, $tugas]) }}"
                        class="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100">
                         Ekspor CSV
@@ -38,6 +46,7 @@
                         <th class="px-4 py-3 text-left font-semibold text-slate-700">Nilai</th>
                         <th class="px-4 py-3 text-left font-semibold text-slate-700">Terlambat</th>
                         <th class="px-4 py-3 text-left font-semibold text-slate-700">Waktu Kirim</th>
+                        <th class="px-4 py-3 text-left font-semibold text-slate-700">Kemiripan</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -49,6 +58,7 @@
                             <td class="px-4 py-3 text-slate-700">{{ $row['pengumpulan']?->nilai ?? '-' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $row['pengumpulan']?->terlambat ? 'Ya' : 'Tidak' }}</td>
                             <td class="px-4 py-3 text-slate-700">{{ $row['pengumpulan']?->submitted_at?->format('d/m/Y H:i') ?? '-' }}</td>
+                            <td class="px-4 py-3 text-slate-700">{{ $row['kemiripan'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>

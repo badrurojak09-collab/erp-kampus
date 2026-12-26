@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\KemiripanController;
 use App\Http\Controllers\LmsForumController;
 use App\Http\Controllers\LmsKelasController;
 use App\Http\Controllers\LmsKuisController;
@@ -27,6 +28,7 @@ Route::middleware('auth')->prefix('lms')->name('lms.')->group(function () {
         Route::delete('kelas/{kelas}/tugas/{tugas}', [LmsTugasController::class, 'destroy'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.destroy');
         Route::patch('kelas/{kelas}/tugas/{tugas}/terbit', [LmsTugasController::class, 'toggle'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.toggle');
         Route::post('kelas/{kelas}/tugas/{tugas}/pengumpulan/{pengumpulan}/nilai', [LmsTugasController::class, 'nilai'])->whereNumber('kelas')->whereNumber('tugas')->whereNumber('pengumpulan')->name('tugas.nilai');
+        Route::post('kelas/{kelas}/tugas/{tugas}/pengumpulan/{pengumpulan}/cek-kemiripan', [KemiripanController::class, 'cekPengumpulan'])->whereNumber('kelas')->whereNumber('tugas')->whereNumber('pengumpulan')->name('tugas.cek-kemiripan');
         Route::get('kelas/{kelas}/tugas/{tugas}/rekap', [LmsTugasController::class, 'rekap'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.rekap');
         Route::get('kelas/{kelas}/tugas/{tugas}/rekap/csv', [LmsTugasController::class, 'rekapCsv'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.rekap.csv');
         Route::get('kelas/{kelas}/tugas/{tugas}/rekap/xlsx', [LmsTugasController::class, 'rekapXlsx'])->whereNumber('kelas')->whereNumber('tugas')->name('tugas.rekap.xlsx');

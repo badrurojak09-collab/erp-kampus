@@ -15,6 +15,7 @@
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "openspout/openspout": "^4.33",
+        "smalot/pdfparser": "^2.15",
         "spatie/laravel-permission": "^8.6"
     },
     "require-dev": {

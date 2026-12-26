@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CekKemiripan;
 use App\Models\Kelas;
 use App\Models\Krs;
+use App\Models\PengaturanSistem;
 use App\Models\PengumpulanTugas;
 use App\Models\Tugas;
 use App\Models\User;
@@ -47,6 +49,24 @@ class LmsTugasController extends Controller
                 ->get();
         }
 
+        $cekMap = [];
+        foreach ($daftarPengumpulan as $pengumpulan) {
+            $cekMap[$pengumpulan->id] = CekKemiripan::query()
+                ->where('jenis_dokumen', 'tugas')
+                ->where('dokumen_id', $pengumpulan->id)
+                ->latest()
+                ->first();
+        }
+
+        $cekSaya = null;
+        if ($pengguna->isMahasiswa() && $pengumpulanSaya) {
+            $cekSaya = CekKemiripan::query()
+                ->where('jenis_dokumen', 'tugas')
+                ->where('dokumen_id', $pengumpulanSaya->id)
+                ->latest()
+                ->first();
+        }
+
         return view('lms.tugas.show', [
             'kelas' => $kelas,
             'tugas' => $tugas,
@@ -54,6 +74,8 @@ class LmsTugasController extends Controller
             'pengumpulanSaya' => $pengumpulanSaya,
             'daftarPengumpulan' => $daftarPengumpulan,
             'mahasiswaKelas' => $bolehUbah ? $kelas->mahasiswaTerdaftar() : collect(),
+            'cekMap' => $cekMap,
+            'cekSaya' => $cekSaya,
         ]);
     }
 
@@ -249,20 +271,34 @@ class LmsTugasController extends Controller
         $pengumpulanMap = $tugas->pengumpulan()->get()->keyBy('mahasiswa_id');
         $mahasiswa = $kelas->mahasiswaTerdaftar();
 
-        $baris = $mahasiswa->map(function ($mhs) use ($pengumpulanMap) {
+        $cekMap = $this->cekTerbaruMap($pengumpulanMap->keys()->all());
+
+        $ambang = PengaturanSistem::ambangKemiripanTugas();
+
+        $baris = $mahasiswa->map(function ($mhs) use ($pengumpulanMap, $cekMap, $ambang) {
             $p = $pengumpulanMap->get($mhs->id);
+            $cek = $p ? ($cekMap[$p->id] ?? null) : null;
 
             return [
                 'mahasiswa' => $mhs,
                 'pengumpulan' => $p,
                 'status' => $this->labelStatus($p),
+                'cek' => $cek,
+                'kemiripan' => $this->labelKemiripan($cek),
+                'perluDicek' => $this->perluDicek($cek, $ambang),
             ];
         });
+
+        if ($request->query('filter') === 'perlu_dicek') {
+            $baris = $baris->filter(fn ($row) => $row['perluDicek'])->values();
+        }
 
         return view('lms.tugas.rekap', [
             'kelas' => $kelas,
             'tugas' => $tugas,
             'baris' => $baris,
+            'filter' => $request->query('filter'),
+            'ambang' => $ambang,
         ]);
     }
 
@@ -274,16 +310,18 @@ class LmsTugasController extends Controller
 
         $pengumpulanMap = $tugas->pengumpulan()->get()->keyBy('mahasiswa_id');
         $mahasiswa = $kelas->mahasiswaTerdaftar();
+        $cekMap = $this->cekTerbaruMap($pengumpulanMap->keys()->all());
 
         $namaBerkas = 'rekap-tugas-'.$tugas->id.'.csv';
-        $header = ['NIM', 'Nama', 'Status', 'Nilai', 'Terlambat', 'Waktu Kirim'];
+        $header = ['NIM', 'Nama', 'Status', 'Nilai', 'Terlambat', 'Waktu Kirim', 'Kemiripan'];
 
-        return response()->streamDownload(function () use ($mahasiswa, $pengumpulanMap, $header) {
+        return response()->streamDownload(function () use ($mahasiswa, $pengumpulanMap, $cekMap, $header) {
             $handle = fopen('php://output', 'w');
             fputcsv($handle, $header, ';');
 
             foreach ($mahasiswa as $mhs) {
                 $p = $pengumpulanMap->get($mhs->id);
+                $cek = $p ? ($cekMap[$p->id] ?? null) : null;
                 fputcsv($handle, [
                     $mhs->nim,
                     $mhs->nama,
@@ -291,6 +329,7 @@ class LmsTugasController extends Controller
                     $p?->nilai,
                     $p?->terlambat ? 'Ya' : 'Tidak',
                     $p?->submitted_at?->format('Y-m-d H:i:s'),
+                    $this->labelKemiripan($cek),
                 ], ';');
             }
 
@@ -306,10 +345,12 @@ class LmsTugasController extends Controller
 
         $pengumpulanMap = $tugas->pengumpulan()->get()->keyBy('mahasiswa_id');
         $mahasiswa = $kelas->mahasiswaTerdaftar();
+        $cekMap = $this->cekTerbaruMap($pengumpulanMap->keys()->all());
 
         $baris = [];
         foreach ($mahasiswa as $mhs) {
             $p = $pengumpulanMap->get($mhs->id);
+            $cek = $p ? ($cekMap[$p->id] ?? null) : null;
             $baris[] = [
                 $mhs->nim,
                 $mhs->nama,
@@ -317,15 +358,16 @@ class LmsTugasController extends Controller
                 $p?->nilai,
                 $p?->terlambat ? 'Ya' : 'Tidak',
                 $p?->submitted_at?->format('Y-m-d H:i:s'),
+                $this->labelKemiripan($cek),
             ];
         }
 
         return $excel->ekspor(
             'rekap-tugas-'.$tugas->id.'.xlsx',
             'Rekap Tugas',
-            ['NIM', 'Nama', 'Status', 'Nilai', 'Terlambat', 'Waktu Kirim'],
+            ['NIM', 'Nama', 'Status', 'Nilai', 'Terlambat', 'Waktu Kirim', 'Kemiripan'],
             $baris,
-            [14, 28, 18, 10, 12, 20],
+            [14, 28, 18, 10, 12, 20, 14],
         );
     }
 
@@ -466,6 +508,54 @@ class LmsTugasController extends Controller
         }
 
         return $pengumpulan->terlambat ? 'Terkumpul (terlambat)' : 'Terkumpul';
+    }
+
+    private function labelKemiripan(?CekKemiripan $cek): string
+    {
+        if ($cek === null) {
+            return 'Belum dicek';
+        }
+
+        if ($cek->status_ekstraksi !== 'berhasil') {
+            return 'Galat';
+        }
+
+        return number_format((float) $cek->persentase, 0).' %';
+    }
+
+    /**
+     * @param  array<int>  $pengumpulanIds
+     * @return array<int, CekKemiripan>
+     */
+    private function cekTerbaruMap(array $pengumpulanIds): array
+    {
+        if (empty($pengumpulanIds)) {
+            return [];
+        }
+
+        $daftar = CekKemiripan::query()
+            ->where('jenis_dokumen', 'tugas')
+            ->whereIn('dokumen_id', $pengumpulanIds)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $map = [];
+        foreach ($daftar as $cek) {
+            if (! isset($map[$cek->dokumen_id])) {
+                $map[$cek->dokumen_id] = $cek;
+            }
+        }
+
+        return $map;
+    }
+
+    private function perluDicek(?CekKemiripan $cek, int $ambang): bool
+    {
+        if ($cek === null || $cek->status_ekstraksi !== 'berhasil') {
+            return true;
+        }
+
+        return (float) $cek->persentase >= $ambang;
     }
 
     private function namaFile(object $item): string

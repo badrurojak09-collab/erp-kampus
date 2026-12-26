@@ -85,6 +85,53 @@
                     <a href="{{ asset('uploads/'.$skripsi->file_revisi_final) }}" target="_blank" class="font-medium text-indigo-700 hover:underline">Lihat revisi final</a>
                     <span class="text-xs text-slate-500">({{ $skripsi->revisi_final_at?->locale('id')->translatedFormat('d F Y H:i') }})</span>
                 </p>
+
+                @if ($bisaCekKemiripan)
+                    @php
+                        $ambang = \App\Models\PengaturanSistem::ambangKemiripanTugas();
+                        $persen = $cekSkripsi?->persentase;
+                        $warna = 'text-emerald-700';
+                        if ($cekSkripsi && $cekSkripsi->status_ekstraksi === 'berhasil' && $persen !== null) {
+                            if ($persen >= $ambang) {
+                                $warna = 'text-rose-700';
+                            } elseif ($persen >= $ambang * 0.8) {
+                                $warna = 'text-amber-700';
+                            }
+                        } elseif ($cekSkripsi && $cekSkripsi->status_ekstraksi !== 'berhasil') {
+                            $warna = 'text-rose-700';
+                        }
+                    @endphp
+                    <div class="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <p class="text-sm font-semibold text-slate-900">Kemiripan Revisi Final</p>
+                            <form method="POST" action="{{ route('skripsi.cek-kemiripan', $skripsi) }}">
+                                @csrf
+                                <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">
+                                    {{ $cekSkripsi ? 'Cek Ulang' : 'Cek Kemiripan' }}
+                                </button>
+                            </form>
+                        </div>
+                        @if ($cekSkripsi === null)
+                            <p class="mt-2 text-sm text-slate-500">Belum dicek.</p>
+                        @elseif ($cekSkripsi->status_ekstraksi !== 'berhasil')
+                            <p class="mt-2 text-sm text-rose-700">{{ $cekSkripsi->pesan_galat }}</p>
+                        @else
+                            <p class="mt-2 text-2xl font-bold {{ $warna }}">{{ number_format((float) $persen, 0) }}%</p>
+                            @if (! empty($cekSkripsi->sumber))
+                                <ul class="mt-3 space-y-2 text-sm">
+                                    @foreach ($cekSkripsi->sumber as $sumber)
+                                        <li class="rounded-lg border border-slate-100 bg-slate-50 p-2">
+                                            <p class="font-medium text-slate-800">{{ $sumber['label'] }} ({{ number_format((float) $sumber['persentase'], 0) }}%)</p>
+                                            @foreach ($sumber['kutipan'] ?? [] as $kutipan)
+                                                <p class="mt-1 text-xs text-slate-600">&ldquo;{{ $kutipan }}&rdquo;</p>
+                                            @endforeach
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        @endif
+                    </div>
+                @endif
             @endif
         </div>
 

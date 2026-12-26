@@ -54,6 +54,11 @@
                             @endif
                         </div>
                     @endif
+                    @if (\App\Models\PengaturanSistem::tampilkanKemiripanMahasiswa() && $cekSaya && $cekSaya->status_ekstraksi === 'berhasil')
+                        <div class="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+                            Kemiripan jawaban Anda: <strong>{{ number_format((float) $cekSaya->persentase, 0) }}%</strong>
+                        </div>
+                    @endif
                 @endif
 
                 <form method="POST" action="{{ route('lms.tugas.kumpul', $tugas) }}" enctype="multipart/form-data" class="mt-4 space-y-4">
@@ -120,6 +125,52 @@
                                                 <p class="mt-1 text-sm text-slate-600 whitespace-pre-line">{{ $pengumpulan->umpan_balik }}</p>
                                             @endif
                                         @endif
+
+                                        @php
+                                            $cek = $cekMap[$pengumpulan->id] ?? null;
+                                            $ambang = \App\Models\PengaturanSistem::ambangKemiripanTugas();
+                                            $persen = $cek?->persentase;
+                                            $warna = 'text-emerald-700';
+                                            if ($cek && $cek->status_ekstraksi === 'berhasil' && $persen !== null) {
+                                                if ($persen >= $ambang) {
+                                                    $warna = 'text-rose-700';
+                                                } elseif ($persen >= $ambang * 0.8) {
+                                                    $warna = 'text-amber-700';
+                                                }
+                                            } elseif ($cek && $cek->status_ekstraksi !== 'berhasil') {
+                                                $warna = 'text-rose-700';
+                                            }
+                                        @endphp
+                                        <div class="mt-3 rounded-xl border border-slate-200 bg-white p-3">
+                                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                                <p class="text-sm font-semibold text-slate-900">Kemiripan</p>
+                                                <form method="POST" action="{{ route('lms.tugas.cek-kemiripan', [$kelas, $tugas, $pengumpulan]) }}">
+                                                    @csrf
+                                                    <button type="submit" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">
+                                                        {{ $cek ? 'Cek Ulang' : 'Cek Kemiripan' }}
+                                                    </button>
+                                                </form>
+                                            </div>
+                                            @if ($cek === null)
+                                                <p class="mt-2 text-sm text-slate-500">Belum dicek.</p>
+                                            @elseif ($cek->status_ekstraksi !== 'berhasil')
+                                                <p class="mt-2 text-sm text-rose-700">{{ $cek->pesan_galat }}</p>
+                                            @else
+                                                <p class="mt-2 text-2xl font-bold {{ $warna }}">{{ number_format((float) $persen, 0) }}%</p>
+                                                @if (! empty($cek->sumber))
+                                                    <ul class="mt-3 space-y-2 text-sm">
+                                                        @foreach ($cek->sumber as $sumber)
+                                                            <li class="rounded-lg border border-slate-100 bg-slate-50 p-2">
+                                                                <p class="font-medium text-slate-800">{{ $sumber['label'] }} ({{ number_format((float) $sumber['persentase'], 0) }}%)</p>
+                                                                @foreach ($sumber['kutipan'] ?? [] as $kutipan)
+                                                                    <p class="mt-1 text-xs text-slate-600">&ldquo;{{ $kutipan }}&rdquo;</p>
+                                                                @endforeach
+                                                            </li>
+                                                        @endforeach
+                                                    </ul>
+                                                @endif
+                                            @endif
+                                        </div>
                                     </div>
                                     <form method="POST" action="{{ route('lms.tugas.nilai', [$kelas, $tugas, $pengumpulan]) }}" class="w-full max-w-xs space-y-2">
                                         @csrf

@@ -97,6 +97,8 @@ class PengaturanSistem extends Model
         'denda_maksimal_perpustakaan',
         'blokir_denda_melebihi',
         'blokir_terlambat_hari',
+        'ambang_kemiripan_tugas',
+        'tampilkan_kemiripan_mahasiswa',
     ];
 
     protected function casts(): array
@@ -126,6 +128,8 @@ class PengaturanSistem extends Model
             'denda_maksimal_perpustakaan' => 'decimal:2',
             'blokir_denda_melebihi' => 'decimal:2',
             'blokir_terlambat_hari' => 'integer',
+            'ambang_kemiripan_tugas' => 'integer',
+            'tampilkan_kemiripan_mahasiswa' => 'boolean',
         ];
     }
 
@@ -383,6 +387,16 @@ class PengaturanSistem extends Model
     public static function ambangPeringatan(): float
     {
         return static::ambangPeringatanAbsen();
+    }
+
+    public static function ambangKemiripanTugas(): int
+    {
+        return (int) (static::aktif()->ambang_kemiripan_tugas ?? 25);
+    }
+
+    public static function tampilkanKemiripanMahasiswa(): bool
+    {
+        return (bool) (static::aktif()->tampilkan_kemiripan_mahasiswa ?? false);
     }
 
     /**
