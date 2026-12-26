@@ -93,6 +93,8 @@ class PengaturanSistemRequest extends FormRequest
             'denda_maksimal_perpustakaan' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'blokir_denda_melebihi' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'blokir_terlambat_hari' => ['nullable', 'integer', 'min:0', 'max:365'],
+            'repositori_ukuran_maks_mb' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'repositori_publik_beranda' => ['nullable', 'boolean'],
         ];
     }
 

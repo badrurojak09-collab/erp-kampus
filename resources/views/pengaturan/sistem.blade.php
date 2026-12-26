@@ -212,6 +212,20 @@
                         </label>
                         <p class="mt-1 text-xs text-slate-500">Default mati. Bila aktif, mahasiswa melihat persentase kemiripan miliknya sendiri.</p>
                     </div>
+                    <div>
+                        <label for="repositori_ukuran_maks_mb" class="mb-1 block text-sm font-medium text-slate-700">Ukuran Berkas Repositori Maks (MB)</label>
+                        <input id="repositori_ukuran_maks_mb" name="repositori_ukuran_maks_mb" type="number" min="1" max="100"
+                               value="{{ old('repositori_ukuran_maks_mb', $pengaturan->repositori_ukuran_maks_mb ?? 30) }}"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="inline-flex items-center gap-2 text-sm font-medium text-slate-700">
+                            <input type="checkbox" name="repositori_publik_beranda" value="1"
+                                   {{ old('repositori_publik_beranda', $pengaturan->repositori_publik_beranda ?? false) ? 'checked' : '' }}
+                                   class="rounded border-slate-300 text-indigo-600">
+                            Tampilkan repositori di beranda publik
+                        </label>
+                    </div>
                 </div>
             </div>
 
