@@ -29,6 +29,8 @@ class PengaturanSistemController extends Controller
             'jenis' => config('sistem.jenis', []),
             'pilihanTema' => PengaturanSistem::pilihanTema(),
             'temaAktif' => PengaturanSistem::temaAktif($pengaturan)['kunci'],
+            'pilihanTemaDasbor' => PengaturanSistem::pilihanTemaDasbor(),
+            'temaDasborAktif' => PengaturanSistem::temaDasborAktif($pengaturan),
             'pilihanTemplatSurat' => PengaturanSistem::pilihanTemplatSurat(),
             'pilihanTemplatKeuangan' => PengaturanSistem::pilihanTemplatKeuangan(),
             'pilihanAksenDokumen' => PengaturanSistem::pilihanAksenDokumen(),
@@ -65,7 +67,6 @@ class PengaturanSistemController extends Controller
         $data['unggahan_drive'] = $request->boolean('unggahan_drive');
         $data['repositori_publik_beranda'] = $request->boolean('repositori_publik_beranda');
         $data['obe_tampilkan_capaian_mahasiswa'] = $request->boolean('obe_tampilkan_capaian_mahasiswa');
-        $data['dashboard_gaya_kaca'] = $request->boolean('dashboard_gaya_kaca');
         $data['tampilkan_kemiripan_mahasiswa'] = $request->boolean('tampilkan_kemiripan_mahasiswa');
 
         if (array_key_exists('dokumen_footer', $data) && trim((string) $data['dokumen_footer']) === '') {
@@ -94,8 +95,8 @@ class PengaturanSistemController extends Controller
             unset($data['tema_aksen']);
         }
 
-        if (array_key_exists('dashboard_kaca_tingkat', $data) && trim((string) $data['dashboard_kaca_tingkat']) === '') {
-            $data['dashboard_kaca_tingkat'] = 'halus';
+        if (array_key_exists('tema_dasbor', $data) && trim((string) $data['tema_dasbor']) === '') {
+            $data['tema_dasbor'] = 'standar';
         }
 
         if ($request->boolean('hapus_logo') && $pengaturan->logo) {

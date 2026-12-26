@@ -4,19 +4,16 @@
 
 @section('konten')
     @php
-        $pengaturanDasbor = \App\Models\PengaturanSistem::aktif();
-        $kacaAktif = (bool) ($pengaturanDasbor->dashboard_gaya_kaca ?? true);
-        $kacaTingkat = (string) ($pengaturanDasbor->dashboard_kaca_tingkat ?? 'halus');
-        if (! in_array($kacaTingkat, ['halus', 'penuh'], true)) {
-            $kacaTingkat = 'halus';
-        }
+        $temaDasbor = \App\Models\PengaturanSistem::temaDasborAktif();
     @endphp
-    <div class="dasbor-root {{ $kacaAktif ? 'dasbor-kaca' : 'dasbor-standar' }}" data-kaca-tingkat="{{ $kacaAktif ? $kacaTingkat : 'mati' }}">
-        <div class="dasbor-latar" aria-hidden="true">
-            <span class="dasbor-blob dasbor-blob--satu"></span>
-            <span class="dasbor-blob dasbor-blob--dua"></span>
-            <span class="dasbor-blob dasbor-blob--tiga"></span>
-        </div>
+    <div class="dasbor-root" data-dasbor="{{ $temaDasbor }}">
+        @if ($temaDasbor !== 'standar')
+            <div class="dasbor-latar" aria-hidden="true">
+                <span class="dasbor-blob dasbor-blob--satu"></span>
+                <span class="dasbor-blob dasbor-blob--dua"></span>
+                <span class="dasbor-blob dasbor-blob--tiga"></span>
+            </div>
+        @endif
         <div class="dasbor-konten relative z-10">
     <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>

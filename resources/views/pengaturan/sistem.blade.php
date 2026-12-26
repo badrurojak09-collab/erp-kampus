@@ -523,24 +523,35 @@
             </div>
 
             <div class="border-t border-slate-100 pt-5">
-                <h2 class="text-sm font-semibold text-slate-900">Gaya Kaca Dashboard</h2>
-                <p class="mt-1 text-xs text-slate-500">
-                    Aktifkan tampilan kaca transparan di dasbor. Saat dimatikan, dasbor kembali ke tampilan standar.
-                </p>
-                <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                    <label class="flex items-center gap-2 text-sm text-slate-700">
-                        <input type="checkbox" name="dashboard_gaya_kaca" value="1" class="h-4 w-4 rounded border-slate-300 text-indigo-600"
-                               @checked(old('dashboard_gaya_kaca', $pengaturan->dashboard_gaya_kaca ?? true))>
-                        Aktifkan gaya kaca di dashboard
-                    </label>
+                <div class="mb-3 flex flex-wrap items-end justify-between gap-2">
                     <div>
-                        <label for="dashboard_kaca_tingkat" class="mb-1 block text-sm font-medium text-slate-700">Tingkat efek</label>
-                        <select id="dashboard_kaca_tingkat" name="dashboard_kaca_tingkat" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                            <option value="halus" @selected(old('dashboard_kaca_tingkat', $pengaturan->dashboard_kaca_tingkat ?? 'halus') === 'halus')>Halus (disarankan)</option>
-                            <option value="penuh" @selected(old('dashboard_kaca_tingkat', $pengaturan->dashboard_kaca_tingkat ?? 'halus') === 'penuh')>Penuh</option>
-                        </select>
+                        <h2 class="text-sm font-semibold text-slate-900">Tema Tampilan Dashboard</h2>
+                        <p class="mt-1 text-xs text-slate-500">
+                            Pilih gaya tampilan dashboard. Standar adalah tampilan biasa tanpa efek kaca.
+                        </p>
                     </div>
+                    <span class="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+                        Aktif: {{ $pilihanTemaDasbor[$temaDasborAktif]['label'] ?? $temaDasborAktif }}
+                    </span>
                 </div>
+                <div class="grid gap-3 sm:grid-cols-3">
+                    @foreach ($pilihanTemaDasbor as $kunci => $opsi)
+                        <label class="block cursor-pointer">
+                            <input type="radio" name="tema_dasbor" value="{{ $kunci }}" class="peer sr-only"
+                                   @checked(old('tema_dasbor', $temaDasborAktif) === $kunci)>
+                            <span class="flex h-full flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:border-indigo-300 peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:ring-2 peer-checked:ring-indigo-200 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400 peer-focus-visible:ring-offset-2">
+                                <span class="text-sm font-semibold text-slate-900">{{ $opsi['label'] }}</span>
+                                <span class="text-xs leading-relaxed text-slate-600">{{ $opsi['deskripsi'] }}</span>
+                                <span class="mt-auto text-xs font-medium text-indigo-700">
+                                    {{ $kunci === $temaDasborAktif ? 'Sedang aktif' : 'Klik untuk memilih' }}
+                                </span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+                @error('tema_dasbor')
+                    <p class="mt-2 text-sm text-rose-600">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex justify-end pt-2">

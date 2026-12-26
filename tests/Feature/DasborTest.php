@@ -20,23 +20,21 @@ class DasborTest extends TestCase
             ->assertSee('Mahasiswa Aktif')
             ->assertSee('5 Mahasiswa Terbaru')
             ->assertSee('Mutiara Sari')
-            ->assertSee('Tahun akademik aktif: 2026/2027');
+            ->assertSee('Tahun akademik aktif: 2026/2027')
+            ->assertSee('data-dasbor="standar"', false);
     }
 
-    public function test_toggle_gaya_kaca_mengubah_markup_dasbor(): void
+    public function test_tema_dasbor_mengubah_markup(): void
     {
         $this->seed();
 
-        $this->actingAs($this->pengguna('super_admin'))
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('dasbor-kaca');
+        foreach (['kaca_halus', 'kaca_penuh'] as $tema) {
+            PengaturanSistem::aktif()->update(['tema_dasbor' => $tema]);
 
-        PengaturanSistem::aktif()->update(['dashboard_gaya_kaca' => false]);
-
-        $this->actingAs($this->pengguna('super_admin'))
-            ->get(route('dashboard'))
-            ->assertOk()
-            ->assertSee('dasbor-standar');
+            $this->actingAs($this->pengguna('super_admin'))
+                ->get(route('dashboard'))
+                ->assertOk()
+                ->assertSee('data-dasbor="'.$tema.'"', false);
+        }
     }
 }

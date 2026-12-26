@@ -1280,12 +1280,13 @@
     }
 }
 
+
 /*
 |--------------------------------------------------------------------------
-| Dasbor Gaya Kaca (glassmorphism krem-hijau)
+| Dasbor Tema Tampilan (standar / kaca halus / kaca penuh)
 |--------------------------------------------------------------------------
-| Semua gaya kaca dashboard. Aktif hanya saat .dasbor-kaca pada .dasbor-root.
-| Saat .dasbor-standar, panel memakai latar solid tanpa blur/animasi.
+| Gaya kaca hanya aktif bila data-dasbor pada .dasbor-root bernilai
+| kaca_halus atau kaca_penuh. Standar tidak memakai blur/animasi/blob.
 */
 .dasbor-root {
     position: relative;
@@ -1351,12 +1352,8 @@
         animation: none;
     }
 
-    .dasbor-kaca .dasbor-konten {
+    .dasbor-root[data-dasbor^="kaca"] .dasbor-konten {
         animation: none;
-    }
-
-    .dasbor-kaca .dasbor-panel {
-        transition: none;
     }
 }
 
@@ -1374,7 +1371,7 @@
     }
 }
 
-.dasbor-kaca .dasbor-konten {
+.dasbor-root[data-dasbor^="kaca"] .dasbor-konten {
     animation: dasbor-masuk 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -1389,7 +1386,7 @@
     }
 }
 
-.dasbor-kaca .dasbor-panel {
+.dasbor-root[data-dasbor="kaca_halus"] .dasbor-panel {
     background-color: color-mix(in srgb, var(--tema-permukaan) 68%, transparent);
     border-color: color-mix(in srgb, var(--tema-garis) 72%, transparent);
     box-shadow: 0 1px 2px rgb(30 35 28 / 0.04), 0 18px 40px -30px color-mix(in srgb, var(--tema-utama-gelap) 40%, transparent);
@@ -1397,35 +1394,42 @@
     -webkit-backdrop-filter: blur(10px);
 }
 
-.dasbor-kaca[data-kaca-tingkat="penuh"] .dasbor-panel {
+.dasbor-root[data-dasbor="kaca_penuh"] .dasbor-panel {
     background-color: color-mix(in srgb, var(--tema-permukaan) 58%, transparent);
+    border-color: color-mix(in srgb, var(--tema-garis) 68%, transparent);
+    box-shadow: 0 1px 2px rgb(30 35 28 / 0.05), 0 20px 46px -30px color-mix(in srgb, var(--tema-utama-gelap) 46%, transparent);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
 }
 
-.dasbor-standar .dasbor-panel {
+.dasbor-root[data-dasbor="standar"] .dasbor-panel {
     background-color: var(--tema-permukaan);
     border-color: var(--tema-garis);
 }
 
-.dasbor-kaca .dashboard-stat {
+.dasbor-root[data-dasbor^="kaca"] .dashboard-stat {
     transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
 }
 
 @media (hover: hover) {
-    .dasbor-kaca .dashboard-stat:hover {
+    .dasbor-root[data-dasbor^="kaca"] .dashboard-stat:hover {
         transform: translateY(-2px);
         border-color: var(--tema-utama-garis);
     }
 }
 
-.dasbor-kaca .dashboard-stat:active {
+.dasbor-root[data-dasbor^="kaca"] .dashboard-stat:active {
     transform: scale(0.99);
 }
 
 @media (max-width: 639px) {
-    .dasbor-kaca .dasbor-panel {
+    .dasbor-root[data-dasbor="kaca_halus"] .dasbor-panel {
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
+    }
+
+    .dasbor-root[data-dasbor="kaca_penuh"] .dasbor-panel {
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
     }
 }

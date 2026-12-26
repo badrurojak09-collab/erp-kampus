@@ -107,8 +107,7 @@ class PengaturanSistem extends Model
         'obe_nilai_b_min',
         'obe_nilai_c_min',
         'obe_nilai_d_min',
-        'dashboard_gaya_kaca',
-        'dashboard_kaca_tingkat',
+        'tema_dasbor',
     ];
 
     protected function casts(): array
@@ -148,7 +147,6 @@ class PengaturanSistem extends Model
             'obe_nilai_b_min' => 'integer',
             'obe_nilai_c_min' => 'integer',
             'obe_nilai_d_min' => 'integer',
-            'dashboard_gaya_kaca' => 'boolean',
         ];
     }
 
@@ -438,16 +436,31 @@ class PengaturanSistem extends Model
         return (array) config('tema.pilihan', []);
     }
 
-    public static function dashboardGlassAktif(): bool
+    public static function pilihanTemaDasbor(): array
     {
-        return (bool) (static::aktif()->dashboard_gaya_kaca ?? true);
+        return [
+            'standar' => [
+                'label' => 'Standar',
+                'deskripsi' => 'Tampilan dashboard seperti biasa, tanpa blur atau animasi latar.',
+            ],
+            'kaca_halus' => [
+                'label' => 'Kaca Halus',
+                'deskripsi' => 'Panel kaca transparan dengan blur moderat dan blob latar lembut.',
+            ],
+            'kaca_penuh' => [
+                'label' => 'Kaca Penuh',
+                'deskripsi' => 'Blur lebih kuat dan blob latar lebih nyata.',
+            ],
+        ];
     }
 
-    public static function dashboardGlassTingkat(): string
+    public static function temaDasborAktif(?self $pengaturan = null): string
     {
-        $tingkat = (string) (static::aktif()->dashboard_kaca_tingkat ?? 'halus');
+        $pengaturan ??= static::aktif();
+        $pilihan = self::pilihanTemaDasbor();
+        $nilai = (string) ($pengaturan->tema_dasbor ?? 'standar');
 
-        return in_array($tingkat, ['halus', 'penuh'], true) ? $tingkat : 'halus';
+        return isset($pilihan[$nilai]) ? $nilai : 'standar';
     }
 
     public static function temaDefault(): string
