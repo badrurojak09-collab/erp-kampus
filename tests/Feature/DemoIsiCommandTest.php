@@ -6,9 +6,11 @@ use App\Models\Mahasiswa;
 use App\Models\PendaftaranPmb;
 use App\Models\Prodi;
 use App\Models\TahunAkademik;
+use App\Models\User;
 use App\Models\WisudaPeserta;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class DemoIsiCommandTest extends TestCase
@@ -38,6 +40,25 @@ class DemoIsiCommandTest extends TestCase
         $this->assertGreaterThan(0, DB::table('kuis')->count());
         $this->assertGreaterThan(0, DB::table('forum_topik')->count());
         $this->assertGreaterThan(0, DB::table('presensi_sesi')->count());
+    }
+
+    public function test_hash_akun_demo_terverifikasi(): void
+    {
+        $this->artisan('demo:isi', ['--fresh' => true])
+            ->assertExitCode(0);
+
+        $admin = User::where('email', 'superadmin@kampus.test')->firstOrFail();
+        $this->assertTrue(Hash::check('Kampus123!', $admin->password));
+
+        $mahasiswaUser = User::where('email', 'like', '%@student.kampus.test')->firstOrFail();
+        $mahasiswa = Mahasiswa::where('user_id', $mahasiswaUser->id)->firstOrFail();
+        $this->assertTrue(Hash::check($mahasiswa->tanggal_lahir->format('dmY'), $mahasiswaUser->password));
+
+        $dosenUser = User::whereHas('dosen')->where('email', '!=', 'dosen@kampus.test')->first();
+        if ($dosenUser !== null) {
+            $dosen = $dosenUser->dosen;
+            $this->assertTrue(Hash::check($dosen->tanggal_lahir->format('dmY'), $dosenUser->password));
+        }
     }
 
     public function test_demo_isi_tanpa_fresh_ditolak_jika_database_sudah_ada_data(): void

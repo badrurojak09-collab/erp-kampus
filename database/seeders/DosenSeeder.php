@@ -13,6 +13,8 @@ class DosenSeeder extends Seeder
 {
     public function run(): void
     {
+        config(['hashing.bcrypt.rounds' => 4]);
+
         $data = [
             ['nidn' => '0512038501', 'nama' => 'Dr. Budi Santoso, S.Kom., M.Kom.', 'prodi' => 'TI', 'jabatan' => 'Lektor Kepala', 'pendidikan' => 'S3', 'tanggal_lahir' => '1985-03-05'],
             ['nidn' => '0521069002', 'nama' => 'Siti Nurhaliza, S.T., M.T.', 'prodi' => 'TI', 'jabatan' => 'Lektor', 'pendidikan' => 'S2', 'tanggal_lahir' => '1990-06-21'],

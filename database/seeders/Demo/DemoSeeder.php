@@ -56,6 +56,9 @@ class DemoSeeder extends Seeder
 
     public function run(array $stages = ['all']): void
     {
+        // Hashing ringan untuk akun demo agar seed selesai cepat di shared hosting.
+        config(['hashing.bcrypt.rounds' => 4]);
+
         $all = in_array('all', $stages, true);
 
         if ($all || in_array('master', $stages, true)) {
