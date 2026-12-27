@@ -111,9 +111,21 @@ class DemoMahasiswaSeeder extends Seeder
             }
         }
 
+        config(['hashing.bcrypt.rounds' => 4]);
+
         // Akun mahasiswa: sandi awal = tanggal lahir (ddmmyyyy).
         $role = Role::findOrCreate('mahasiswa', 'web');
         $tabelPeran = (string) config('permission.table_names.model_has_roles', 'model_has_roles');
+
+        // Cache hash per sandi unik agar hashing tidak berulang.
+        $cacheHash = [];
+        $hashSandi = function (string $sandi) use (&$cacheHash): string {
+            if (! isset($cacheHash[$sandi])) {
+                $cacheHash[$sandi] = Hash::make($sandi, ['rounds' => 4]);
+            }
+
+            return $cacheHash[$sandi];
+        };
 
         foreach (Mahasiswa::whereNull('user_id')->orderBy('id')->get()->chunk(200) as $kelompok) {
             $barisPengguna = [];
@@ -122,7 +134,7 @@ class DemoMahasiswaSeeder extends Seeder
                 $barisPengguna[] = [
                     'name' => $mahasiswa->nama,
                     'email' => $mahasiswa->email,
-                    'password' => Hash::make($mahasiswa->tanggal_lahir->format('dmY'), ['rounds' => 4]),
+                    'password' => $hashSandi($mahasiswa->tanggal_lahir->format('dmY')),
                     'email_verified_at' => now(),
                     'prodi_id' => $mahasiswa->prodi_id,
                     'created_at' => now(),

@@ -10,6 +10,8 @@ class DemoDosenSeeder extends Seeder
 {
     public function run(): void
     {
+        config(['hashing.bcrypt.rounds' => 4]);
+
         $generator = new DemoNamaGenerator(20261227);
         $prodi = Prodi::orderBy('id')->get();
         $jumlah = 78;
