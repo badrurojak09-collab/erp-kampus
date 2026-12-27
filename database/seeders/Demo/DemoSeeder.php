@@ -81,6 +81,14 @@ class DemoSeeder extends Seeder
             $this->call(NilaiSeeder::class);
         }
 
+        if ($all || in_array('lms', $stages, true)) {
+            $this->call(DemoLmsSeeder::class);
+        }
+
+        if ($all || in_array('obe', $stages, true)) {
+            $this->call(DemoObeSeeder::class);
+        }
+
         if ($all || in_array('keuangan', $stages, true)) {
             $this->call(JenisTagihanSeeder::class);
             $this->call(TarifTagihanSeeder::class);
@@ -114,6 +122,19 @@ class DemoSeeder extends Seeder
             $this->call(PengumumanSeeder::class);
         }
 
+        if ($all || in_array('perwalian', $stages, true)) {
+            $this->call(DemoPerwalianSeeder::class);
+        }
+
+        if ($all || in_array('riwayat', $stages, true)) {
+            $this->call(DemoRiwayatSeeder::class);
+        }
+
+        if ($all || in_array('repositori', $stages, true)) {
+            $this->call(DemoRepositoriSeeder::class);
+            $this->call(DemoCekKemiripanSeeder::class);
+        }
+
         if ($all || in_array('pmb', $stages, true)) {
             $this->call(PengaturanPmbSeeder::class);
             $this->call(GelombangPmbSeeder::class);
@@ -133,6 +154,14 @@ class DemoSeeder extends Seeder
             $this->call(SkripsiYudisiumSeeder::class);
             $this->call(MbkmRplBlokSeeder::class);
             $this->call(CmsLandingSeeder::class);
+        }
+
+        if ($all || in_array('wisuda', $stages, true)) {
+            $this->call(DemoWisudaSeeder::class);
+        }
+
+        if ($all || in_array('enrich', $stages, true)) {
+            $this->call(DemoEnrichmentSeeder::class);
         }
     }
 }
