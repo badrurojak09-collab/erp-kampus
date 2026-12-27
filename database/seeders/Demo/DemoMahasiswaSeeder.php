@@ -7,7 +7,6 @@ use App\Models\Mahasiswa;
 use App\Models\Prodi;
 use App\Models\User;
 use Carbon\Carbon;
-use Faker\Factory as FakerFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -19,24 +18,11 @@ class DemoMahasiswaSeeder extends Seeder
     {
         Role::findOrCreate('mahasiswa', 'web');
 
-        $faker = FakerFactory::create('id_ID');
+        $generator = new DemoNamaGenerator(20261228);
         $prodiList = Prodi::orderBy('id')->get();
-        $namaTerpakai = [];
 
-        $buatNama = function (string $jk) use ($faker, &$namaTerpakai): string {
-            for ($t = 0; $t < 20; $t++) {
-                $depan = $jk === 'L' ? $faker->firstNameMale() : $faker->firstNameFemale();
-                $nama = $depan.' '.$faker->lastName();
-                if (! isset($namaTerpakai[$nama])) {
-                    $namaTerpakai[$nama] = true;
-
-                    return $nama;
-                }
-            }
-            // fallback unik
-            $depan = $jk === 'L' ? $faker->firstNameMale() : $faker->firstNameFemale();
-
-            return $depan.' '.$faker->lastName().' '.random_int(1, 9999);
+        $buatNama = function (string $jk) use ($generator): string {
+            return $generator->nama($jk);
         };
 
         // 1000 mahasiswa aktif: 25 per angkatan per prodi (2022-2025).
