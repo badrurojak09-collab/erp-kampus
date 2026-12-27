@@ -7,6 +7,7 @@ use App\Models\Mahasiswa;
 use App\Models\Prodi;
 use App\Models\User;
 use Carbon\Carbon;
+use Faker\Factory as FakerFactory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -18,9 +19,27 @@ class DemoMahasiswaSeeder extends Seeder
     {
         Role::findOrCreate('mahasiswa', 'web');
 
+        $faker = FakerFactory::create('id_ID');
         $prodiList = Prodi::orderBy('id')->get();
+        $namaTerpakai = [];
 
-        // 1000 mahasiswa aktif: 25 per angkatan per prodi.
+        $buatNama = function (string $jk) use ($faker, &$namaTerpakai): string {
+            for ($t = 0; $t < 20; $t++) {
+                $depan = $jk === 'L' ? $faker->firstNameMale() : $faker->firstNameFemale();
+                $nama = $depan.' '.$faker->lastName();
+                if (! isset($namaTerpakai[$nama])) {
+                    $namaTerpakai[$nama] = true;
+
+                    return $nama;
+                }
+            }
+            // fallback unik
+            $depan = $jk === 'L' ? $faker->firstNameMale() : $faker->firstNameFemale();
+
+            return $depan.' '.$faker->lastName().' '.random_int(1, 9999);
+        };
+
+        // 1000 mahasiswa aktif: 25 per angkatan per prodi (2022-2025).
         foreach ($prodiList as $prodi) {
             $dosenWaliIds = Dosen::where('prodi_id', $prodi->id)
                 ->where('status', 'aktif')
@@ -37,14 +56,14 @@ class DemoMahasiswaSeeder extends Seeder
                     Mahasiswa::updateOrCreate(
                         ['nim' => $nim],
                         [
-                            'nama' => $this->namaContoh($jk, $urut, $angkatan),
+                            'nama' => $buatNama($jk),
                             'prodi_id' => $prodi->id,
                             'angkatan' => $angkatan,
                             'jenis_kelamin' => $jk,
                             'tanggal_lahir' => $lahir,
                             'tanggal_masuk' => Carbon::create($angkatan, 9, 1)->toDateString(),
                             'no_hp' => '08'.str_pad((string) (100000000 + crc32($nim) % 900000000), 10, '0', STR_PAD_LEFT),
-                            'email' => strtolower($nim).'@student.kampus.ac.id',
+                            'email' => strtolower($nim).'@student.kampus.test',
                             'status' => 'aktif',
                             'dosen_wali_id' => $wali,
                         ],
@@ -53,7 +72,7 @@ class DemoMahasiswaSeeder extends Seeder
             }
         }
 
-        // Sebagian cuti dan lulus (di luar 1000 aktif).
+        // Sebagian cuti (di luar 1000 aktif).
         foreach ($prodiList as $prodi) {
             for ($i = 1; $i <= 10; $i++) {
                 $angkatan = 2021 + ($i % 3);
@@ -65,40 +84,44 @@ class DemoMahasiswaSeeder extends Seeder
                 Mahasiswa::updateOrCreate(
                     ['nim' => $nim],
                     [
-                        'nama' => $this->namaContoh($jk, $urut, $angkatan),
+                        'nama' => $buatNama($jk),
                         'prodi_id' => $prodi->id,
                         'angkatan' => $angkatan,
                         'jenis_kelamin' => $jk,
                         'tanggal_lahir' => $lahir,
                         'tanggal_masuk' => Carbon::create($angkatan, 9, 1)->toDateString(),
                         'no_hp' => '08'.str_pad((string) (200000000 + crc32($nim) % 800000000), 10, '0', STR_PAD_LEFT),
-                        'email' => strtolower($nim).'@student.kampus.ac.id',
+                        'email' => strtolower($nim).'@student.kampus.test',
                         'status' => 'cuti',
                     ],
                 );
             }
+        }
 
-            for ($i = 1; $i <= 5; $i++) {
-                $angkatan = 2020 + ($i % 2);
-                $urut = 200 + $i;
-                $nim = sprintf('%d%s%03d', $angkatan, $prodi->kode_prodi, $urut);
-                $jk = $i % 2 === 0 ? 'P' : 'L';
-                $lahir = Carbon::create($angkatan - 18, ($i % 12) + 1, ($i % 27) + 1)->toDateString();
+        // Alumni lulus: angkatan 2019-2021, ~15 per prodi per angkatan.
+        foreach ($prodiList as $prodi) {
+            for ($angkatan = 2019; $angkatan <= 2021; $angkatan++) {
+                for ($i = 1; $i <= 15; $i++) {
+                    $urut = 500 + ($angkatan - 2019) * 15 + $i;
+                    $nim = sprintf('%d%s%03d', $angkatan, $prodi->kode_prodi, $urut);
+                    $jk = $i % 2 === 0 ? 'P' : 'L';
+                    $lahir = Carbon::create($angkatan - 18, ($i % 12) + 1, ($i % 27) + 1)->toDateString();
 
-                Mahasiswa::updateOrCreate(
-                    ['nim' => $nim],
-                    [
-                        'nama' => $this->namaContoh($jk, $urut, $angkatan),
-                        'prodi_id' => $prodi->id,
-                        'angkatan' => $angkatan,
-                        'jenis_kelamin' => $jk,
-                        'tanggal_lahir' => $lahir,
-                        'tanggal_masuk' => Carbon::create($angkatan, 9, 1)->toDateString(),
-                        'no_hp' => '08'.str_pad((string) (300000000 + crc32($nim) % 700000000), 10, '0', STR_PAD_LEFT),
-                        'email' => strtolower($nim).'@student.kampus.ac.id',
-                        'status' => 'lulus',
-                    ],
-                );
+                    Mahasiswa::updateOrCreate(
+                        ['nim' => $nim],
+                        [
+                            'nama' => $buatNama($jk),
+                            'prodi_id' => $prodi->id,
+                            'angkatan' => $angkatan,
+                            'jenis_kelamin' => $jk,
+                            'tanggal_lahir' => $lahir,
+                            'tanggal_masuk' => Carbon::create($angkatan, 9, 1)->toDateString(),
+                            'no_hp' => '08'.str_pad((string) (300000000 + crc32($nim) % 700000000), 10, '0', STR_PAD_LEFT),
+                            'email' => strtolower($nim).'@student.kampus.test',
+                            'status' => 'lulus',
+                        ],
+                    );
+                }
             }
         }
 
@@ -141,16 +164,5 @@ class DemoMahasiswaSeeder extends Seeder
 
             DB::table($tabelPeran)->insert($barisPeran);
         }
-    }
-
-    private function namaContoh(string $jk, int $urut, int $angkatan): string
-    {
-        $depanL = ['Ahmad', 'Budi', 'Candra', 'Dedi', 'Eko', 'Fajar', 'Galih', 'Hendra', 'Irfan', 'Joko'];
-        $depanP = ['Ani', 'Bunga', 'Citra', 'Dewi', 'Eka', 'Fitri', 'Gita', 'Hana', 'Intan', 'Juwita'];
-        $belakang = ['Saputra', 'Kartika', 'Pratama', 'Putri', 'Hidayat', 'Wulandari', 'Permana', 'Kurniawan', 'Sari', 'Ramadhan'];
-
-        $depan = $jk === 'L' ? $depanL[$urut % count($depanL)] : $depanP[$urut % count($depanP)];
-
-        return $depan.' '.$belakang[($urut + $angkatan) % count($belakang)];
     }
 }

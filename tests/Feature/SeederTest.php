@@ -22,7 +22,7 @@ class SeederTest extends TestCase
 
         $this->assertSame(2, Fakultas::count());
         $this->assertSame(4, Prodi::count());
-        $this->assertSame(2, TahunAkademik::count());
+        $this->assertSame(10, TahunAkademik::count());
         $this->assertSame(8, Dosen::count());
         // 20 mahasiswa contoh SIAKAD + 1 mahasiswa hasil daftar ulang PMB.
         $this->assertSame(21, Mahasiswa::count());
